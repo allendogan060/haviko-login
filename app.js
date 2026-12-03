@@ -8,9 +8,9 @@ const LAST_RESTAURANT_KEY = "servora-web-restaurant";
 const SHARED_SESSION_COOKIE = "haviko_web_session";
 const SHARED_RESTAURANT_COOKIE = "haviko_web_restaurant";
 const LOGIN_URL = "https://login.haviko.de/";
-const DASHBOARD_URL = "https://dashboard.haviko.de/";
+const DASHBOARD_URL = "https://business.haviko.de/";
 const IS_LOGIN_HOST = window.location.hostname === "login.haviko.de";
-const IS_DASHBOARD_HOST = window.location.hostname === "dashboard.haviko.de";
+const IS_DASHBOARD_HOST = ["business.haviko.de", "dashboard.haviko.de"].includes(window.location.hostname);
 const SWIFT_REFERENCE_SECONDS = 978307200;
 const INITIAL_AUTH_MODE =
   new URLSearchParams(window.location.search).get("mode") === "register"
