@@ -941,6 +941,197 @@ async function confirmLogin2FA() {
   }
 }
 
+// MARK: HAVIKO ID - Anmeldung bestaetigen (App oder E-Mail-Code)
+
+async function startEmailLoginCode() {
+  const pending = app.pendingLogin2FA;
+  if (!pending) return;
+  hideLoginMethodShell();
+  stopAppApproval();
+  $("login-approval-shell").classList.add("hidden");
+  await requestLogin2FACode(pending.restaurantCode, pending.username);
+  showLogin2FAShell();
+  startLogin2FACooldown();
+}
+
+function showLoginMethodShell() {
+  $("login-method-error").classList.add("hidden");
+  $("login-method-shell").classList.remove("hidden");
+}
+
+function hideLoginMethodShell() {
+  $("login-method-shell").classList.add("hidden");
+}
+
+function describeThisBrowser() {
+  const ua = navigator.userAgent.toLowerCase();
+  const browser = ua.includes("edg/") ? "Edge"
+    : ua.includes("chrome/") ? "Chrome"
+    : ua.includes("firefox/") ? "Firefox"
+    : ua.includes("safari/") ? "Safari"
+    : "Browser";
+  const system = ua.includes("iphone") ? "iPhone"
+    : ua.includes("ipad") ? "iPad"
+    : ua.includes("android") ? "Android"
+    : ua.includes("mac os") ? "Mac"
+    : ua.includes("windows") ? "Windows"
+    : ua.includes("linux") ? "Linux"
+    : "";
+  return system ? `${browser} · ${system}` : browser;
+}
+
+function setApprovalState(state, title, message) {
+  const visual = document.querySelector("#login-approval-shell .approval-visual");
+  visual.classList.toggle("is-done", state === "done");
+  visual.classList.toggle("is-stopped", state === "stopped");
+  $("login-approval-title").textContent = title;
+  $("login-approval-message").textContent = message;
+  const waiting = state === "waiting";
+  $("login-approval-retry").classList.toggle("hidden", waiting || state === "done");
+  $("login-approval-email").classList.toggle("hidden", !app.pendingLogin2FA?.useEmail || state === "done");
+  $("login-approval-timer").classList.toggle("hidden", !waiting);
+}
+
+function stopAppApproval() {
+  if (app.approvalPollTimer) clearInterval(app.approvalPollTimer);
+  if (app.approvalCountdownTimer) clearInterval(app.approvalCountdownTimer);
+  app.approvalPollTimer = null;
+  app.approvalCountdownTimer = null;
+  app.approvalID = null;
+}
+
+async function startAppApproval() {
+  const pending = app.pendingLogin2FA;
+  if (!pending) return;
+  hideLoginMethodShell();
+  stopAppApproval();
+  const error = $("login-approval-error");
+  error.classList.add("hidden");
+  $("login-approval-device").textContent = describeThisBrowser();
+  setApprovalState(
+    "waiting",
+    "Bestätige in der App",
+    "Wir haben eine Mitteilung an deine Haviko-App gesendet. Öffne sie und tippe auf „Anmeldung erlauben“."
+  );
+  $("login-approval-shell").classList.remove("hidden");
+
+  try {
+    await ensureSession();
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/login-approval-request`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({
+        restaurantId: pending.session.restaurant_id,
+        appLabel: "Haviko Business",
+        deviceLabel: describeThisBrowser()
+      })
+    });
+    const result = await parseResponse(response);
+    if (!result?.id) throw new Error("Die Bestätigung konnte nicht angefragt werden.");
+    app.approvalID = result.id;
+    if (!result.pushSent) {
+      $("login-approval-message").textContent =
+        "Öffne die Haviko-App auf deinem Handy. Die Anfrage erscheint dort automatisch, sobald die App offen ist.";
+    }
+  } catch (caught) {
+    setApprovalState("stopped", "Nicht gesendet", "Die Anfrage konnte nicht an deine App geschickt werden.");
+    error.textContent = friendlyError(caught);
+    error.classList.remove("hidden");
+    return;
+  }
+
+  const expiresAt = Date.now() + 180 * 1000;
+  const updateCountdown = () => {
+    const remaining = Math.max(0, Math.round((expiresAt - Date.now()) / 1000));
+    $("login-approval-timer").textContent =
+      `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
+  };
+  updateCountdown();
+  app.approvalCountdownTimer = setInterval(updateCountdown, 1000);
+  app.approvalPollTimer = setInterval(pollAppApproval, 2000);
+}
+
+async function pollAppApproval() {
+  const approvalID = app.approvalID;
+  const pending = app.pendingLogin2FA;
+  if (!approvalID || !pending || app.approvalPolling) return;
+  app.approvalPolling = true;
+  try {
+    const status = await rpc("get_login_approval_status", { p_id: approvalID });
+    if (approvalID !== app.approvalID) return;
+    if (status === "approved") {
+      stopAppApproval();
+      setApprovalState("done", "Anmeldung erlaubt", "Du wirst jetzt angemeldet …");
+      await completeVerifiedLogin(pending.session);
+      $("login-approval-shell").classList.add("hidden");
+      app.pendingLogin2FA = null;
+    } else if (status === "denied") {
+      stopAppApproval();
+      setApprovalState("stopped", "Anmeldung abgelehnt", "Die Anmeldung wurde in der Haviko-App abgelehnt. Warst du das nicht, ändere bitte dein Passwort.");
+      app.pendingLogin2FA = { ...pending, denied: true };
+      await dropPendingSession();
+    } else if (status === "expired" || status === "missing") {
+      stopAppApproval();
+      setApprovalState("stopped", "Zeit abgelaufen", "Die Anfrage wurde nicht rechtzeitig bestätigt. Du kannst eine neue Mitteilung senden.");
+    }
+  } catch {
+    /* kurzzeitige Netzwerkfehler: beim naechsten Intervall erneut versuchen */
+  } finally {
+    app.approvalPolling = false;
+  }
+}
+
+async function dropPendingSession() {
+  try {
+    if (app.session?.access_token) {
+      await fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: authHeaders(false) });
+    }
+  } catch {
+    /* Sitzung wird lokal trotzdem verworfen */
+  }
+  clearSession();
+}
+
+async function cancelAppApproval() {
+  stopAppApproval();
+  const wasPending = Boolean(app.pendingLogin2FA);
+  app.pendingLogin2FA = null;
+  $("login-approval-shell").classList.add("hidden");
+  hideLoginMethodShell();
+  if (wasPending) await dropPendingSession();
+}
+
+async function retryAppApproval() {
+  const pending = app.pendingLogin2FA;
+  if (!pending) return;
+  if (pending.denied) {
+    // Nach einer Ablehnung neu mit Passwort anmelden.
+    app.pendingLogin2FA = null;
+    $("login-approval-shell").classList.add("hidden");
+    $("login-password").value = "";
+    $("login-password").focus();
+    return;
+  }
+  await startAppApproval();
+}
+
+async function completeVerifiedLogin(session) {
+  await loadWorkspace(session.restaurant_id);
+  redirectToDashboardIfOnLoginHost();
+  const isDeviceAccess = app.data.devices.some(
+    (device) =>
+      String(device.loginName || device.name).localeCompare(
+        session.username,
+        "de",
+        { sensitivity: "base" }
+      ) === 0
+  );
+  if (isDeviceAccess) {
+    await logout();
+    throw new Error("Gerätezugänge können sich nur in der Haviko-App anmelden.");
+  }
+}
+
 function showForgotPasswordShell() {
   $("forgot-password-error").classList.add("hidden");
   $("forgot-password-success").classList.add("hidden");
@@ -3733,11 +3924,30 @@ async function login(event) {
       /* if the check itself fails, fall back to normal login rather than locking the user out */
     }
 
-    if (requirement?.two_factor_enabled) {
-      app.pendingLogin2FA = { restaurantCode, username, session };
-      await requestLogin2FACode(restaurantCode, username);
-      showLogin2FAShell();
-      startLogin2FACooldown();
+    // HAVIKO ID: welche Bestaetigung nach dem Passwort? Faellt die Abfrage
+    // aus (z. B. Migration noch nicht eingespielt), gilt der bisherige Ablauf.
+    let methods = null;
+    try {
+      const methodRows = await rpc("get_team_member_login_methods", {
+        p_restaurant_code: restaurantCode,
+        p_username: username
+      });
+      methods = Array.isArray(methodRows) ? methodRows[0] : methodRows;
+    } catch {
+      methods = null;
+    }
+    const useEmail = Boolean(requirement?.two_factor_enabled);
+    const useApp = Boolean(methods?.app_approval_enabled && methods?.has_app_device);
+
+    if (useApp || useEmail) {
+      app.pendingLogin2FA = { restaurantCode, username, session, useApp, useEmail };
+      if (useApp && useEmail) {
+        showLoginMethodShell();
+      } else if (useApp) {
+        await startAppApproval();
+      } else {
+        await startEmailLoginCode();
+      }
       return;
     }
 
@@ -4099,6 +4309,26 @@ $("forgot-code-link").addEventListener("click", showForgotCodeShell);
 $("forgot-code-close").addEventListener("click", hideForgotCodeShell);
 $("forgot-code-form").addEventListener("submit", submitForgotCode);
 $("login-2fa-confirm-button").addEventListener("click", confirmLogin2FA);
+$("login-method-app").addEventListener("click", () => { startAppApproval(); });
+$("login-method-email").addEventListener("click", async () => {
+  try {
+    await startEmailLoginCode();
+  } catch (caught) {
+    $("login-method-error").textContent = friendlyError(caught);
+    $("login-method-error").classList.remove("hidden");
+  }
+});
+$("login-method-cancel").addEventListener("click", () => { cancelAppApproval(); });
+$("login-approval-cancel").addEventListener("click", () => { cancelAppApproval(); });
+$("login-approval-retry").addEventListener("click", () => { retryAppApproval(); });
+$("login-approval-email").addEventListener("click", async () => {
+  try {
+    await startEmailLoginCode();
+  } catch (caught) {
+    $("login-approval-error").textContent = friendlyError(caught);
+    $("login-approval-error").classList.remove("hidden");
+  }
+});
 $("login-2fa-resend-button").addEventListener("click", resendLogin2FACode);
 $("login-2fa-cancel-button").addEventListener("click", cancelLogin2FA);
 $("login-2fa-code").addEventListener("keydown", (event) => {

@@ -1094,3 +1094,47 @@ dialog::backdrop { background: rgba(7,28,23,0.52); backdrop-filter: blur(3px); }
 .sidebar-footer .footer-links { justify-content: flex-start; gap: 10px; font-size: 11px; }
 .sidebar-footer .footer-links a:link, .sidebar-footer .footer-links a:visited { color: rgba(255,255,255,0.45); }
 .sidebar-footer .footer-links a:hover { color: white; }
+
+/* HAVIKO ID: Methodenauswahl und Bestaetigung in der App */
+.method-list { display: grid; gap: 10px; margin-top: 16px; }
+.method-option {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 14px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.method-option:hover, .method-option:focus-visible { border-color: var(--action); background: var(--action-soft); outline: none; }
+.method-option:active { transform: scale(.99); }
+.method-option:disabled { opacity: .55; cursor: default; }
+.method-icon {
+  display: grid; place-items: center; flex: none; width: 42px; height: 42px;
+  border-radius: 13px; background: var(--action-soft); color: var(--action);
+}
+.method-text { display: grid; gap: 2px; flex: 1; }
+.method-text strong { font-size: 15px; }
+.method-text small { color: var(--muted); font-size: 13px; }
+.method-badge {
+  flex: none; padding: 3px 9px; border-radius: 99px; background: var(--action); color: #fff;
+  font-size: 11px; font-weight: 700;
+}
+.approval-visual {
+  position: relative; display: grid; place-items: center; width: 76px; height: 76px;
+  margin: 4px auto 14px; border-radius: 24px; background: var(--action-soft); color: var(--action);
+}
+.approval-pulse {
+  position: absolute; inset: 0; border-radius: 24px; border: 2px solid var(--action);
+  animation: approval-pulse 1.8s ease-out infinite;
+}
+.approval-visual.is-done .approval-pulse, .approval-visual.is-stopped .approval-pulse { animation: none; opacity: 0; }
+.approval-visual.is-stopped { background: #f7e3e0; color: #c8453a; }
+@keyframes approval-pulse {
+  0% { transform: scale(1); opacity: .7; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .approval-pulse { animation: none; opacity: 0; } }
+.approval-meta {
+  display: flex; justify-content: space-between; gap: 10px; margin-top: 14px;
+  padding: 10px 14px; border-radius: 12px; background: var(--action-soft);
+  color: var(--action); font-size: 13px; font-weight: 600;
+}
+#login-approval-timer { font-variant-numeric: tabular-nums; }
