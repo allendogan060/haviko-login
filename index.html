@@ -17,6 +17,19 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=8">
   <link rel="manifest" href="./site.webmanifest?v=7">
   <link rel="stylesheet" href="./styles.css?v=9">
+  <script>
+    (() => {
+      const isEmailConfirmation =
+        new URLSearchParams(window.location.search).has("verify_restaurant") ||
+        new URLSearchParams(window.location.search).has("password_reset") ||
+        /(^|&)type=(email_change|signup|recovery)(&|$)/.test(window.location.hash.replace(/^#/, ""));
+      if (isEmailConfirmation) return;
+      const hasAccess = document.cookie
+        .split(";")
+        .map((value) => value.trim())
+        .some((value) => value === "haviko_preview_access=granted");
+    })();
+  </script>
   <link rel="stylesheet" href="/haviko-app.css?v=1">
 </head>
 <body class="is-booting">
@@ -523,6 +536,7 @@
     </div>
   </template>
 
-  <script type="module" src="./app.js?v=11"></script>
+  <script src="./device-transfer.js?v=1"></script>
+  <script type="module" src="./app.js?v=12"></script>
 </body>
 </html>

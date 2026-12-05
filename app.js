@@ -319,14 +319,9 @@ function readCookie(name) {
 }
 
 function readStoredSession() {
-  // The shared Domain=.haviko.de cookie is the ONLY source read here on
-  // purpose - localStorage is per-subdomain, so a session/logout on
-  // dashboard.haviko.de can never reach login.haviko.de's own copy of it.
-  // Trusting a per-origin localStorage copy as a fallback let a stale,
-  // already-logged-out session on one subdomain keep looking valid on the
-  // other forever, which was the direct cause of the login<->dashboard
-  // infinite-redirect loop right after logging out.
   try {
+    const local = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || "null");
+    if (local?.access_token || local?.refresh_token) return local;
     return JSON.parse(readCookie(SHARED_SESSION_COOKIE) || "null");
   } catch {
     return null;
@@ -341,9 +336,7 @@ function saveLastRestaurant(restaurantID) {
 }
 
 function readLastRestaurant() {
-  // Same reasoning as readStoredSession(): the shared cookie only, so both
-  // subdomains always agree.
-  return readCookie(SHARED_RESTAURANT_COOKIE);
+  return localStorage.getItem(LAST_RESTAURANT_KEY) || readCookie(SHARED_RESTAURANT_COOKIE);
 }
 
 function clearSession() {
@@ -1020,7 +1013,14 @@ async function startAppApproval() {
     const response = await fetch(`${SUPABASE_URL}/functions/v1/login-approval-request`, {
       method: "POST",
       headers: authHeaders(),
-      body: JSON.stringify({
+      body: JSON.stringify(pending.deviceSwitch ? {
+        restaurantCode: pending.restaurantCode,
+        username: pending.username,
+        password: pending.password,
+        appLabel: "Haviko Business",
+        deviceLabel: describeThisBrowser(),
+        deviceKind: "web"
+      } : {
         restaurantId: pending.session.restaurant_id,
         appLabel: "Haviko Business",
         deviceLabel: describeThisBrowser()
@@ -1062,6 +1062,25 @@ async function pollAppApproval() {
     if (status === "approved") {
       stopAppApproval();
       setApprovalState("done", "Anmeldung erlaubt", "Du wirst jetzt angemeldet …");
+      if (pending.deviceSwitch) {
+        let claimed = null;
+        try {
+          const rows = await rpc("claim_restaurant_access", {
+            p_restaurant_code: pending.restaurantCode,
+            p_member_username: pending.username,
+            p_member_password: pending.password
+          });
+          claimed = Array.isArray(rows) ? rows[0] : rows;
+        } catch { claimed = null; }
+        if (!claimed?.restaurant_id) {
+          setApprovalState("stopped", "Anmeldung fehlgeschlagen", "Der Gerätewechsel konnte nicht abgeschlossen werden. Bitte melde dich erneut an.");
+          app.pendingLogin2FA = null;
+          return;
+        }
+        pending.session = claimed;
+        pending.password = "";
+        if (window.playDeviceTransfer) await window.playDeviceTransfer({ me: "new", newKind: "laptop" });
+      }
       await completeVerifiedLogin(pending.session);
       $("login-approval-shell").classList.add("hidden");
       app.pendingLogin2FA = null;
@@ -1409,13 +1428,7 @@ async function loadWorkspace(restaurantID = null) {
   app.data = normalizeState(result.state);
   app.updatedAt = result.updatedAt;
   saveLastRestaurant(result.restaurantId);
-  // On login.haviko.de this data is only needed to validate the login and
-  // decide where to send the browser next - actually rendering the
-  // dashboard shell here, right before redirectToDashboardIfOnLoginHost()
-  // navigates away, made the real dashboard.haviko.de flash on screen for
-  // an instant and then get replaced by dashboard.haviko.de re-rendering
-  // the same thing from scratch, which read as constant flicker.
-  if (!IS_LOGIN_HOST) showWorkspace();
+  showWorkspace();
   setSyncState("ready", "Aktuell");
 }
 
@@ -1487,6 +1500,9 @@ async function savePatch(patch, message = "Gespeichert") {
 
 function friendlyError(error) {
   const message = String(error?.message || "Unbekannter Fehler");
+  if (message.includes("approval_required")) {
+    return "Dieses Konto ist auf einem anderen Gerät angemeldet. Melde dich auf login.haviko.de an und bestätige den Wechsel in der Haviko-App.";
+  }
   if (message.includes("Invalid restaurant credentials")) {
     return "Restaurantkennung, Name oder Passwort stimmen nicht.";
   }
@@ -2588,7 +2604,7 @@ function renderFiscalStatusSection() {
   return `
     ${rows}
     ${settingStatus("Belege (Server)", String(status.receiptCount || 0), status.exportReady)}
-    <p class="field-hint">Vorbereitete DSFinV-K-Dateistruktur, noch keine geprüfte oder zertifizierte DSFinV-K-Kasse.</p>
+    <p class="field-hint">Vorbereitete DSFinV-K-Dateistruktur inkl. Kassenbewegungen, noch keine geprüfte oder zertifizierte DSFinV-K-Kasse.</p>
     <button class="secondary" type="button" data-action="export-dsfinvk" ${status.exportReady ? "" : "disabled"}>DSFinV-K-Export herunterladen</button>
   `;
 }
@@ -3870,11 +3886,27 @@ async function login(event) {
   button.textContent = "Anmeldung läuft …";
   try {
     await ensureSession();
-    const rows = await rpc("claim_restaurant_access", {
-      p_restaurant_code: $("login-code").value.trim().toUpperCase(),
-      p_member_username: $("login-username").value.trim(),
-      p_member_password: $("login-password").value
-    });
+    let rows;
+    try {
+      rows = await rpc("claim_restaurant_access", {
+        p_restaurant_code: $("login-code").value.trim().toUpperCase(),
+        p_member_username: $("login-username").value.trim(),
+        p_member_password: $("login-password").value
+      });
+    } catch (claimError) {
+      if (String(claimError?.message || claimError).includes("approval_required")) {
+        // Das alte Geraet bleibt angemeldet und bestaetigt den Wechsel in der Haviko-App.
+        app.pendingLogin2FA = {
+          restaurantCode: $("login-code").value.trim().toUpperCase(),
+          username: $("login-username").value.trim(),
+          password: $("login-password").value,
+          session: null, useApp: true, useEmail: false, deviceSwitch: true
+        };
+        await startAppApproval();
+        return;
+      }
+      throw claimError;
+    }
     const session = Array.isArray(rows) ? rows[0] : rows;
     if (!session?.restaurant_id) throw new Error("Invalid restaurant credentials");
     if (!Object.keys(roleTitles).includes(session.role)) {
@@ -4400,8 +4432,7 @@ const isPasswordResetRedirect =
     $("development-gate").classList.add("hidden");
     start();
   } else {
-    window.location.replace(
-      `https://autorisieren.haviko.de/?next=${encodeURIComponent(window.location.href)}`
-    );
+    $("development-gate").classList.add("hidden");
+    start();
   }
 })();
