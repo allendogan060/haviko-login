@@ -889,8 +889,10 @@ async function confirmLogin2FA() {
   const error = $("login-2fa-error");
   const code = $("login-2fa-code").value.trim();
   error.classList.add("hidden");
-  if (!/^\d{6}$/.test(code)) {
-    error.textContent = "Bitte gib den 6-stelligen Code ein.";
+  const cleanCode = code.replace(/[\s-]/g, "").toUpperCase();
+  const validCode = pending.codeMode === "totp" ? (/^\d{6}$/.test(cleanCode) || /^[A-Z0-9]{20}$/.test(cleanCode)) : /^\d{6}$/.test(code);
+  if (!validCode) {
+    error.textContent = pending.codeMode === "totp" ? "Bitte gib den 6-stelligen Code oder einen 20-stelligen Backup-Code ein." : "Bitte gib den 6-stelligen Code ein.";
     error.classList.remove("hidden");
     return;
   }
@@ -898,11 +900,11 @@ async function confirmLogin2FA() {
   button.textContent = "Wird geprüft …";
   try {
     if (pending.deviceSwitch) {
-      const okSwitch = await rpc("approve_device_switch_with_code", {
+      const okSwitch = await rpc(pending.codeMode === "totp" ? "approve_login_with_authenticator" : "approve_device_switch_with_code", {
         p_restaurant_code: pending.restaurantCode,
         p_username: pending.username,
         p_password: pending.password,
-        p_code: code
+        p_code: pending.codeMode === "totp" ? cleanCode : code
       });
       if (!okSwitch) throw new Error("Der Code ist ungültig oder abgelaufen.");
       if (app.login2FACooldownTimer) { clearInterval(app.login2FACooldownTimer); app.login2FACooldownTimer = null; }
@@ -951,12 +953,29 @@ async function confirmLogin2FA() {
 
 // MARK: HAVIKO ID - Anmeldung bestaetigen (App oder E-Mail-Code)
 
+function showTotpCodeShell() {
+  const pending = app.pendingLogin2FA;
+  if (!pending) return;
+  pending.codeMode = "totp";
+  hideLoginMethodShell();
+  stopAppApproval();
+  $("login-approval-shell").classList.add("hidden");
+  $("login-2fa-error").classList.add("hidden");
+  $("login-2fa-code").value = "";
+  $("login-2fa-message").textContent = "Gib den 6-stelligen Code aus deiner Authenticator-App ein. Hast du keinen Zugriff darauf, funktioniert auch einer deiner 20-stelligen Backup-Codes.";
+  $("login-2fa-resend-button").classList.add("hidden");
+  $("login-2fa-shell").classList.remove("hidden");
+  $("login-2fa-code").focus();
+}
+
 async function startEmailLoginCode() {
   const pending = app.pendingLogin2FA;
   if (!pending) return;
   hideLoginMethodShell();
   stopAppApproval();
   $("login-approval-shell").classList.add("hidden");
+  pending.codeMode = "email";
+  $("login-2fa-resend-button").classList.remove("hidden");
   await requestLogin2FACode(pending.restaurantCode, pending.username);
   showLogin2FAShell();
   startLogin2FACooldown();
@@ -997,6 +1016,7 @@ function setApprovalState(state, title, message) {
   const waiting = state === "waiting";
   $("login-approval-retry").classList.toggle("hidden", waiting || state === "done");
   $("login-approval-email").classList.toggle("hidden", !app.pendingLogin2FA?.useEmail || state === "done");
+  $("login-approval-totp").classList.toggle("hidden", !app.pendingLogin2FA?.useTotp || state === "done");
   $("login-approval-timer").classList.toggle("hidden", !waiting);
 }
 
@@ -3918,17 +3938,25 @@ async function login(event) {
         // Das alte Geraet bleibt angemeldet und bestaetigt den Wechsel in der Haviko-App.
         const switchCode = $("login-code").value.trim().toUpperCase();
         const switchUser = $("login-username").value.trim();
-        let switchEmail = false;
+        let switchEmail = false, switchTotp = false, switchApp = true;
         try {
           const reqRows = await rpc("get_team_member_login_requirement", { p_restaurant_code: switchCode, p_username: switchUser });
           switchEmail = Boolean((Array.isArray(reqRows) ? reqRows[0] : reqRows)?.two_factor_enabled);
         } catch { switchEmail = false; }
+        try {
+          const mRows = await rpc("get_team_member_login_methods", { p_restaurant_code: switchCode, p_username: switchUser });
+          const m = Array.isArray(mRows) ? mRows[0] : mRows;
+          switchTotp = Boolean(m?.totp_enabled);
+          switchApp = Boolean(m?.has_app_device);
+        } catch { /* Standard */ }
         app.pendingLogin2FA = {
           restaurantCode: switchCode,
           username: switchUser,
           password: $("login-password").value,
-          session: null, useApp: true, useEmail: switchEmail, deviceSwitch: true
+          session: null, useApp: switchApp, useEmail: switchEmail, useTotp: switchTotp, deviceSwitch: true
         };
+        if (!switchApp && switchTotp) { showTotpCodeShell(); return; }
+        if (!switchApp && switchEmail) { await startEmailLoginCode(); return; }
         await startAppApproval();
         return;
       }
@@ -4378,6 +4406,7 @@ $("login-method-email").addEventListener("click", async () => {
 $("login-method-cancel").addEventListener("click", () => { cancelAppApproval(); });
 $("login-approval-cancel").addEventListener("click", () => { cancelAppApproval(); });
 $("login-approval-retry").addEventListener("click", () => { retryAppApproval(); });
+$("login-approval-totp").addEventListener("click", () => { showTotpCodeShell(); });
 $("login-approval-email").addEventListener("click", async () => {
   try {
     await startEmailLoginCode();

@@ -96,7 +96,7 @@
     <p id="verify-message">Wir haben einen 6-stelligen Bestätigungscode an <strong id="verify-email">–</strong> gesendet. Gib ihn unten ein, um fortzufahren.</p>
     <label class="field">
       <span>Bestätigungscode</span>
-      <input id="verify-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+      <input id="verify-code" type="text" inputmode="text" autocapitalize="characters" maxlength="26" autocomplete="one-time-code" placeholder="000000">
     </label>
     <p class="form-error hidden" id="verify-error" role="alert"></p>
     <div class="verify-actions">
@@ -201,6 +201,7 @@
     </div>
     <div class="approval-alt" id="login-approval-alt">
       <p class="approval-alt-title">Andere Möglichkeit</p>
+      <button class="secondary full hidden" id="login-approval-totp" type="button">Authenticator-Code oder Backup-Code</button>
       <button class="secondary full hidden" id="login-approval-email" type="button">Code per E-Mail senden</button>
       <a class="secondary full approval-alt-link" id="login-approval-support" href="https://support.haviko.de/" target="_blank" rel="noopener">Support kontaktieren</a>
     </div>
@@ -541,6 +542,6 @@
   </template>
 
   <script src="./device-transfer.js?v=1"></script>
-  <script type="module" src="./app.js?v=14"></script>
+  <script type="module" src="./app.js?v=15"></script>
 </body>
 </html>
