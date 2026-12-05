@@ -1138,3 +1138,7 @@ dialog::backdrop { background: rgba(7,28,23,0.52); backdrop-filter: blur(3px); }
   color: var(--action); font-size: 13px; font-weight: 600;
 }
 #login-approval-timer { font-variant-numeric: tabular-nums; }
+
+.approval-alt { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(9,64,58,.14); display: grid; gap: 8px; }
+.approval-alt-title { margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: #5b6b66; text-align: center; }
+.approval-alt-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }

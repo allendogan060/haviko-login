@@ -3973,9 +3973,7 @@ async function login(event) {
 
     if (useApp || useEmail) {
       app.pendingLogin2FA = { restaurantCode, username, session, useApp, useEmail };
-      if (useApp && useEmail) {
-        showLoginMethodShell();
-      } else if (useApp) {
+      if (useApp) {
         await startAppApproval();
       } else {
         await startEmailLoginCode();

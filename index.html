@@ -197,8 +197,12 @@
     <p class="form-error hidden" id="login-approval-error" role="alert"></p>
     <div class="verify-actions">
       <button class="secondary full hidden" id="login-approval-retry" type="button">Neue Mitteilung senden</button>
-      <button class="secondary full hidden" id="login-approval-email" type="button">Stattdessen Code per E-Mail</button>
       <button class="quiet full" id="login-approval-cancel" type="button">Abbrechen</button>
+    </div>
+    <div class="approval-alt" id="login-approval-alt">
+      <p class="approval-alt-title">Andere Möglichkeit</p>
+      <button class="secondary full hidden" id="login-approval-email" type="button">Code per E-Mail senden</button>
+      <a class="secondary full approval-alt-link" id="login-approval-support" href="https://support.haviko.de/" target="_blank" rel="noopener">Support kontaktieren</a>
     </div>
   </section>
 
@@ -537,6 +541,6 @@
   </template>
 
   <script src="./device-transfer.js?v=1"></script>
-  <script type="module" src="./app.js?v=12"></script>
+  <script type="module" src="./app.js?v=13"></script>
 </body>
 </html>
