@@ -897,6 +897,21 @@ async function confirmLogin2FA() {
   button.disabled = true;
   button.textContent = "Wird geprüft …";
   try {
+    if (pending.deviceSwitch) {
+      const okSwitch = await rpc("approve_device_switch_with_code", {
+        p_restaurant_code: pending.restaurantCode,
+        p_username: pending.username,
+        p_password: pending.password,
+        p_code: code
+      });
+      if (!okSwitch) throw new Error("Der Code ist ungültig oder abgelaufen.");
+      if (app.login2FACooldownTimer) { clearInterval(app.login2FACooldownTimer); app.login2FACooldownTimer = null; }
+      hideLogin2FAShell();
+      if (!(await finishDeviceSwitch(pending))) return;
+      await completeVerifiedLogin(pending.session);
+      app.pendingLogin2FA = null;
+      return;
+    }
     const ok = await rpc("check_team_member_login_2fa_code", {
       p_restaurant_code: pending.restaurantCode,
       p_username: pending.username,
@@ -1051,6 +1066,29 @@ async function startAppApproval() {
   app.approvalPollTimer = setInterval(pollAppApproval, 2000);
 }
 
+async function finishDeviceSwitch(pending) {
+  let claimed = null;
+  try {
+    const rows = await rpc("claim_restaurant_access", {
+      p_restaurant_code: pending.restaurantCode,
+      p_member_username: pending.username,
+      p_member_password: pending.password
+    });
+    claimed = Array.isArray(rows) ? rows[0] : rows;
+  } catch { claimed = null; }
+  if (!claimed?.restaurant_id) {
+    $("login-2fa-shell").classList.add("hidden");
+    $("login-approval-shell").classList.remove("hidden");
+    setApprovalState("stopped", "Anmeldung fehlgeschlagen", "Der Gerätewechsel konnte nicht abgeschlossen werden. Bitte melde dich erneut an.");
+    app.pendingLogin2FA = null;
+    return false;
+  }
+  pending.session = claimed;
+  pending.password = "";
+  if (window.playDeviceTransfer) await window.playDeviceTransfer({ me: "new", newKind: "laptop" });
+  return true;
+}
+
 async function pollAppApproval() {
   const approvalID = app.approvalID;
   const pending = app.pendingLogin2FA;
@@ -1062,25 +1100,7 @@ async function pollAppApproval() {
     if (status === "approved") {
       stopAppApproval();
       setApprovalState("done", "Anmeldung erlaubt", "Du wirst jetzt angemeldet …");
-      if (pending.deviceSwitch) {
-        let claimed = null;
-        try {
-          const rows = await rpc("claim_restaurant_access", {
-            p_restaurant_code: pending.restaurantCode,
-            p_member_username: pending.username,
-            p_member_password: pending.password
-          });
-          claimed = Array.isArray(rows) ? rows[0] : rows;
-        } catch { claimed = null; }
-        if (!claimed?.restaurant_id) {
-          setApprovalState("stopped", "Anmeldung fehlgeschlagen", "Der Gerätewechsel konnte nicht abgeschlossen werden. Bitte melde dich erneut an.");
-          app.pendingLogin2FA = null;
-          return;
-        }
-        pending.session = claimed;
-        pending.password = "";
-        if (window.playDeviceTransfer) await window.playDeviceTransfer({ me: "new", newKind: "laptop" });
-      }
+      if (pending.deviceSwitch && !(await finishDeviceSwitch(pending))) return;
       await completeVerifiedLogin(pending.session);
       $("login-approval-shell").classList.add("hidden");
       app.pendingLogin2FA = null;
@@ -3896,11 +3916,18 @@ async function login(event) {
     } catch (claimError) {
       if (String(claimError?.message || claimError).includes("approval_required")) {
         // Das alte Geraet bleibt angemeldet und bestaetigt den Wechsel in der Haviko-App.
+        const switchCode = $("login-code").value.trim().toUpperCase();
+        const switchUser = $("login-username").value.trim();
+        let switchEmail = false;
+        try {
+          const reqRows = await rpc("get_team_member_login_requirement", { p_restaurant_code: switchCode, p_username: switchUser });
+          switchEmail = Boolean((Array.isArray(reqRows) ? reqRows[0] : reqRows)?.two_factor_enabled);
+        } catch { switchEmail = false; }
         app.pendingLogin2FA = {
-          restaurantCode: $("login-code").value.trim().toUpperCase(),
-          username: $("login-username").value.trim(),
+          restaurantCode: switchCode,
+          username: switchUser,
           password: $("login-password").value,
-          session: null, useApp: true, useEmail: false, deviceSwitch: true
+          session: null, useApp: true, useEmail: switchEmail, deviceSwitch: true
         };
         await startAppApproval();
         return;
