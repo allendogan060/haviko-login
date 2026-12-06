@@ -11,11 +11,16 @@ const COOKIE = "haviko_id_session";
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const DEMO = LOCAL && new URLSearchParams(location.search).has("demo");
 const STUDIO_URL = "https://studio.haviko.de/";
+// "HAVIKO ID verwalten" (Konto) hat eine eigene Adresse. /konto statt / , weil id.haviko.de/ bis 07.12. dauerhaft
+// (301) aufs Studio weitergeleitet hat und Browser das gespeichert haben können.
+const ID_URL = "https://id.haviko.de/konto";
 const ID_LOGIN_URL = "https://login.haviko.de/id/";
 // Anmeldeseite auf login.haviko.de/id/: zeigt nur Anmelden und Registrieren, danach geht es zurück.
 const LOGIN_HOST = location.hostname === "login.haviko.de" || (LOCAL && new URLSearchParams(location.search).has("loginhost"));
 // Studio im Netz: ohne Anmeldung geht es zur Anmeldeseite auf login.haviko.de.
-const STUDIO_HOST = location.hostname === "studio.haviko.de";
+const STUDIO_HOST = ["studio.haviko.de", "id.haviko.de"].includes(location.hostname);
+// Konto-Bereich (id.haviko.de/konto); lokal zum Testen mit ?idhost
+const ID_HOST = location.hostname === "id.haviko.de" || (LOCAL && new URLSearchParams(location.search).has("idhost"));
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -115,7 +120,7 @@ function storedSession() {
 function goToLoginHost(extra = "") {
   const q = new URLSearchParams(location.search);
   if (!q.get("from")) q.set("from", "studio");
-  if (!q.get("next")) q.set("next", STUDIO_URL + location.hash);
+  if (!q.get("next")) q.set("next", (STUDIO_HOST ? location.origin + location.pathname : STUDIO_URL) + location.hash);
   location.replace(`${ID_LOGIN_URL}?${q.toString()}${extra}`);
 }
 async function auth(path, body) {
@@ -382,7 +387,25 @@ const ACCOUNT_NAV = [["daten", "Persönliche Daten", "user"], ["sicherheit", "An
 const ACCOUNT_VIEWS = new Set(ACCOUNT_NAV.map(([k]) => k));
 const TITLES = { start: "Entdecken", store: "Alle Apps", pakete: "Pakete", apps: "Meine Apps", ...Object.fromEntries(ACCOUNT_NAV.map(([k, t]) => [k, t])) };
 const LAUNCH = [["business", "Business"], ["builder", "Builder"], ["gastportal", "Gastportal"], ["domains", "Domains"], ["team", "Team"], ["kurier", "Kurier"], ["direkt", "Direkt"], ["websites", "Websites"]];
-const currentView = () => (TITLES[location.hash.slice(1)] ? location.hash.slice(1) : "start");
+const currentView = () => (TITLES[location.hash.slice(1)] ? location.hash.slice(1) : ID_HOST ? "daten" : "start");
+// Konto-Ansichten leben auf id.haviko.de/konto, alle anderen auf studio.haviko.de
+const onRightHost = (k) => ACCOUNT_VIEWS.has(k) === ID_HOST;
+function viewHref(k) {
+  if (onRightHost(k)) return `#${k}`;
+  if (LOCAL) {
+    const q = new URLSearchParams(location.search);
+    if (ACCOUNT_VIEWS.has(k)) q.set("idhost", ""); else q.delete("idhost");
+    const qs = q.toString().replace(/=(?=&|$)/g, "");
+    return `${location.pathname}${qs ? `?${qs}` : ""}#${k}`;
+  }
+  return ACCOUNT_VIEWS.has(k) ? `${ID_URL}#${k}` : `${STUDIO_URL}#${k}`;
+}
+function fixLinks(root) {
+  root.querySelectorAll('a[href^="#"]').forEach((a) => {
+    const k = a.getAttribute("href").slice(1);
+    if (TITLES[k] && !onRightHost(k)) a.setAttribute("href", viewHref(k));
+  });
+}
 const avatarHtml = (p) => (p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : esc(initials(p.display_name, p.email)));
 const usedApps = () => (state.profile?.apps || []).filter((a) => APPS[a.app] && a.app !== "account").sort((a, b) => String(b.last_used_at).localeCompare(String(a.last_used_at)));
 const lastUse = (key) => (state.profile?.apps || []).find((a) => a.app === key)?.last_used_at;
@@ -422,6 +445,7 @@ const storeState = { filter: "alle", q: "", focus: false };
 let spotTimer = null;
 
 async function renderOverview() {
+  if (!onRightHost(currentView())) { location.replace(viewHref(currentView())); return; }
   try {
     state.profile = await rpc("my_haviko_id");
     if (!state.profile) { clearSession(); return renderLogin(); }
@@ -455,6 +479,7 @@ function renderShell() {
     </div></footer>
     <nav class="tabbar" aria-label="Studio">${[...MAIN_NAV, ["daten", "Konto", "user"]].map(([k, t, ic]) => `<a href="#${k}" data-v="${k}">${icon(ic, 22)}<span>${esc(t)}</span></a>`).join("")}</nav>
   </div>`;
+  fixLinks(app());
   $("gridBtn").onclick = (e) => { e.stopPropagation(); toggleLauncher(); };
   $("avBtn").onclick = (e) => { e.stopPropagation(); toggleMenu(); };
   $("searchBtn").onclick = (e) => {
@@ -470,6 +495,7 @@ function openPop(id, html, bind) {
   if (open) return;
   const m = document.createElement("div");
   m.className = `pop pop-${id}`; m.dataset.pop = id; m.setAttribute("role", "menu"); m.innerHTML = html;
+  fixLinks(m);
   document.body.appendChild(m);
   bind?.(m);
   m.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => m.remove()));
@@ -522,6 +548,7 @@ async function loadExtras() {
   else if (v === "apps" || ACCOUNT_VIEWS.has(v)) renderView();
 }
 function bindCommon(root) {
+  fixLinks(root);
   root.querySelectorAll("[data-copy-id]").forEach((b) => b.onclick = copyId);
   root.querySelectorAll("[data-edit]").forEach((b) => b.onclick = editName);
   root.querySelectorAll("[data-signout]").forEach((b) => b.onclick = () => signOut(false));
@@ -529,9 +556,10 @@ function bindCommon(root) {
 function renderView() {
   const v = currentView(), view = $("view");
   if (!view) return;
+  if (!onRightHost(v)) { location.replace(viewHref(v)); return; }
   clearInterval(spotTimer); spotTimer = null;
   closePops();
-  document.title = v === "start" ? "HAVIKO Studio" : `${TITLES[v]} · HAVIKO Studio`;
+  document.title = v === "start" ? "HAVIKO Studio" : `${TITLES[v]} · ${ID_HOST ? "HAVIKO ID" : "HAVIKO Studio"}`;
   const account = ACCOUNT_VIEWS.has(v);
   document.querySelectorAll(".tabs a, .tabbar a").forEach((a) => {
     const on = a.dataset.v === v || (account && a.dataset.v === "daten");
