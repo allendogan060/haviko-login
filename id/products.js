@@ -200,6 +200,13 @@ export const PRODUCTS = [
     [["Besucher", "Wie viele kommen und woher?"], ["Seiten", "Welche Inhalte werden gelesen?"], ["Datensparsam", "Auswertung ohne Werbe-Tracking."]])
 ];
 
+// Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
+// Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code"];
+// In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
+export const TOOLS_PREVIEW = ["images", "convert", "signature", "cards"];
+for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
+
 export const PACKAGES = [
   { key: "education", name: "Haviko Education", host: "education.haviko.de", icon: "education",
     tagline: "Lernen, lehren und organisieren.",
