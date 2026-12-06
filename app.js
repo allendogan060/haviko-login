@@ -1508,10 +1508,10 @@ function finishLoginRedirect() {
 }
 
 /* ---------- HAVIKO ID: zentrale Anmeldung für alle Apps ----------
-   Ohne Restaurant-Sitzung startet login.haviko.de mit der HAVIKO ID (account.haviko.de).
+   Ohne Restaurant-Sitzung startet login.haviko.de mit der HAVIKO ID (id.haviko.de).
    Ist das Restaurant mit der HAVIKO ID verknüpft, öffnet sich Haviko Business direkt.
    Kennung, Benutzername und Passwort bleiben für Mitarbeiter (?kennung=1) und zum Verknüpfen. */
-const ACCOUNT_URL = "https://account.haviko.de/";
+const ACCOUNT_URL = "https://id.haviko.de/";
 const ID_COOKIE = "haviko_id_session";
 const ID_STORAGE_KEY = "haviko-id-session";
 const LOGIN_PARAMS = new URLSearchParams(window.location.search);
