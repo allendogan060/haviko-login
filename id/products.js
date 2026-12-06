@@ -124,8 +124,8 @@ export const PRODUCTS = [
     "Die wichtigsten PDF-Werkzeuge an einem Ort, direkt im Browser.",
     [["Zusammenfügen", "Mehrere Dateien zu einem PDF."], ["Teilen und drehen", "Seiten auswählen, sortieren und drehen."], ["Verkleinern", "Kleinere Dateien zum Verschicken."]]),
   P("convert", "Convert", "convert", "tools", "soon", 4, "Dateien umwandeln.",
-    "Bilder, Dokumente und Einheiten in das passende Format umwandeln.",
-    [["Bildformate", "JPG, PNG, WebP und mehr."], ["Dokumente", "In PDF umwandeln."], ["Einheiten", "Maße, Gewichte und Währungsformate."]]),
+    "Bilder in das passende Format umwandeln, Bilder zu einem PDF zusammenfügen und Einheiten umrechnen.",
+    [["Bildformate", "JPG, PNG und WebP."], ["Bilder zu PDF", "Mehrere Bilder in ein PDF."], ["Einheiten", "Länge, Gewicht, Temperatur und mehr."]]),
   P("calc", "Calc", "calc", "tools", "soon", 4, "Rechner für jeden Tag.",
     "Prozente, Mehrwertsteuer, Trinkgeld und Zinsen schnell und verständlich berechnen.",
     [["Prozente", "Rabatte und Aufschläge in Sekunden."], ["Mehrwertsteuer", "Brutto und netto umrechnen."], ["Verlauf", "Letzte Rechnungen bleiben sichtbar."]]),
@@ -202,9 +202,9 @@ export const PRODUCTS = [
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
-export const TOOLS_PREVIEW = ["images", "convert", "signature", "cards", "pdf"];
+export const TOOLS_PREVIEW = ["pdf"];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
 
 export const PACKAGES = [
