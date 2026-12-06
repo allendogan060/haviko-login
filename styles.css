@@ -1142,3 +1142,40 @@ dialog::backdrop { background: rgba(7,28,23,0.52); backdrop-filter: blur(3px); }
 .approval-alt { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(9,64,58,.14); display: grid; gap: 8px; }
 .approval-alt-title { margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: #5b6b66; text-align: center; }
 .approval-alt-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* HAVIKO ID: Auswahl, Verknüpfen, Hinweise */
+.hid-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, var(--forest-deep), var(--forest) 70%); overflow-y: auto; }
+.hid-overlay.hidden { display: none; }
+.hid-card { width: 100%; max-width: 480px; background: #fff; border-radius: 24px; padding: 30px; box-shadow: 0 30px 80px rgba(0,0,0,.3); color: var(--ink, #15221e); }
+.hid-card h2 { margin: 10px 0 8px; font-size: 26px; letter-spacing: -.01em; }
+.hid-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; margin-bottom: 14px; }
+.hid-brand img { border-radius: 10px; }
+.hid-brand .hv-capsule { margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #e4f4ef; color: var(--forest); font-size: 12px; }
+.hid-muted { color: var(--muted, #68746f); line-height: 1.55; margin: 0 0 16px; }
+.hid-sub { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted, #68746f); margin: 18px 0 8px; }
+.hid-list { display: grid; gap: 8px; margin-bottom: 10px; }
+.hid-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 13px 14px; border-radius: 16px; border: 1px solid #e2e6e1; background: #fff; color: inherit; cursor: pointer; font: inherit; }
+.hid-row:hover { border-color: var(--action, #0a8f70); background: #f6fbf9; }
+.hid-row.static { cursor: default; }
+.hid-row .primary { padding: 8px 14px; white-space: nowrap; }
+.hid-ri { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #e4f4ef; color: var(--forest, #0d4a3c); }
+.hid-rt { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.hid-rt em { font-style: normal; color: var(--muted, #68746f); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hid-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 14px; flex-wrap: wrap; }
+.hid-foot a { color: var(--action, #0a8f70); font-weight: 600; text-decoration: none; }
+.hid-points { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 8px; }
+.hid-points li { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.hid-points svg { color: var(--action, #0a8f70); flex: none; }
+.hid-badge { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: #e4f4ef; color: var(--forest, #0d4a3c); }
+.hid-card .primary.full + .quiet.full { margin-top: 8px; }
+.hid-error { color: #c83d4d; font-size: 14px; margin: 0 0 10px; }
+.hid-error.hidden { display: none; }
+.hid-wait { display: grid; justify-items: center; text-align: center; padding: 18px 0; }
+.hid-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #e4f4ef; border-top-color: var(--action, #0a8f70); animation: hidspin .8s linear infinite; }
+@keyframes hidspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hid-spin { animation: none; } }
+.hid-banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; margin: -6px 0 18px; font-size: 14px; line-height: 1.45; background: #eef4fb; color: #173a5e; }
+.hid-banner.ok { background: #e4f4ef; color: var(--forest, #0d4a3c); }
+.hid-banner.warn { background: #fdf4e3; color: #6b4300; }
+.hid-banner svg { flex: none; margin-top: 1px; }
+.hid-banner a { color: inherit; font-weight: 700; }
