@@ -1472,8 +1472,30 @@ async function loadWorkspace(restaurantID = null) {
   setSyncState("ready", "Aktuell");
 }
 
+// Rueckkehrziel nach der Anmeldung (z. B. Website Builder). Nur feste, eigene
+// HAVIKO-Adressen sind erlaubt, nie beliebige Ziele.
+const ALLOWED_NEXT_HOSTS = ["builder.haviko.de", "business.haviko.de", "dashboard.haviko.de"];
+function safeNextURL() {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("next") || sessionStorage.getItem("haviko-login-next");
+    if (!raw) return null;
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || !ALLOWED_NEXT_HOSTS.includes(url.hostname)) return null;
+    return url.origin + "/";
+  } catch { return null; }
+}
+(function rememberNext() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (next && safeNextURL()) sessionStorage.setItem("haviko-login-next", next);
+  if (safeNextURL()?.includes("builder.haviko.de")) document.documentElement.dataset.next = "builder";
+})();
+
 function redirectToDashboardIfOnLoginHost() {
-  if (IS_LOGIN_HOST) window.location.replace(DASHBOARD_URL);
+  if (IS_LOGIN_HOST) {
+    const next = safeNextURL();
+    sessionStorage.removeItem("haviko-login-next");
+    window.location.replace(next || DASHBOARD_URL);
+  }
 }
 
 async function checkSessionStillValid() {

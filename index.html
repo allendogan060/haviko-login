@@ -247,9 +247,9 @@
     <section class="auth-brand">
       <div class="brand-lockup"><img class="brand-mark large" src="./assets/haviko-app-icon.png" alt=""><span>Haviko<span class="hv-capsule light">Business</span></span></div>
       <div>
-        <p class="eyebrow">Haviko Verwaltung</p>
-        <h1>Restaurantbetrieb</h1>
-        <p>Tische, Reservierungen, Bestellungen und Team zentral verwalten. Änderungen werden mit der Haviko-App synchronisiert.</p>
+        <p class="eyebrow" id="brand-eyebrow">Haviko Verwaltung</p>
+        <h1 id="brand-title">Restaurantbetrieb</h1>
+        <p id="brand-text">Tische, Reservierungen, Bestellungen und Team zentral verwalten. Änderungen werden mit der Haviko-App synchronisiert.</p>
       </div>
       <div class="auth-points" aria-label="Funktionen">
         <span>App und Web synchron</span>
@@ -542,6 +542,15 @@
   </template>
 
   <script src="./device-transfer.js?v=1"></script>
-  <script type="module" src="./app.js?v=15"></script>
+  <script type="module" src="./app.js?v=16"></script>
+<script>
+  var nx = new URLSearchParams(location.search).get("next") || sessionStorage.getItem("haviko-login-next") || "";
+  if (/^https:\/\/builder\.haviko\.de\/?/.test(nx)) {
+    document.getElementById("brand-eyebrow").textContent = "Haviko Website Builder";
+    document.getElementById("brand-title").textContent = "Deine Website, in Minuten online";
+    document.getElementById("brand-text").textContent = "Melde dich mit deiner HAVIKO-ID an. Danach geht es direkt zurück in den Builder.";
+    document.getElementById("auth-title").textContent = "Mit HAVIKO-ID anmelden";
+  }
+</script>
 </body>
 </html>
