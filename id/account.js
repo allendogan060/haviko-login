@@ -190,7 +190,14 @@ const P = {
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   close: '<path d="M18 6 6 18M6 6l12 12"/>',
   camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',
-  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+  sparkle: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v5M16.5 18.5h5"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  chevL: '<path d="m15 18-6-6 6-6"/>',
+  chevR: '<path d="m9 18 6-6-6-6"/>'
 };
 for (const [k, v] of Object.entries(PRODUCT_ICONS)) if (!P[k]) P[k] = v;
 const icon = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
@@ -335,7 +342,7 @@ function afterLogin() {
   renderOverview();
 }
 
-/* ---------- Konto mit Seitenleiste (Aufbau wie business.haviko.de) ---------- */
+/* ---------- HAVIKO Studio: Leiste oben, Startseite mit Apps, Konto als eigener Bereich ---------- */
 const initials = (name, email) => (String(name || email || "?").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || "?").toUpperCase();
 const dateText = (iso) => iso ? new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : "";
 function relative(iso) {
@@ -361,23 +368,52 @@ const APP_INFO = {
   websites: "Websites ohne Programmieren",
   account: "Dein Konto für alle Haviko-Apps"
 };
-const NAV = [
-  ["Studio", [["start", "Übersicht", "grid"], ["store", "Alle Apps", "studio"], ["pakete", "Pakete", "web"]]],
-  ["Meine Dienste", [["apps", "Meine Apps", "apps"], ["business", "Haviko Business", "fork"], ["websites", "Websites und Domains", "globe"], ["abos", "Tarife und Rechnungen", "card"]]],
-  ["Konto · HAVIKO ID", [["daten", "Persönliche Daten", "user"], ["sicherheit", "Sicherheit", "shield"], ["datenschutz", "Datenschutz und Daten", "lock"]]]
-];
-const TITLES = { ...Object.fromEntries(NAV.flatMap(([, items]) => items.map(([k, t]) => [k, t]))), sicherheit: "Anmeldung und Sicherheit" };
+// Farbton je App und Kategorie (Verlauf in account.css, Klassen t-*)
+const APP_TONE = { business: "forest", builder: "web", websites: "web", domains: "office", gastportal: "learn", team: "tools", kurier: "creative", direkt: "ai", kiosk: "tools", store: "forest" };
+const CAT_ICON = { web: "web", office: "office", learn: "education", creative: "creative", tools: "essentials", ai: "ai" };
+const MAIN_NAV = [["start", "Entdecken", "compass"], ["store", "Apps", "studio"], ["pakete", "Pakete", "box"], ["apps", "Meine Apps", "apps"]];
+const ACCOUNT_NAV = [["daten", "Persönliche Daten", "user"], ["sicherheit", "Anmeldung und Sicherheit", "shield"], ["business", "Restaurants", "fork"], ["websites", "Websites und Domains", "globe"], ["abos", "Tarife und Rechnungen", "card"], ["datenschutz", "Datenschutz und Daten", "lock"]];
+const ACCOUNT_VIEWS = new Set(ACCOUNT_NAV.map(([k]) => k));
+const TITLES = { start: "Entdecken", store: "Alle Apps", pakete: "Pakete", apps: "Meine Apps", ...Object.fromEntries(ACCOUNT_NAV.map(([k, t]) => [k, t])) };
+const LAUNCH = [["business", "Business"], ["builder", "Builder"], ["gastportal", "Gastportal"], ["domains", "Domains"], ["team", "Team"], ["kurier", "Kurier"], ["direkt", "Direkt"], ["websites", "Websites"]];
 const currentView = () => (TITLES[location.hash.slice(1)] ? location.hash.slice(1) : "start");
 const avatarHtml = (p) => (p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : esc(initials(p.display_name, p.email)));
 const usedApps = () => (state.profile?.apps || []).filter((a) => APPS[a.app] && a.app !== "account").sort((a, b) => String(b.last_used_at).localeCompare(String(a.last_used_at)));
 const lastUse = (key) => (state.profile?.apps || []).find((a) => a.app === key)?.last_used_at;
 const skeleton = (n = 2) => `<div class="rows">${Array.from({ length: n }, () => `<div class="row skel"><span class="ri"></span><span class="rt"><b></b><em></em></span></div>`).join("")}</div>`;
+const catLabel = (key) => CATEGORIES.find(([k]) => k === key)?.[1] || "";
+const productLink = (p) => (p.status !== "soon" && p.url ? p.url : `https://${p.host}/`);
+const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+const shortName = (t) => t.replace(/^Haviko |^HAVIKO /, "");
+function shuffle(list) {
+  const r = [...list];
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
 function deviceText() {
   const ua = navigator.userAgent;
   const browser = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
   const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Mac OS X/.test(ua) ? "Mac" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : "Computer";
   return `${browser} auf ${os}`;
 }
+function greeting() {
+  const h = new Date().getHours();
+  return h < 5 ? "Hallo" : h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend";
+}
+
+// Zufällige Vorstellung: bei jedem Öffnen andere Apps (eine nutzbare ist immer dabei)
+const picks = { spot: null, disco: null };
+function pickSpot() {
+  const ready = PRODUCTS.filter((p) => p.status !== "soon");
+  const first = ready[Math.floor(Math.random() * ready.length)];
+  return shuffle([first, ...shuffle(PRODUCTS.filter((p) => p !== first)).slice(0, 4)]);
+}
+function pickDisco() {
+  const skip = new Set((picks.spot || []).map((p) => p.key));
+  return shuffle(PRODUCTS.filter((p) => !skip.has(p.key))).slice(0, 6);
+}
+const storeState = { filter: "alle", q: "", focus: false };
+let spotTimer = null;
 
 async function renderOverview() {
   try {
@@ -396,54 +432,77 @@ async function renderOverview() {
 
 function renderShell() {
   const p = state.profile;
-  app().innerHTML = `<div class="shell">
-    <aside class="side" id="side" aria-label="HAVIKO Studio">
-      <a class="side-brand" href="https://haviko.de/"><img src="./haviko-app-icon.png" alt="" width="34" height="34"><span><strong>Haviko</strong><small>Studio</small></span></a>
-      <a class="side-me" href="#daten"><span class="av sm" id="sideAv">${avatarHtml(p)}</span><span class="side-me-t"><b id="sideName">${esc(p.display_name || "Deine HAVIKO ID")}</b><em>${esc(p.haviko_id)}</em></span></a>
-      ${NAV.map(([label, items]) => `<p class="side-label">${esc(label)}</p><nav>${items.map(([k, t, ic]) => `<a class="nav-item" href="#${k}" data-v="${k}">${icon(ic, 18)}<span>${esc(t)}</span><i class="nav-count" id="count-${k}"></i></a>`).join("")}</nav>`).join("")}
-      <div class="side-foot">
-        <a class="nav-item" href="https://haviko.de/support/">${icon("help", 18)}<span>Hilfe und Support</span></a>
-        <button class="nav-item" id="logoutSide" type="button">${icon("logout", 18)}<span>Abmelden</span></button>
-        <div class="side-links"><a href="https://haviko.de/datenschutz/">Datenschutz</a><a href="https://haviko.de/impressum/">Impressum</a></div>
+  app().innerHTML = `<div class="studio">
+    <header class="bar"><div class="bar-in">
+      <a class="slogo" href="#start" aria-label="HAVIKO Studio, Startseite"><img src="./haviko-app-icon.png" alt="" width="34" height="34"><span>Haviko<span class="capsule soft">Studio</span></span></a>
+      <nav class="tabs" aria-label="Studio">${MAIN_NAV.map(([k, t]) => `<a href="#${k}" data-v="${k}">${esc(t)}</a>`).join("")}</nav>
+      <div class="bar-r">
+        <a class="ibtn" href="#store" id="searchBtn" aria-label="Apps suchen" title="Apps suchen">${icon("search", 20)}</a>
+        <button class="ibtn" id="gridBtn" type="button" aria-haspopup="menu" aria-label="Apps schnell öffnen" title="Apps schnell öffnen">${icon("grid", 19)}</button>
+        <button class="me" id="avBtn" type="button" aria-haspopup="menu" aria-label="Profil und Konto" title="${esc(p.display_name || "HAVIKO ID")}"><span class="av">${avatarHtml(p)}</span></button>
       </div>
-    </aside>
-    <div class="scrim" id="scrim"></div>
-    <div class="main">
-      <header class="mhead">
-        <button class="menu-btn" id="menuBtn" type="button" aria-label="Menü öffnen">${icon("menu", 22)}</button>
-        <div class="mtitle"><p class="eyebrow dark">HAVIKO Studio</p><h1 id="title">Übersicht</h1></div>
-        <div class="mhead-r"><button class="top-id" id="topId" type="button" title="HAVIKO ID kopieren">${esc(p.haviko_id)}</button>
-          <button class="avbtn" id="avBtn" type="button" aria-haspopup="menu" aria-label="Profilmenü"><span class="av xs">${avatarHtml(p)}</span></button></div>
-      </header>
-      <section class="view" id="view" tabindex="-1"></section>
-    </div>
+    </div></header>
+    <main class="page" id="view" tabindex="-1"></main>
+    <footer class="sfoot"><div class="sfoot-in">
+      <span class="sfoot-brand"><img src="./haviko-app-icon.png" alt="" width="24" height="24">Eine HAVIKO ID für alle Apps</span>
+      <nav aria-label="Rechtliches"><a href="https://haviko.de/support/">Hilfe</a><a href="https://haviko.de/datenschutz/">Datenschutz</a><a href="https://haviko.de/nutzungsbedingungen/">Nutzungsbedingungen</a><a href="https://haviko.de/impressum/">Impressum</a></nav>
+    </div></footer>
+    <nav class="tabbar" aria-label="Studio">${[...MAIN_NAV, ["daten", "Konto", "user"]].map(([k, t, ic]) => `<a href="#${k}" data-v="${k}">${icon(ic, 22)}<span>${esc(t)}</span></a>`).join("")}</nav>
   </div>`;
-  const out = () => signOut(false);
-  $("logoutSide").onclick = out;
-  $("topId").onclick = copyId;
-  $("menuBtn").onclick = () => document.body.classList.add("drawer");
-  $("scrim").onclick = closeDrawer;
+  $("gridBtn").onclick = (e) => { e.stopPropagation(); toggleLauncher(); };
   $("avBtn").onclick = (e) => { e.stopPropagation(); toggleMenu(); };
+  $("searchBtn").onclick = (e) => {
+    storeState.focus = true;
+    if (currentView() === "store") { e.preventDefault(); const q = $("storeQ"); q?.focus(); storeState.focus = false; }
+  };
 }
-const closeDrawer = () => document.body.classList.remove("drawer");
 function copyId() { navigator.clipboard?.writeText(state.profile.haviko_id).then(() => toast("HAVIKO ID kopiert")); }
-function toggleMenu() {
-  const old = document.querySelector(".pop"); if (old) { old.remove(); return; }
-  const p = state.profile, m = document.createElement("div");
-  m.className = "pop"; m.setAttribute("role", "menu");
-  m.innerHTML = `<div class="pop-head"><span class="av sm">${avatarHtml(p)}</span><span><b>${esc(p.display_name || "HAVIKO ID")}</b><em>${esc(p.email)}</em></span></div>
-    <a role="menuitem" href="#daten">${icon("user", 17)}Persönliche Daten</a><a role="menuitem" href="#apps">${icon("apps", 17)}Apps</a><a role="menuitem" href="#sicherheit">${icon("shield", 17)}Sicherheit</a>
-    <button role="menuitem" type="button" id="popOut" class="danger">${icon("logout", 17)}Abmelden</button>`;
+function closePops() { document.querySelectorAll(".pop").forEach((m) => m.remove()); }
+function openPop(id, html, bind) {
+  const open = document.querySelector(`.pop[data-pop="${id}"]`);
+  closePops();
+  if (open) return;
+  const m = document.createElement("div");
+  m.className = `pop pop-${id}`; m.dataset.pop = id; m.setAttribute("role", "menu"); m.innerHTML = html;
   document.body.appendChild(m);
-  $("popOut").onclick = () => signOut(false);
-  setTimeout(() => document.addEventListener("click", function close(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", close); } }), 0);
+  bind?.(m);
   m.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => m.remove()));
+  const close = (ev) => {
+    if (ev.type === "keydown" ? ev.key !== "Escape" : m.contains(ev.target)) return;
+    m.remove(); document.removeEventListener("click", close); document.removeEventListener("keydown", close);
+  };
+  setTimeout(() => { document.addEventListener("click", close); document.addEventListener("keydown", close); }, 0);
+}
+function toggleMenu() {
+  const p = state.profile;
+  openPop("me", `<div class="me-head"><span class="av">${avatarHtml(p)}</span><b>${esc(p.display_name || "Deine HAVIKO ID")}</b><em>${esc(p.email)}</em>
+      <button class="idpill" type="button" data-pop-copy title="HAVIKO ID kopieren">${esc(p.haviko_id)}${icon("copy", 14)}</button>
+      <a class="primary" role="menuitem" href="#daten">HAVIKO ID verwalten</a></div>
+    <div class="pop-list">
+      <a role="menuitem" href="#apps">${icon("apps", 18)}Meine Apps</a>
+      <a role="menuitem" href="#business">${icon("fork", 18)}Restaurants</a>
+      <a role="menuitem" href="#websites">${icon("globe", 18)}Websites und Domains</a>
+      <a role="menuitem" href="#abos">${icon("card", 18)}Tarife und Rechnungen</a>
+      <a role="menuitem" href="#sicherheit">${icon("shield", 18)}Anmeldung und Sicherheit</a>
+    </div>
+    <div class="pop-list">
+      <a role="menuitem" href="https://haviko.de/support/">${icon("help", 18)}Hilfe und Support</a>
+      <button role="menuitem" type="button" data-pop-out class="danger">${icon("logout", 18)}Abmelden</button>
+    </div>`, (m) => {
+    m.querySelector("[data-pop-out]").onclick = () => signOut(false);
+    m.querySelector("[data-pop-copy]").onclick = copyId;
+  });
+}
+function toggleLauncher() {
+  openPop("grid", `<p class="pop-title">Apps öffnen</p>
+    <div class="lgrid">${LAUNCH.map(([k, t]) => `<a role="menuitem" href="${APPS[k][2]}"><span class="lic t-${APP_TONE[k]}">${icon(APPS[k][1], 22)}</span><span>${esc(t)}</span></a>`).join("")}
+      <a role="menuitem" href="#store"><span class="lic more">${icon("studio", 22)}</span><span>Alle Apps</span></a></div>`);
 }
 async function signOut(everywhere) {
   try {
     if (!DEMO && state.session) await fetch(`${SUPABASE_URL}/auth/v1/logout${everywhere ? "?scope=global" : ""}`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${state.session.access_token}` } });
   } catch {}
-  document.querySelector(".pop")?.remove();
+  closePops(); clearInterval(spotTimer);
   clearSession(); history.replaceState(null, "", location.pathname + location.search);
   if (STUDIO_HOST && !DEMO) { location.replace(`${ID_LOGIN_URL}?logout=1&from=studio&next=${encodeURIComponent(STUDIO_URL)}`); return; }
   toast(everywhere ? "Auf allen Geräten abgemeldet" : "Abgemeldet"); renderLogin();
@@ -452,46 +511,164 @@ async function loadExtras() {
   const [ov, rest] = await Promise.all([rpc("my_account_overview").catch(() => null), rpc("my_linked_restaurants").catch(() => null)]);
   state.ov = ov || { workspaces: [], invoices: [] };
   state.rest = rest || { linked: [], suggestions: [] };
-  updateCounts();
-  if (["start", "business", "websites", "abos", "apps"].includes(currentView())) renderView();
+  const v = currentView();
+  if (v === "start") renderHints();
+  else if (v === "apps" || ACCOUNT_VIEWS.has(v)) renderView();
 }
-function updateCounts() {
-  const set = (k, v, dot) => { const el = $(`count-${k}`); if (el) { el.textContent = v || ""; el.classList.toggle("dot", !!dot); } };
-  const ws = state.ov?.workspaces || [];
-  set("business", (state.rest?.linked || []).length || "", (state.rest?.suggestions || []).length > 0);
-  set("websites", ws.reduce((a, w) => a + Number(w.sites || 0), 0) || "");
-  set("apps", usedApps().length || "");
+function bindCommon(root) {
+  root.querySelectorAll("[data-copy-id]").forEach((b) => b.onclick = copyId);
+  root.querySelectorAll("[data-edit]").forEach((b) => b.onclick = editName);
+  root.querySelectorAll("[data-signout]").forEach((b) => b.onclick = () => signOut(false));
 }
 function renderView() {
-  const v = currentView();
-  if (!$("view")) return;
-  $("title").textContent = TITLES[v];
-  document.title = `${TITLES[v]} · HAVIKO Studio`;
-  document.querySelectorAll(".nav-item[data-v]").forEach((b) => { const on = b.dataset.v === v; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
-  $("view").innerHTML = VIEWS[v]();
+  const v = currentView(), view = $("view");
+  if (!view) return;
+  clearInterval(spotTimer); spotTimer = null;
+  closePops();
+  document.title = v === "start" ? "HAVIKO Studio" : `${TITLES[v]} · HAVIKO Studio`;
+  const account = ACCOUNT_VIEWS.has(v);
+  document.querySelectorAll(".tabs a, .tabbar a").forEach((a) => {
+    const on = a.dataset.v === v || (account && a.dataset.v === "daten");
+    a.classList.toggle("on", on);
+    on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  });
+  $("avBtn")?.classList.toggle("on", account);
+  const body = VIEWS[v]();
+  view.innerHTML = v === "start" ? body : account ? accountLayout(v, body) : `<header class="phead"><h1>${esc(TITLES[v])}</h1></header>${body}`;
   BIND[v]?.();
-  $("view").querySelectorAll("[data-copy-id]").forEach((b) => b.onclick = copyId);
-  $("view").querySelectorAll("[data-edit]").forEach((b) => b.onclick = editName);
+  bindCommon(view);
 }
-window.addEventListener("hashchange", () => { if (!state.profile || !$("view")) return; closeDrawer(); renderView(); window.scrollTo({ top: 0 }); $("view").focus({ preventScroll: true }); });
+window.addEventListener("hashchange", () => {
+  if (!state.profile || !$("view")) return;
+  renderView();
+  window.scrollTo({ top: 0 });
+  if (!$("view").contains(document.activeElement)) $("view").focus({ preventScroll: true });
+});
 
-const appTile = (key, sub) => { const [title, ic, url] = APPS[key]; return `<a class="app-tile" href="${url}"><span class="app-ic">${icon(ic, 26)}</span><b>${esc(title)}</b><em>${esc(sub || APP_INFO[key])}</em></a>`; };
-const STORE_FILTERS = [["alle", "Alle"], ["live", "Verfügbar"], ["soon", "Kommt bald"], ...CATEGORIES];
-const storeState = { filter: "alle" };
+/* ---------- Bausteine ---------- */
 const statusBadge = (st) => `<span class="sbadge ${st}">${icon(st === "soon" ? "clock" : "check", 13)}${esc(STATUS_TEXT[st])}</span>`;
-const storeTile = (p) => `<a class="stile" href="https://${p.host}/"><span class="app-ic">${icon(p.icon, 24)}</span><span class="stile-t"><b>${esc(p.name)}</b><em>${esc(p.tagline)}</em>${statusBadge(p.status)}</span></a>`;
-const packChip = (pk) => `<a class="packchip" href="https://${pk.host}/"><span class="app-ic">${icon(pk.icon, 22)}</span><span><b>${esc(pk.name.replace(/^Haviko /, ""))}</b><em>${pk.apps.length} Apps</em></span></a>`;
+const storeTile = (p) => `<a class="stile" href="https://${p.host}/"><span class="app-ic t-${p.category}">${icon(p.icon, 24)}</span><span class="stile-t"><b>${esc(p.name)}</b><em>${esc(p.tagline)}</em>${statusBadge(p.status)}</span></a>`;
+const discoCard = (p) => `<a class="disco-card" href="https://${p.host}/"><span class="disco-top t-${p.category}"><span class="disco-ic">${icon(p.icon, 26)}</span>${statusBadge(p.status)}</span>
+  <span class="disco-t"><b>HAVIKO ${esc(p.name)}</b><em>${esc(p.tagline)}</em><small>${esc(catLabel(p.category))}</small></span></a>`;
+const packCard = (pk) => {
+  const apps = pk.apps.map(productByKey).filter(Boolean);
+  return `<a class="pk" href="https://${pk.host}/"><span class="pk-ic">${icon(pk.icon, 26)}</span><b>${esc(shortName(pk.name))}</b><em>${esc(pk.tagline)}</em>
+    <span class="pk-apps">${apps.slice(0, 5).map((a) => `<i class="t-${a.category}" title="HAVIKO ${esc(a.name)}">${icon(a.icon, 14)}</i>`).join("")}${apps.length > 5 ? `<i class="more">+${apps.length - 5}</i>` : ""}</span></a>`;
+};
+function dockKeys() {
+  const used = usedApps().map((a) => a.app);
+  return [...new Set([...used, "business", "builder", "gastportal", "domains", "team"])].filter((k) => k !== "websites" && APPS[k]?.[2]).slice(0, 7);
+}
+const dockTile = (k) => {
+  const [title, ic, url] = APPS[k], used = lastUse(k);
+  return `<a class="dock-app" href="${url}"><span class="dock-ic t-${APP_TONE[k] || "forest"}">${icon(ic, 26)}</span><b>${esc(k === "builder" ? "Builder" : shortName(title))}</b><em>${used ? `Zuletzt ${esc(relative(used))}` : "&nbsp;"}</em></a>`;
+};
+function spotlight(list) {
+  return `<section class="spot" aria-roledescription="Karussell" aria-label="Vorgestellte Apps">
+    <div class="spot-stage">${list.map((p, i) => {
+      const open = p.status !== "soon" && p.url;
+      return `<article class="slide t-${p.category}${i ? "" : " on"}" aria-roledescription="Folie" aria-label="${i + 1} von ${list.length}: HAVIKO ${esc(p.name)}"${i ? " inert" : ""}>
+        <div class="slide-t">
+          <span class="slide-mic" aria-hidden="true">${icon(p.icon, 26)}</span>
+          <p class="kicker">${icon("sparkle", 14)}Vorgestellt · ${esc(catLabel(p.category))}</p>
+          <h2>HAVIKO ${esc(p.name)}</h2>
+          <p class="slide-tag">${esc(p.tagline)}</p>
+          <p class="slide-txt">${esc(p.text)}</p>
+          <div class="slide-cta"><a class="wbtn" href="${esc(productLink(p))}">${esc(open ? (p.cta || "Öffnen") : "Mehr erfahren")}${icon("arrow", 16)}</a><span class="gpill">${icon(p.status === "soon" ? "clock" : "check", 13)}${esc(STATUS_TEXT[p.status])}</span></div>
+        </div>
+        <div class="slide-art" aria-hidden="true"><span class="art-ring"></span><span class="art-ic">${icon(p.icon, 58)}</span>${p.features.slice(0, 3).map(([t], k) => `<span class="art-chip a${k}">${icon("check", 13)}${esc(t)}</span>`).join("")}</div>
+      </article>`;
+    }).join("")}</div>
+    <div class="spot-ctl"><button class="sbtn" type="button" data-step="-1" aria-label="Vorherige App">${icon("chevL", 18)}</button>
+      <div class="dots">${list.map((p, i) => `<button type="button" class="dot${i ? "" : " on"}" data-go="${i}" aria-label="HAVIKO ${esc(p.name)} zeigen"></button>`).join("")}</div>
+      <button class="sbtn" type="button" data-step="1" aria-label="Nächste App">${icon("chevR", 18)}</button></div>
+  </section>`;
+}
+function hintsHtml() {
+  const p = state.profile, ready = !!(state.ov && state.rest);
+  const sugg = state.rest?.suggestions || [];
+  const sites = (state.ov?.workspaces || []).reduce((a, w) => a + Number(w.sites || 0), 0);
+  const tips = [];
+  if (sugg.length) tips.push(["fork", `${sugg[0].name} gefunden`, "Ein Restaurant mit deiner bestätigten E-Mail-Adresse. Verbinde es mit deiner HAVIKO ID.", "Verbinden", "#business"]);
+  if (!p.avatar_url) tips.push(["camera", "Profilbild hinzufügen", "Dann erkennen dich alle HAVIKO Apps auf einen Blick.", "Hinzufügen", "edit"]);
+  if (ready && !sites) tips.push(["layout", "Erste Website erstellen", "Aus über 20 Vorlagen, in wenigen Minuten online.", "Loslegen", APPS.builder[2]]);
+  if (!tips.length) return "";
+  return `<div class="hints">${tips.slice(0, 2).map(([ic, t, d, a, href]) => `<div class="hint"><span class="si">${icon(ic)}</span><div><b>${esc(t)}</b><em>${esc(d)}</em></div>${href === "edit" ? `<button class="secondary small" data-edit type="button">${esc(a)}</button>` : `<a class="secondary small" href="${href}">${esc(a)}</a>`}</div>`).join("")}</div>`;
+}
+function renderHints() {
+  const box = $("hints");
+  if (!box) return;
+  box.innerHTML = hintsHtml();
+  box.classList.toggle("sect", !!box.innerHTML);
+  bindCommon(box);
+}
+function storeResults() {
+  const f = storeState.filter, q = norm(storeState.q);
+  const hit = (text) => !q || norm(text).includes(q);
+  const match = (p) => (f === "alle" || (f === "live" ? p.status !== "soon" : f === "soon" ? p.status === "soon" : p.category === f))
+    && hit([p.name, p.tagline, p.text, catLabel(p.category), ...p.features.flat()].join(" "));
+  const groups = CATEGORIES.map(([key, label]) => [label, PRODUCTS.filter((p) => p.category === key && match(p))]).filter(([, list]) => list.length);
+  const gastro = (f === "alle" || f === "live") ? GASTRO.filter((g) => hit(`${g.name} ${g.text} Gastronomie Restaurant`)) : [];
+  const n = groups.reduce((a, [, l]) => a + l.length, 0) + gastro.length;
+  if (!n) return `<div class="empty">${icon("search", 28)}<b>Nichts gefunden</b><em>Versuch es mit einem anderen Begriff oder sieh dir alle Apps an.</em><button class="secondary small" data-reset type="button">Suche zurücksetzen</button></div>`;
+  return `${q ? `<p class="result-n">${n} Treffer für „${esc(storeState.q.trim())}“</p>` : ""}
+    ${groups.map(([label, list]) => `<section class="group"><h3>${esc(label)}</h3><div class="sgrid">${list.map(storeTile).join("")}</div></section>`).join("")}
+    ${gastro.length ? `<section class="group"><h3>Für die Gastronomie</h3><div class="sgrid">${gastro.map((g) => `<${g.url ? `a href="${g.url}"` : "div"} class="stile"><span class="app-ic t-${APP_TONE[g.key] || "forest"}">${icon(g.icon, 24)}</span><span class="stile-t"><b>${esc(g.name)}</b><em>${esc(g.text)}</em>${statusBadge("live")}</span></${g.url ? "a" : "div"}>`).join("")}</div>
+      <p class="foot">Haviko Business ist eine eigene Plattform für Restaurants und gehört zu keinem Paket.</p></section>` : ""}`;
+}
+function goSearch(q) {
+  storeState.q = q; storeState.filter = "alle"; storeState.focus = true;
+  if (currentView() === "store") renderView(); else location.hash = "store";
+}
+function accountLayout(v, body) {
+  const p = state.profile, ws = state.ov?.workspaces || [];
+  const count = { business: (state.rest?.linked || []).length, websites: ws.reduce((a, w) => a + Number(w.sites || 0), 0) };
+  const dot = (state.rest?.suggestions || []).length > 0;
+  return `<div class="acc">
+    <aside class="acc-side">
+      <div class="acc-me"><button class="acc-av" data-edit type="button" aria-label="Name und Profilbild ändern"><span class="av">${avatarHtml(p)}</span><span class="cam">${icon("camera", 15)}</span></button>
+        <b>${esc(p.display_name || "Deine HAVIKO ID")}</b><em>${esc(p.email)}</em>
+        <button class="idpill" data-copy-id type="button" title="HAVIKO ID kopieren">${esc(p.haviko_id)}${icon("copy", 14)}</button></div>
+      <nav class="acc-nav" aria-label="Konto">${ACCOUNT_NAV.map(([k, t, ic]) => `<a href="#${k}"${k === v ? ' class="on" aria-current="page"' : ""}>${icon(ic, 18)}<span>${esc(t)}</span>${count[k] ? `<i>${count[k]}</i>` : ""}${k === "business" && dot ? '<i class="dot"></i>' : ""}</a>`).join("")}
+        <button type="button" class="acc-out" data-signout>${icon("logout", 18)}<span>Abmelden</span></button></nav>
+    </aside>
+    <div class="acc-main"><p class="eyebrow dark">Konto · HAVIKO ID</p><h1>${esc(TITLES[v])}</h1>${body}</div>
+  </div>`;
+}
+
+/* ---------- Ansichten ---------- */
+const STORE_FILTERS = [["alle", "Alle"], ["live", "Verfügbar"], ["soon", "Kommt bald"], ...CATEGORIES];
 const VIEWS = {
+  start() {
+    const p = state.profile, first = String(p.display_name || "").trim().split(/\s+/)[0];
+    picks.spot ||= pickSpot();
+    picks.disco ||= pickDisco();
+    return `<section class="welcome">
+        <div><p class="hello">${esc(greeting())}${first ? `, ${esc(first)}` : ""}</p><h1>Was möchtest du heute machen?</h1></div>
+        <form class="search big" role="search" id="startSearch"><span>${icon("search", 20)}</span><input id="sq" type="search" placeholder="Apps suchen, etwa Docs oder QR" autocomplete="off" aria-label="Apps suchen"></form>
+      </section>
+      ${spotlight(picks.spot)}
+      <section class="sect"><div class="shead"><h2>Deine Apps</h2><a href="#apps">Alle anzeigen</a></div>
+        <div class="dock">${dockKeys().map(dockTile).join("")}<a class="dock-app" href="#store"><span class="dock-ic more">${icon("plus", 26)}</span><b>Mehr Apps</b><em>&nbsp;</em></a></div></section>
+      <div id="hints" class="${hintsHtml() ? "sect" : ""}">${hintsHtml()}</div>
+      <section class="sect"><div class="shead"><h2>Entdecke etwas Neues</h2><button class="shuffle" id="shuffle" type="button">${icon("shuffle", 16)}Neu mischen</button></div>
+        <div class="disco" id="disco">${picks.disco.map(discoCard).join("")}</div></section>
+      <section class="sect"><div class="shead"><h2>Kategorien</h2><a href="#store">Alle Apps</a></div>
+        <div class="cats">${CATEGORIES.map(([k, label]) => `<a class="cat t-${k}" href="#store" data-cat="${k}"><span class="cat-ic">${icon(CAT_ICON[k], 22)}</span><b>${esc(label)}</b><em>${((n) => `${n} ${n === 1 ? "App" : "Apps"}`)(PRODUCTS.filter((x) => x.category === k).length)}</em></a>`).join("")}</div></section>
+      <section class="sect"><div class="shead"><h2>Pakete</h2><a href="#pakete">Alle Pakete</a></div>
+        <div class="pks">${PACKAGES.map(packCard).join("")}</div></section>
+      <section class="sect"><div class="gastro">
+        <div><p class="eyebrow">Für die Gastronomie</p><h2>Haviko Business</h2><p>Restaurant, Bestellungen, Team und Statistiken. Eine eigene Plattform für Restaurants, getrennt von den Studio-Paketen.</p>
+          <a class="wbtn" href="${APPS.business[2]}">Haviko Business öffnen${icon("arrow", 16)}</a></div>
+        <div class="gastro-apps">${GASTRO.map((g) => g.url ? `<a class="gapp" href="${g.url}"><span>${icon(g.icon, 22)}</span>${esc(shortName(g.name))}</a>` : `<div class="gapp"><span>${icon(g.icon, 22)}</span>${esc(shortName(g.name))}</div>`).join("")}</div>
+      </div></section>`;
+  },
   store() {
-    const f = storeState.filter;
-    const match = (p) => f === "alle" || (f === "live" ? p.status !== "soon" : f === "soon" ? p.status === "soon" : p.category === f);
-    const groups = CATEGORIES.map(([key, label]) => [label, PRODUCTS.filter((p) => p.category === key && match(p))]).filter(([, list]) => list.length);
     const live = PRODUCTS.filter((p) => p.status !== "soon").length;
     return `<p class="intro">Alle HAVIKO Apps mit einer HAVIKO ID. ${live} sind schon nutzbar, die übrigen sind in Vorbereitung. Jede App hat ihre eigene Adresse, zum Beispiel docs.haviko.de.</p>
-      <div class="filters" role="tablist" aria-label="Filter">${STORE_FILTERS.map(([k, t]) => `<button class="fchip${k === f ? " on" : ""}" type="button" role="tab" aria-selected="${k === f}" data-filter="${k}">${esc(t)}</button>`).join("")}</div>
-      ${groups.map(([label, list]) => `<section class="group"><h3>${esc(label)}</h3><div class="sgrid">${list.map(storeTile).join("")}</div></section>`).join("") || `<p class="muted">Keine Apps in dieser Auswahl.</p>`}
-      ${f === "alle" ? `<section class="group"><h3>Für die Gastronomie</h3><div class="sgrid">${GASTRO.map((g) => `<${g.url ? `a href="${g.url}"` : "div"} class="stile"><span class="app-ic">${icon(g.icon, 24)}</span><span class="stile-t"><b>${esc(g.name)}</b><em>${esc(g.text)}</em>${statusBadge("live")}</span></${g.url ? "a" : "div"}>`).join("")}</div>
-        <p class="foot">Haviko Business ist eine eigene Plattform für Restaurants und gehört zu keinem Paket.</p></section>` : ""}`;
+      <form class="search store-search" role="search" id="storeSearch"><span>${icon("search", 19)}</span><input id="storeQ" type="search" placeholder="Apps suchen" autocomplete="off" aria-label="Apps suchen" value="${esc(storeState.q)}"></form>
+      <div class="filters" role="group" aria-label="Filter">${STORE_FILTERS.map(([k, t]) => `<button class="fchip${k === storeState.filter ? " on" : ""}" type="button" aria-pressed="${k === storeState.filter}" data-filter="${k}">${esc(t)}</button>`).join("")}</div>
+      <div id="storeResults">${storeResults()}</div>`;
   },
   pakete() {
     return `<p class="intro">Pakete bündeln Apps für einen Zweck. Jede App gibt es nur einmal: Steckt sie in mehreren Paketen, bleibt es derselbe Zugang mit denselben Daten.</p>
@@ -506,49 +683,25 @@ const VIEWS = {
         </section>`;
       }).join("")}</div>`;
   },
-  start() {
-    const p = state.profile, first = String(p.display_name || "").trim().split(/\s+/)[0];
-    const ready = !!(state.ov && state.rest);
-    const ws = state.ov?.workspaces || [];
-    const sites = ws.reduce((a, w) => a + Number(w.sites || 0), 0), published = ws.reduce((a, w) => a + Number(w.published || 0), 0);
-    const domains = ws.flatMap((w) => w.domains || []).length;
-    const linked = state.rest?.linked || [], sugg = state.rest?.suggestions || [];
-    const tips = [];
-    if (sugg.length) tips.push(["fork", `${sugg[0].name} gefunden`, "Wir haben ein Restaurant mit deiner bestätigten E-Mail-Adresse gefunden.", "Verbinden", "#business"]);
-    else if (ready && !linked.length) tips.push(["fork", "Restaurant verbinden", "Öffne Haviko Business künftig direkt mit deiner HAVIKO ID.", "Ansehen", "#business"]);
-    if (ready && !sites) tips.push(["layout", "Erste Website erstellen", "Aus über 20 Vorlagen, in wenigen Minuten online.", "Builder öffnen", APPS.builder[2]]);
-    if (!p.avatar_url) tips.push(["camera", "Profilbild hinzufügen", "So erkennen dich deine Apps auf einen Blick.", "Hinzufügen", "edit"]);
-    const recent = usedApps().slice(0, 4);
-    return `<section class="hero-card">
-        <div class="avatar">${avatarHtml(p)}</div>
-        <div class="who"><p class="hello">${first ? `Hallo, ${esc(first)}` : "Willkommen"}</p><h2>${esc(p.display_name || "Deine HAVIKO ID")}</h2><p>${esc(p.email)}</p>
-          <button class="idpill" data-copy-id type="button" title="HAVIKO ID kopieren">${esc(p.haviko_id)} ${icon("copy", 14)}</button></div>
-        <div class="hero-note">${icon("check", 16)}<span>Eine Anmeldung für alle Haviko-Apps</span></div>
-      </section>
-      <div class="stats">
-        <a class="stat" href="#apps"><span class="si">${icon("apps")}</span><span><b>${usedApps().length}</b><em>Apps genutzt</em></span></a>
-        <a class="stat" href="#business"><span class="si">${icon("fork")}</span><span><b>${ready ? linked.length : "–"}</b><em>${linked.length === 1 ? "Restaurant" : "Restaurants"}</em></span></a>
-        <a class="stat" href="#websites"><span class="si">${icon("layout")}</span><span><b>${ready ? sites : "–"}</b><em>${ready ? `Websites, ${published} online` : "Websites"}</em></span></a>
-        <a class="stat" href="#websites"><span class="si">${icon("at")}</span><span><b>${ready ? domains : "–"}</b><em>Domains</em></span></a>
-      </div>
-      ${tips.length ? `<section class="group"><h3>Für dich</h3><div class="tips">${tips.slice(0, 3).map(([ic, t, d, a, href]) => `<div class="tip"><span class="si">${icon(ic)}</span><b>${esc(t)}</b><em>${esc(d)}</em>${href === "edit" ? `<button class="secondary small" data-edit type="button">${esc(a)}</button>` : `<a class="secondary small" href="${href}">${esc(a)}</a>`}</div>`).join("")}</div></section>` : ""}
-      <section class="group"><h3>Apps öffnen</h3><div class="launch">
-        ${appTile("business", linked.length === 1 ? linked[0].name : linked.length ? `${linked.length} Restaurants` : "Restaurant verwalten")}
-        ${appTile("builder", sites ? `${sites} Website${sites === 1 ? "" : "s"}` : "Websites erstellen")}
-        ${appTile("domains")}
-        ${appTile("gastportal")}
-      </div></section>
-      <section class="group"><div class="ghead"><h3>Pakete</h3><a href="#pakete">Alle Pakete</a></div><div class="packrow">${PACKAGES.map(packChip).join("")}</div></section>
-      <section class="group"><div class="ghead"><h3>Zuletzt genutzt</h3><a href="#apps">Alle Apps</a></div>
-        <div class="rows">${recent.length ? recent.map((a) => { const [title, ic, url] = APPS[a.app]; const inner = `<span class="ri">${icon(ic)}</span><span class="rt"><b>${esc(title)}</b><em>Zuletzt ${esc(relative(a.last_used_at))}</em></span>${url ? `<span class="chev">${icon("arrow", 16)}</span>` : ""}`; return url ? `<a class="row" href="${url}">${inner}</a>` : `<div class="row">${inner}</div>`; }).join("") : `<div class="row"><span class="rt"><em>Noch keine Apps genutzt.</em></span></div>`}</div></section>`;
+  apps() {
+    const card = (key, team) => {
+      const [title, ic, url] = APPS[key]; const used = lastUse(key);
+      return `<div class="appcard"><span class="app-ic t-${APP_TONE[key] || "forest"}">${icon(ic, 24)}</span><div class="appcard-t"><b>${esc(title)}</b><em>${esc(APP_INFO[key])}</em>
+        <span class="appstate ${used ? "on" : ""}">${used ? `${icon("check", 13)}Zuletzt ${esc(relative(used))}` : team ? "Anmeldung mit Restaurantkennung" : "Noch nicht genutzt"}</span></div>
+        ${url ? `<a class="secondary small" href="${url}">Öffnen</a>` : `<span class="muted small">Im Restaurant</span>`}</div>`;
+    };
+    return `<p class="intro">Mit deiner HAVIKO ID meldest du dich bei diesen Apps an. Einmal angemeldet, öffnen sie sich ohne neue Anmeldung.</p>
+      <section class="group"><h3>Mit HAVIKO ID</h3><div class="appgrid">${["business", "builder", "gastportal", "domains"].map((k) => card(k)).join("")}</div></section>
+      <section class="group"><h3>Für Mitarbeiter</h3><div class="appgrid">${["team", "kurier", "direkt", "kiosk"].map((k) => card(k, true)).join("")}</div>
+        <p class="foot">Mitarbeiter melden sich hier mit Restaurantkennung, Benutzername und Passwort an. Zugänge vergibst du in Haviko Business.</p></section>
+      <section class="group"><div class="ghead"><h3>Mehr aus dem Studio</h3><a href="#store">Alle Apps</a></div><div class="sgrid">${PRODUCTS.filter((x) => x.status !== "soon").map(storeTile).join("")}</div></section>`;
   },
   daten() {
     const p = state.profile;
     return `<p class="intro">Diese Angaben sehen die Haviko-Apps, mit denen du dich anmeldest.</p>
-      <section class="profile-card"><div class="avatar big">${avatarHtml(p)}</div><div><h2>${esc(p.display_name || "Kein Name hinterlegt")}</h2><p class="muted">${esc(p.email)}</p><button class="secondary small" data-edit type="button">${icon("camera", 16)}Name und Profilbild ändern</button></div></section>
       <section class="group"><h3>Profil</h3><div class="rows">
         <button class="row" data-edit type="button"><span class="ri">${icon("user")}</span><span class="rt"><b>Name</b><em>${esc(p.display_name || "Nicht festgelegt")}</em></span><span class="chev">${icon("arrow", 16)}</span></button>
-        <button class="row" data-edit type="button"><span class="ri">${icon("camera")}</span><span class="rt"><b>Profilbild</b><em>${p.avatar_url ? "Hinterlegt" : "Noch kein Profilbild"}</em></span><span class="chev">${icon("arrow", 16)}</span></button>
+        <button class="row" data-edit type="button"><span class="ri">${icon("camera")}</span><span class="rt"><b>Profilbild</b><em>${p.avatar_url ? "Hinterlegt, erscheint oben rechts und in allen Apps" : "Noch kein Profilbild"}</em></span><span class="chev">${icon("arrow", 16)}</span></button>
         <div class="row"><span class="ri">${icon("mail")}</span><span class="rt"><b>E-Mail-Adresse</b><em>${esc(p.email)} · für Anmeldung und Codes</em></span><span class="ok">${icon("check", 16)}</span></div>
       </div></section>
       <section class="group"><h3>HAVIKO ID</h3><div class="rows">
@@ -570,18 +723,6 @@ const VIEWS = {
       <section class="group"><h3>Restaurant-Zugänge</h3><div class="rows">
         <a class="row" href="#business"><span class="ri">${icon("fork")}</span><span class="rt"><b>Zugänge in Haviko Business</b><em>Kennung, Benutzername, Passwort, Authenticator und App-Bestätigung gehören zum Restaurant, nicht zur HAVIKO ID</em></span><span class="chev">${icon("arrow", 16)}</span></a>
       </div><p class="foot">Restaurant-Zugänge und ihre zusätzlichen Bestätigungen verwaltest du in Haviko Business unter Profil und Sicherheit.</p></section>`;
-  },
-  apps() {
-    const card = (key, team) => {
-      const [title, ic, url] = APPS[key]; const used = lastUse(key);
-      return `<div class="appcard"><span class="app-ic">${icon(ic, 24)}</span><div class="appcard-t"><b>${esc(title)}</b><em>${esc(APP_INFO[key])}</em>
-        <span class="appstate ${used ? "on" : ""}">${used ? `${icon("check", 13)}Zuletzt ${esc(relative(used))}` : team ? "Anmeldung mit Restaurantkennung" : "Noch nicht genutzt"}</span></div>
-        ${url ? `<a class="secondary small" href="${url}">Öffnen</a>` : `<span class="muted small">Im Restaurant</span>`}</div>`;
-    };
-    return `<p class="intro">Mit deiner HAVIKO ID meldest du dich bei diesen Apps an. Einmal angemeldet, öffnen sie sich ohne neue Anmeldung.</p>
-      <section class="group"><h3>Mit HAVIKO ID</h3><div class="appgrid">${["business", "builder", "gastportal", "domains"].map((k) => card(k)).join("")}</div></section>
-      <section class="group"><h3>Für Mitarbeiter</h3><div class="appgrid">${["team", "kurier", "direkt", "kiosk"].map((k) => card(k, true)).join("")}</div>
-        <p class="foot">Mitarbeiter melden sich hier mit Restaurantkennung, Benutzername und Passwort an. Zugänge vergibst du in Haviko Business.</p></section>`;
   },
   business() {
     if (!state.rest) return skeleton(3);
@@ -633,8 +774,46 @@ const VIEWS = {
 };
 
 const BIND = {
+  start() {
+    $("startSearch").onsubmit = (e) => { e.preventDefault(); goSearch($("sq").value); };
+    $("sq").oninput = (e) => { if (e.target.value.trim().length >= 2) goSearch(e.target.value); };
+    $("shuffle").onclick = () => { picks.disco = pickDisco(); $("disco").innerHTML = picks.disco.map(discoCard).join(""); };
+    $("view").querySelectorAll("[data-cat]").forEach((a) => a.onclick = () => { storeState.filter = a.dataset.cat; storeState.q = ""; });
+    // Vorgestellte Apps: wechseln alle 7 Sekunden, Pause bei Maus oder Fokus, keine Bewegung bei reduzierter Bewegung
+    const spot = $("view").querySelector(".spot");
+    const slides = [...spot.querySelectorAll(".slide")], dots = [...spot.querySelectorAll(".dot")];
+    let cur = 0, paused = false;
+    const show = (i) => {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => { s.classList.toggle("on", k === cur); s.toggleAttribute("inert", k !== cur); });
+      dots.forEach((d, k) => { d.classList.toggle("on", k === cur); d.setAttribute("aria-current", k === cur ? "true" : "false"); });
+    };
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const restart = () => { clearInterval(spotTimer); if (!calm) spotTimer = setInterval(() => { if (!paused && !document.hidden) show(cur + 1); }, 7000); };
+    spot.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => { show(cur + Number(b.dataset.step)); restart(); });
+    dots.forEach((d) => d.onclick = () => { show(Number(d.dataset.go)); restart(); });
+    spot.addEventListener("mouseenter", () => { paused = true; });
+    spot.addEventListener("mouseleave", () => { paused = false; });
+    spot.addEventListener("focusin", () => { paused = true; });
+    spot.addEventListener("focusout", () => { paused = false; });
+    let x0 = null;
+    spot.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    spot.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); restart(); } });
+    restart();
+  },
   store() {
-    $("view").querySelectorAll("[data-filter]").forEach((b) => b.onclick = () => { storeState.filter = b.dataset.filter; renderView(); });
+    const input = $("storeQ"), res = $("storeResults");
+    const bindReset = () => res.querySelector("[data-reset]")?.addEventListener("click", () => { storeState.q = ""; storeState.filter = "alle"; storeState.focus = true; renderView(); });
+    const update = () => { res.innerHTML = storeResults(); bindReset(); };
+    bindReset();
+    $("storeSearch").onsubmit = (e) => e.preventDefault();
+    input.oninput = () => { storeState.q = input.value; update(); };
+    $("view").querySelectorAll("[data-filter]").forEach((b) => b.onclick = () => {
+      storeState.filter = b.dataset.filter;
+      $("view").querySelectorAll("[data-filter]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+      update();
+    });
+    if (storeState.focus) { storeState.focus = false; input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
   },
   sicherheit() {
     $("outHere").onclick = () => signOut(false);
@@ -688,7 +867,7 @@ function editName() {
       await rpc("update_my_haviko_profile", { p_display_name: name, p_avatar_url: av || null });
       d.remove(); toast("Gespeichert");
       state.profile = { ...state.profile, display_name: name, avatar_url: av || null };
-      const v = location.hash; renderShell(); updateCounts(); if (location.hash !== v) location.hash = v; renderView();
+      renderShell(); renderView();
     } catch (er) { $("nerr").textContent = friendly(er); }
   };
 }
