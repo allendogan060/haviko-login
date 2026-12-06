@@ -1511,7 +1511,9 @@ function finishLoginRedirect() {
    Ohne Restaurant-Sitzung startet login.haviko.de mit der HAVIKO ID (id.haviko.de).
    Ist das Restaurant mit der HAVIKO ID verknüpft, öffnet sich Haviko Business direkt.
    Kennung, Benutzername und Passwort bleiben für Mitarbeiter (?kennung=1) und zum Verknüpfen. */
-const ACCOUNT_URL = "https://id.haviko.de/";
+// HAVIKO Studio ist die Zentrale fürs Konto; die HAVIKO-ID-Anmeldung liegt hier auf login.haviko.de/id/.
+const ACCOUNT_URL = "https://studio.haviko.de/";
+const ID_LOGIN_URL = "https://login.haviko.de/id/";
 const ID_COOKIE = "haviko_id_session";
 const ID_STORAGE_KEY = "haviko-id-session";
 const LOGIN_PARAMS = new URLSearchParams(window.location.search);
@@ -1584,7 +1586,7 @@ function hidBanner(text, kind = "info") {
   b.innerHTML = text;
 }
 function staffHint() {
-  hidBanner(`${ICON(HID_ICONS.key, 18)}<span>Anmeldung mit Restaurant-Zugang, zum Beispiel für Mitarbeiter. Inhaber nutzen am besten die <a href="${ACCOUNT_URL}?from=business&next=${encodeURIComponent(LOGIN_URL)}">HAVIKO ID</a>.</span>`);
+  hidBanner(`${ICON(HID_ICONS.key, 18)}<span>Anmeldung mit Restaurant-Zugang, zum Beispiel für Mitarbeiter. Inhaber nutzen am besten die <a href="${ID_LOGIN_URL}?from=business&next=${encodeURIComponent(LOGIN_URL)}">HAVIKO ID</a>.</span>`);
 }
 function prefillLogin(code, username) {
   if (code) $("login-code").value = code;
@@ -1609,7 +1611,7 @@ async function havikoIdEntry() {
   const id = await ensureIdSession();
   if (!id) {
     const back = INITIAL_AUTH_MODE === "register" ? `${LOGIN_URL}?mode=register` : LOGIN_URL;
-    window.location.replace(`${ACCOUNT_URL}?from=business${INITIAL_AUTH_MODE === "register" ? "&mode=register" : ""}&next=${encodeURIComponent(back)}`);
+    window.location.replace(`${ID_LOGIN_URL}?from=business${INITIAL_AUTH_MODE === "register" ? "&mode=register" : ""}&next=${encodeURIComponent(back)}`);
     return true;
   }
   if (INITIAL_AUTH_MODE === "register") {
@@ -1621,7 +1623,7 @@ async function havikoIdEntry() {
   let data;
   try { data = await idRpc("my_linked_restaurants"); }
   catch (e) {
-    if (/haviko_id_required|JWT/i.test(String(e.message))) { dropIdSession(); window.location.replace(`${ACCOUNT_URL}?from=business&next=${encodeURIComponent(LOGIN_URL)}`); return true; }
+    if (/haviko_id_required|JWT/i.test(String(e.message))) { dropIdSession(); window.location.replace(`${ID_LOGIN_URL}?from=business&next=${encodeURIComponent(LOGIN_URL)}`); return true; }
     return false; // Server ohne HAVIKO-ID-Verknüpfung: bisherige Anmeldung
   }
   const linked = data?.linked || [];
@@ -1649,7 +1651,7 @@ function showRestaurantPicker(linked, suggestions) {
       <button class="hid-row" id="hid-new"><span class="hid-ri">${ICON(HID_ICONS.plus)}</span><span class="hid-rt"><b>Neues Restaurant anlegen</b><em>Kostenlos starten</em></span>${ICON(HID_ICONS.arrow, 18)}</button>
     </div>
     <p class="hid-error hidden" id="hid-err" role="alert"></p>
-    <div class="hid-foot"><a href="${ACCOUNT_URL}">Zur HAVIKO ID</a><a href="${LOGIN_URL}?kennung=1">Als Mitarbeiter anmelden</a></div>`);
+    <div class="hid-foot"><a href="${ACCOUNT_URL}">Zu HAVIKO Studio</a><a href="${LOGIN_URL}?kennung=1">Als Mitarbeiter anmelden</a></div>`);
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openLinkedRestaurant(linked[Number(b.dataset.open)])));
   document.querySelectorAll("[data-suggest]").forEach((b) => b.addEventListener("click", async () => {
     b.disabled = true;
@@ -4613,7 +4615,7 @@ $("login-tab").addEventListener("click", () => switchAuth("login"));
 $("register-tab").addEventListener("click", async () => {
   // Neues Restaurant: zuerst die HAVIKO ID (Person), danach das Restaurant
   if (IS_LOGIN_HOST && !STAFF_MODE && !(await ensureIdSession())) {
-    window.location.href = `${ACCOUNT_URL}?from=business&mode=register&next=${encodeURIComponent(LOGIN_URL + "?mode=register")}`;
+    window.location.href = `${ID_LOGIN_URL}?from=business&mode=register&next=${encodeURIComponent(LOGIN_URL + "?mode=register")}`;
     return;
   }
   switchAuth("register");
