@@ -243,7 +243,7 @@ function shell(panel) {
   document.title = state.mode === "register" ? "Konto erstellen · HAVIKO" : "Anmelden · HAVIKO";
   app().innerHTML = `<main class="auth">
     <section class="brand">
-      <a class="logo" href="https://haviko.de/"><img src="./haviko-app-icon.png" alt="" width="40" height="40"><span>Haviko<span class="capsule">${esc(ctx.product === "HAVIKO" ? "ID" : ctx.product.replace(/^Haviko |^HAVIKO /, ""))}</span></span></a>
+      <a class="logo" href="https://haviko.de/" aria-label="haviko"><img class="wm" src="./haviko-wordmark-white.svg?v=1" alt="haviko" width="111" height="28"><span><span class="capsule">${esc(ctx.product === "HAVIKO" ? "ID" : ctx.product.replace(/^Haviko |^HAVIKO /, ""))}</span></span></a>
       <div><p class="eyebrow">${esc(ctx.eyebrow)}</p><h1>${esc(ctx.title)}</h1><p class="lead">${esc(ctx.text)}</p></div>
       <ul class="points"><li>${icon("shield", 16)}Anmeldung mit Code per E-Mail</li><li>${icon("user", 16)}Eine HAVIKO ID für alle Apps</li></ul>
     </section>
@@ -464,7 +464,7 @@ function renderShell() {
   const p = state.profile;
   app().innerHTML = `<div class="studio">
     <header class="bar"><div class="bar-in">
-      <a class="slogo" href="#start" aria-label="HAVIKO Studio, Startseite"><img src="./haviko-app-icon.png" alt="" width="34" height="34"><span>Haviko<span class="capsule soft">Studio</span></span></a>
+      <a class="slogo" href="#start" aria-label="HAVIKO Studio, Startseite"><img class="wm" src="./haviko-wordmark-forest.svg?v=1" alt="haviko" width="95" height="24"><span class="capsule soft">${ID_HOST ? "ID" : "Studio"}</span></a>
       <nav class="tabs" aria-label="Studio">${MAIN_NAV.map(([k, t]) => `<a href="#${k}" data-v="${k}">${esc(t)}</a>`).join("")}</nav>
       <div class="bar-r">
         <a class="ibtn" href="#store" id="searchBtn" aria-label="Apps suchen" title="Apps suchen">${icon("search", 20)}</a>
@@ -474,7 +474,7 @@ function renderShell() {
     </div></header>
     <main class="page" id="view" tabindex="-1"></main>
     <footer class="sfoot"><div class="sfoot-in">
-      <span class="sfoot-brand"><img src="./haviko-app-icon.png" alt="" width="24" height="24">Eine HAVIKO ID für alle Apps</span>
+      <span class="sfoot-brand"><img class="wm" src="./haviko-wordmark-forest.svg?v=1" alt="haviko" width="63" height="16">Eine HAVIKO ID für alle Apps</span>
       <nav aria-label="Rechtliches"><a href="https://haviko.de/support/">Hilfe</a><a href="https://haviko.de/datenschutz/">Datenschutz</a><a href="https://haviko.de/nutzungsbedingungen/">Nutzungsbedingungen</a><a href="https://haviko.de/impressum/">Impressum</a></nav>
     </div></footer>
     <nav class="tabbar" aria-label="Studio">${[...MAIN_NAV, ["daten", "Konto", "user"]].map(([k, t, ic]) => `<a href="#${k}" data-v="${k}">${icon(ic, 22)}<span>${esc(t)}</span></a>`).join("")}</nav>
