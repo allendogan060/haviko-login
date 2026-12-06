@@ -213,6 +213,12 @@ const APPS = {
   domains: ["HAVIKO Domains", "at", "https://domains.haviko.de/"],
   account: ["HAVIKO Studio", "user", null]
 };
+// Echte App-Icons der Gastro-Apps (aus den iOS-Apps). Pfad relativ zu dieser Datei, damit studio.haviko.de
+// und login.haviko.de/id/ dieselben Bilder laden.
+const APP_IMG = new Set(["business", "gastportal", "team", "kurier", "direkt", "kiosk"]);
+const appImgUrl = (k) => new URL(`./img/apps/${k}.png?v=1`, import.meta.url).href;
+const appGlyph = (k, ic, size) => APP_IMG.has(k) ? `<img src="${appImgUrl(k)}" alt="" width="${size}" height="${size}" decoding="async">` : icon(ic, size);
+const imgCls = (k) => APP_IMG.has(k) ? " has-img" : "";
 
 /* ---------- Zustand ---------- */
 const state = { session: null, email: "", name: "", mode: "login", profile: null, cooldown: 0, ov: null, rest: null };
@@ -495,7 +501,7 @@ function toggleMenu() {
 }
 function toggleLauncher() {
   openPop("grid", `<p class="pop-title">Apps öffnen</p>
-    <div class="lgrid">${LAUNCH.map(([k, t]) => `<a role="menuitem" href="${APPS[k][2]}"><span class="lic t-${APP_TONE[k]}">${icon(APPS[k][1], 22)}</span><span>${esc(t)}</span></a>`).join("")}
+    <div class="lgrid">${LAUNCH.map(([k, t]) => `<a role="menuitem" href="${APPS[k][2]}"><span class="lic t-${APP_TONE[k]}${imgCls(k)}">${appGlyph(k, APPS[k][1], 22)}</span><span>${esc(t)}</span></a>`).join("")}
       <a role="menuitem" href="#store"><span class="lic more">${icon("studio", 22)}</span><span>Alle Apps</span></a></div>`);
 }
 async function signOut(everywhere) {
@@ -561,7 +567,7 @@ function dockKeys() {
 }
 const dockTile = (k) => {
   const [title, ic, url] = APPS[k], used = lastUse(k);
-  return `<a class="dock-app" href="${url}"><span class="dock-ic t-${APP_TONE[k] || "forest"}">${icon(ic, 26)}</span><b>${esc(k === "builder" ? "Builder" : shortName(title))}</b><em>${used ? `Zuletzt ${esc(relative(used))}` : "&nbsp;"}</em></a>`;
+  return `<a class="dock-app" href="${url}"><span class="dock-ic t-${APP_TONE[k] || "forest"}${imgCls(k)}">${appGlyph(k, ic, 26)}</span><b>${esc(k === "builder" ? "Builder" : shortName(title))}</b><em>${used ? `Zuletzt ${esc(relative(used))}` : "&nbsp;"}</em></a>`;
 };
 function spotlight(list) {
   return `<section class="spot" aria-roledescription="Karussell" aria-label="Vorgestellte Apps">
@@ -613,7 +619,7 @@ function storeResults() {
   if (!n) return `<div class="empty">${icon("search", 28)}<b>Nichts gefunden</b><em>Versuch es mit einem anderen Begriff oder sieh dir alle Apps an.</em><button class="secondary small" data-reset type="button">Suche zurücksetzen</button></div>`;
   return `${q ? `<p class="result-n">${n} Treffer für „${esc(storeState.q.trim())}“</p>` : ""}
     ${groups.map(([label, list]) => `<section class="group"><h3>${esc(label)}</h3><div class="sgrid">${list.map(storeTile).join("")}</div></section>`).join("")}
-    ${gastro.length ? `<section class="group"><h3>Für die Gastronomie</h3><div class="sgrid">${gastro.map((g) => `<${g.url ? `a href="${g.url}"` : "div"} class="stile"><span class="app-ic t-${APP_TONE[g.key] || "forest"}">${icon(g.icon, 24)}</span><span class="stile-t"><b>${esc(g.name)}</b><em>${esc(g.text)}</em>${statusBadge("live")}</span></${g.url ? "a" : "div"}>`).join("")}</div>
+    ${gastro.length ? `<section class="group"><h3>Für die Gastronomie</h3><div class="sgrid">${gastro.map((g) => `<${g.url ? `a href="${g.url}"` : "div"} class="stile"><span class="app-ic t-${APP_TONE[g.key] || "forest"}${imgCls(g.key)}">${appGlyph(g.key, g.icon, 24)}</span><span class="stile-t"><b>${esc(g.name)}</b><em>${esc(g.text)}</em>${statusBadge("live")}</span></${g.url ? "a" : "div"}>`).join("")}</div>
       <p class="foot">Haviko Business ist eine eigene Plattform für Restaurants und gehört zu keinem Paket.</p></section>` : ""}`;
 }
 function goSearch(q) {
@@ -660,7 +666,7 @@ const VIEWS = {
       <section class="sect"><div class="gastro">
         <div><p class="eyebrow">Für die Gastronomie</p><h2>Haviko Business</h2><p>Restaurant, Bestellungen, Team und Statistiken. Eine eigene Plattform für Restaurants, getrennt von den Studio-Paketen.</p>
           <a class="wbtn" href="${APPS.business[2]}">Haviko Business öffnen${icon("arrow", 16)}</a></div>
-        <div class="gastro-apps">${GASTRO.map((g) => g.url ? `<a class="gapp" href="${g.url}"><span>${icon(g.icon, 22)}</span>${esc(shortName(g.name))}</a>` : `<div class="gapp"><span>${icon(g.icon, 22)}</span>${esc(shortName(g.name))}</div>`).join("")}</div>
+        <div class="gastro-apps">${GASTRO.map((g) => g.url ? `<a class="gapp" href="${g.url}"><span class="${imgCls(g.key).trim()}">${appGlyph(g.key, g.icon, 22)}</span>${esc(shortName(g.name))}</a>` : `<div class="gapp"><span class="${imgCls(g.key).trim()}">${appGlyph(g.key, g.icon, 22)}</span>${esc(shortName(g.name))}</div>`).join("")}</div>
       </div></section>`;
   },
   store() {
@@ -686,7 +692,7 @@ const VIEWS = {
   apps() {
     const card = (key, team) => {
       const [title, ic, url] = APPS[key]; const used = lastUse(key);
-      return `<div class="appcard"><span class="app-ic t-${APP_TONE[key] || "forest"}">${icon(ic, 24)}</span><div class="appcard-t"><b>${esc(title)}</b><em>${esc(APP_INFO[key])}</em>
+      return `<div class="appcard"><span class="app-ic t-${APP_TONE[key] || "forest"}${imgCls(key)}">${appGlyph(key, ic, 24)}</span><div class="appcard-t"><b>${esc(title)}</b><em>${esc(APP_INFO[key])}</em>
         <span class="appstate ${used ? "on" : ""}">${used ? `${icon("check", 13)}Zuletzt ${esc(relative(used))}` : team ? "Anmeldung mit Restaurantkennung" : "Noch nicht genutzt"}</span></div>
         ${url ? `<a class="secondary small" href="${url}">Öffnen</a>` : `<span class="muted small">Im Restaurant</span>`}</div>`;
     };

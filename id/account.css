@@ -396,3 +396,9 @@ a.row:hover,button.row:hover{background:#faf8f3}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important;transition:none !important}
 }
+
+/* Echte App-Icons (Gastro-Apps): Bild füllt die Kachel, kein Verlauf dahinter */
+.has-img{background:none !important;overflow:hidden;padding:0}
+.has-img img{width:100%;height:100%;display:block;object-fit:cover}
+.app-ic.has-img,.dock-ic.has-img,.lic.has-img{box-shadow:0 8px 18px rgba(10,90,73,.18),0 0 0 1px rgba(8,55,45,.08)}
+.gapp span.has-img{box-shadow:0 0 0 1px rgba(255,255,255,.18)}
