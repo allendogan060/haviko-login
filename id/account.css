@@ -486,3 +486,12 @@ img.wm{border-radius:0 !important;display:block;height:auto}
 .lib-empty h2{margin:0 0 6px;font-size:22px}.lib-empty p{color:var(--muted);margin:0 0 20px}
 .lib-empty .lib-quick{text-align:left;max-width:860px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){.rfile,.lib-new,.lib-bar-in{transition:none}}
+.handoff-wait{display:flex;justify-content:center;padding:22px 0 8px}
+/* Anmeldefenster der Apps (Business, Team, Kurier): kompakter Kopf */
+@media (max-width:760px){
+  .in-app .auth{align-content:start}
+  .in-app .brand{padding:18px 22px;gap:0}
+  .in-app .brand > div,.in-app .brand .points{display:none}
+  .in-app .panel{padding:18px 14px 28px}
+  .in-app .card{padding:26px 22px}
+}

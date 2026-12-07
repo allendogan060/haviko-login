@@ -57,6 +57,18 @@ const CONTEXTS = {
     text: "Melde dich an, um Domains zu verbinden und zu verwalten.",
     next: "https://builder.haviko.de/", register: "personal", app: "domains"
   },
+  team: {
+    product: "Haviko Team", eyebrow: "HAVIKO for Business",
+    title: "Dein Arbeitsplatz. In einer App.",
+    text: "Melde dich mit deiner HAVIKO ID an. Danach öffnet sich Haviko Team mit deinem Restaurant.",
+    next: null, register: "personal", app: "team"
+  },
+  kurier: {
+    product: "Haviko Kurier", eyebrow: "HAVIKO for Business",
+    title: "Deine Touren. In einer App.",
+    text: "Melde dich mit deiner HAVIKO ID an. Danach öffnet sich Haviko Kurier mit deinem Restaurant.",
+    next: null, register: "personal", app: "kurier"
+  },
   account: {
     product: "HAVIKO ID", eyebrow: "HAVIKO ID",
     title: "Ein Konto. Alle Apps.",
@@ -73,8 +85,35 @@ const CONTEXTS = {
 const ALLOWED_NEXT = ["studio.haviko.de", "builder.haviko.de", "haviko.de", "www.haviko.de", "id.haviko.de", "account.haviko.de", "gastportal.haviko.de", "business.haviko.de", "dashboard.haviko.de", "login.haviko.de"];
 const LOGIN_URL = "https://login.haviko.de/";
 const params = new URLSearchParams(location.search);
-const ctxKey = CONTEXTS[params.get("from")] ? params.get("from") : (sessionStorage.getItem("haviko-id-from") || "account");
-sessionStorage.setItem("haviko-id-from", ctxKey);
+/* Anmeldefenster der Apps (Business, Team, Kurier): ?app=..&handoff=<PKCE-challenge>&state=..
+   Nach der Anmeldung gibt es einen Einmal-Code (create_haviko_app_handoff) und es geht zurück in die App:
+   haviko://haviko-id?code=..&state=.. Ohne den geheimen verifier der App ist der Code wertlos. */
+const HANDOFF_KEY = "haviko-id-handoff";
+const HANDOFF_APPS = { business: "Haviko Business", team: "Haviko Team", kurier: "Haviko Kurier" };
+const handoff = (() => {
+  const app = params.get("app"), challenge = params.get("handoff"), st = params.get("state");
+  if (app && challenge && st) {
+    if (!HANDOFF_APPS[app] || !/^[A-Za-z0-9_-]{43}$/.test(challenge) || !/^[A-Za-z0-9_-]{16,64}$/.test(st)) return null;
+    const h = { app, challenge, state: st, t: Date.now() };
+    sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(h));
+    return h;
+  }
+  // Gemerkt nur für die Rückkehr von Google oder einem anderen Dienst (dort fehlen die Parameter in der Adresse)
+  const returning = /(^#|&)(id_token|error)=/.test(location.hash) || params.has("code") || params.has("error");
+  try {
+    const h = JSON.parse(sessionStorage.getItem(HANDOFF_KEY) || "null");
+    if (returning && h && HANDOFF_APPS[h.app] && Date.now() - h.t < 20 * 60 * 1000) return h;
+  } catch {}
+  sessionStorage.removeItem(HANDOFF_KEY);
+  return null;
+})();
+// Im Anmeldefenster der App: kompakter Kopf, damit das Formular sofort sichtbar ist
+if (handoff) document.documentElement.classList.add("in-app");
+// team und kurier gibt es nur im Anmeldefenster der Apps; sie werden nicht für spätere Aufrufe gemerkt
+const okFrom = (k) => !!CONTEXTS[k] && k !== "team" && k !== "kurier";
+const storedFrom = sessionStorage.getItem("haviko-id-from");
+const ctxKey = handoff ? handoff.app : okFrom(params.get("from")) ? params.get("from") : okFrom(storedFrom) ? storedFrom : "account";
+if (!handoff) sessionStorage.setItem("haviko-id-from", ctxKey);
 const ctx = CONTEXTS[ctxKey];
 function nextURL() {
   const raw = params.get("next") || sessionStorage.getItem("haviko-id-next");
@@ -378,8 +417,8 @@ async function completeProviderLogin(s) {
    Supabase prüft das Token samt Einmalwert (nonce); state schützt vor untergeschobenen Antworten. */
 const GOOGLE_CLIENT_ID = "238145096091-n12u5oeos8brd8iimpusdktf3gvj48nn.apps.googleusercontent.com";
 const GOOGLE_REDIRECT = "https://login.haviko.de/id/";
-// Eingeschaltet, sobald GOOGLE_REDIRECT im Google-Client als Weiterleitungs-URI eingetragen ist.
-const GOOGLE_DIRECT_READY = false;
+// GOOGLE_REDIRECT ist seit 07.12.2026 im Google-Client "HAVIKO Anmeldung" als Weiterleitungs-URI eingetragen.
+const GOOGLE_DIRECT_READY = true;
 const googleDirect = GOOGLE_DIRECT_READY && !LOCAL && !DEMO && !OAUTH_PREVIEW && location.origin + "/id/" === GOOGLE_REDIRECT;
 const sha256hex = async (v) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v))), (b) => b.toString(16).padStart(2, "0")).join("");
 async function startGoogle() {
@@ -437,7 +476,7 @@ function renderLogin() {
       <button class="primary" id="go" type="submit">Weiter</button>
       <p class="err" id="err" role="alert"></p>
     </form>
-    ${ctx.kennung ? `<div class="divider"><span>oder</span></div><a class="secondary block" href="${LOGIN_URL}?kennung=1">${icon("key", 18)}Als Mitarbeiter mit Restaurantkennung anmelden</a>` : ""}
+    ${ctx.kennung && !handoff ? `<div class="divider"><span>oder</span></div><a class="secondary block" href="${LOGIN_URL}?kennung=1">${icon("key", 18)}Als Mitarbeiter mit Restaurantkennung anmelden</a>` : ""}
     <div class="switch">Noch keine HAVIKO ID? <button class="link" id="toRegister" type="button">Konto erstellen</button></div>`);
   $("f").onsubmit = (e) => { e.preventDefault(); requestCode(false); };
   $("toRegister").onclick = renderRegister;
@@ -520,18 +559,65 @@ function renderCode() {
           body: JSON.stringify({ event: "new_sign_in", app: ctx.app, client: "web" })
         }).catch(() => {});
       }
-      afterLogin();
+      afterLogin(true);
     } catch (e2) { err.textContent = friendly(e2); btn.disabled = false; btn.textContent = "Anmelden"; }
   };
   $("code").focus();
 }
-function afterLogin() {
+function afterLogin(fresh = false) {
+  // Im Anmeldefenster einer App: frisch angemeldet direkt zurück, sonst erst bestätigen (welches Konto, welche App)
+  if (handoff && !DEMO) return fresh ? completeHandoff() : renderHandoffConfirm();
   const next = nextURL();
   sessionStorage.removeItem("haviko-id-next");
   sessionStorage.removeItem("haviko-id-from");
   if (next && !DEMO) { location.replace(next); return; }
   if (LOGIN_HOST && !DEMO) { location.replace(STUDIO_URL); return; }
   renderOverview();
+}
+
+/* ---------- Zurück in die App (Anmeldefenster) ---------- */
+const handoffApp = () => HANDOFF_APPS[handoff?.app] || "die App";
+async function renderHandoffConfirm() {
+  const prof = await rpc("my_haviko_id").catch(() => null);
+  shell(`
+    <p class="eyebrow dark">${esc(ctx.product)}</p>
+    <h2>Weiter zu ${esc(handoffApp())}</h2>
+    <p class="muted">Du bist mit deiner HAVIKO ID angemeldet${prof?.email ? ` als <b>${esc(prof.display_name || prof.email)}</b>${prof.display_name ? ` (${esc(prof.email)})` : ""}` : ""}.</p>
+    <button class="primary" id="go" type="button">Weiter</button>
+    <p class="err" id="err" role="alert"></p>
+    <div class="switch">Nicht du? <button class="link" id="other" type="button">Anderes Konto verwenden</button></div>`);
+  $("go").onclick = () => completeHandoff();
+  $("other").onclick = () => { clearSession(); renderLogin(); };
+}
+async function completeHandoff() {
+  shell(`
+    <p class="eyebrow dark">${esc(ctx.product)}</p>
+    <h2>Angemeldet</h2>
+    <p class="muted" id="hmsg">Du wirst zurück zu ${esc(handoffApp())} geleitet.</p>
+    <div class="handoff-wait" id="hwait"><span class="spin" aria-hidden="true"></span></div>
+    <p class="err" id="err" role="alert"></p>
+    <div id="hmore"></div>`);
+  try {
+    const code = await rpc("create_haviko_app_handoff", { p_app: handoff.app, p_challenge: handoff.challenge });
+    if (typeof code !== "string" || !/^[0-9a-f]{64}$/.test(code)) throw new Error("handoff");
+    const url = `haviko://haviko-id?code=${code}&state=${encodeURIComponent(handoff.state)}`;
+    sessionStorage.removeItem(HANDOFF_KEY);
+    sessionStorage.removeItem("haviko-id-next");
+    sessionStorage.removeItem("haviko-id-from");
+    location.replace(url);
+    // Falls die Seite nicht im Anmeldefenster der App läuft: Knopf zum Öffnen der App
+    setTimeout(() => {
+      const more = $("hmore"); if (!more) return;
+      $("hwait")?.remove();
+      more.innerHTML = `<a class="primary block" href="${esc(url)}">Zurück zu ${esc(handoffApp())}</a>`;
+    }, 2500);
+  } catch (e) {
+    $("hwait")?.remove();
+    $("hmsg").textContent = "";
+    $("err").textContent = /rate_limited/.test(String(e?.message)) ? "Zu viele Versuche. Bitte warte ein paar Minuten." : "Die Anmeldung konnte nicht an die App übergeben werden. Bitte versuche es noch einmal.";
+    $("hmore").innerHTML = `<button class="primary" id="retry" type="button">Noch einmal versuchen</button>`;
+    $("retry").onclick = () => completeHandoff();
+  }
 }
 
 /* ---------- HAVIKO Studio: Leiste oben, Startseite mit Apps, Konto als eigener Bereich ---------- */
@@ -1235,7 +1321,7 @@ function editName() {
   }
   if (params.get("logout") === "1") { clearSession(); }
   const oauth = (await finishGoogle()) || (await finishOAuth());
-  if (oauth?.ok) return afterLogin();
+  if (oauth?.ok) return afterLogin(true);
   if (oauth?.error) state.oauthError = oauth.error;
   if (await ensureSession()) {
     if (LOGIN_HOST && !DEMO) { rpc("touch_haviko_app", { p_app: ctx.app }).catch(() => {}); return afterLogin(); }
