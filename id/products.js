@@ -144,12 +144,12 @@ export const PRODUCTS = [
   P("code", "Code", "code", "tools", "soon", 4, "Kleine Helfer für Entwickler.",
     "JSON formatieren, Texte kodieren, Farben und Zeitstempel umrechnen.",
     [["Formatieren", "JSON und HTML lesbar machen."], ["Kodieren", "Base64, URL und mehr."], ["Umrechnen", "Zeitstempel und Farbwerte."]]),
-  P("notes", "Notes", "notes", "learn", "soon", 5, "Notizen, die überall dabei sind.",
-    "Gedanken, Mitschriften und Listen festhalten und auf allen Geräten wiederfinden.",
-    [["Überall", "Im Browser und in der App."], ["Ordnen", "Ordner, Schlagworte und Suche."], ["Teilen", "Notizen mit anderen teilen."]]),
+  P("notes", "Notes", "notes", "learn", "soon", 5, "Notizen schnell festhalten und ordnen.",
+    "Gedanken, Mitschriften und Checklisten festhalten, mit Ordnern, Schlagworten und Suche. Bleibt auf deinem Gerät.",
+    [["Ordnen", "Ordner, Schlagworte und Suche."], ["Checklisten", "Abhaken direkt in der Notiz."], ["Exportieren", "Als Text oder Markdown sichern."]]),
   P("tasks", "Tasks", "tasks", "office", "soon", 5, "Aufgaben im Griff.",
-    "Aufgaben planen, abhaken und mit anderen teilen, mit Fälligkeiten und Erinnerungen.",
-    [["Listen", "Für dich, deine Klasse oder dein Team."], ["Fälligkeiten", "Mit Erinnerung zur richtigen Zeit."], ["Gemeinsam", "Aufgaben zuweisen und Fortschritt sehen."]]),
+    "Aufgaben planen und abhaken, mit Listen, Unteraufgaben, Fälligkeiten und Schnelleingabe wie \"morgen 17 Uhr\". Bleibt auf deinem Gerät.",
+    [["Listen", "Eigene Listen, Heute, Geplant und Wichtig."], ["Fälligkeiten", "Mit Wiederholung und Erinnerung bei geöffneter Seite."], ["Unteraufgaben", "Große Aufgaben in Schritte teilen."]]),
   P("drive", "Drive", "drive", "office", "soon", 7, "Deine Dateien, sicher in der Cloud.",
     "Dateien speichern, ordnen und teilen. Alle HAVIKO Apps greifen auf denselben Speicher zu.",
     [["Ein Speicher", "Für Dokumente, Bilder und Projekte."], ["Teilen", "Mit Link oder für bestimmte Personen."], ["Geschützt", "Verschlüsselte Übertragung und Speicherung."]]),
@@ -162,7 +162,7 @@ export const PRODUCTS = [
   P("polls", "Polls", "polls", "office", "soon", 5, "Schnelle Abstimmungen.",
     "Termine finden, Meinungen einholen und live abstimmen lassen.",
     [["Terminabstimmung", "Den passenden Termin für alle finden."], ["Live", "Ergebnisse in Echtzeit."], ["Anonym möglich", "Wenn ehrliche Antworten zählen."]]),
-  P("learn", "Learn", "learn", "learn", "soon", 5, "Lernen mit Karteikarten und Plänen.",
+  P("learn", "Learn", "learn", "learn", "soon", 5, "Karteikarten, die sich an dich anpassen.",
     "Karteikarten anlegen, mit Wiederholungen lernen und den Fortschritt sehen. Bleibt auf deinem Gerät.",
     [["Karteikarten", "Eigene Stapel, Vorlagen und Übernahme aus Anki oder CSV."], ["Wiederholung", "Schwieriges öfter, Leichtes seltener, dazu Test und Tippen."], ["Fortschritt", "Sehen, was schon sitzt, mit Lernserie."]]),
   P("events", "Events", "events", "web", "soon", 5, "Veranstaltungen planen und Gäste einladen.",
@@ -202,9 +202,9 @@ export const PRODUCTS = [
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
-export const TOOLS_PREVIEW = ["sheets", "notes", "tasks"];
+export const TOOLS_PREVIEW = ["sheets", "quiz", "sign", "design"];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
 
 export const PACKAGES = [
