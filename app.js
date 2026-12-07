@@ -1392,6 +1392,19 @@ async function checkEmailVerification() {
     if (row?.is_verified) {
       hideEmailVerificationGate();
       app.pendingVerification = null;
+      // Mit HAVIKO ID in diesem Browser verbindet offerHavikoIdLink das Restaurant. Sonst legt der Server die
+      // HAVIKO ID zur gerade bestätigten Adresse an oder verbindet die vorhandene (einmalige Freigabe dieser Sitzung).
+      if (!(await ensureIdSession().catch(() => null))) {
+        try {
+          await fetch(`${SUPABASE_URL}/functions/v1/haviko-id-provision`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({ session: false })
+          });
+        } catch {
+          // Die Registrierung ist bestätigt; die HAVIKO ID lässt sich später mit derselben E-Mail verbinden.
+        }
+      }
       try {
         await rpc("mark_restaurant_pending_review", { p_restaurant_id: pending.restaurantID });
       } catch {
@@ -3577,9 +3590,12 @@ function openMemberEditor(memberID = null) {
       <form id="member-form" data-id="${member?.id || ""}" data-login-name="${escapeHTML(member?.username || member?.name || "")}">
         <label class="field"><span>Name</span><input id="member-name" value="${escapeHTML(member?.name || "")}" required></label>
         <label class="field"><span>Rolle</span><select id="member-role"><option ${role === "Restaurantleitung" ? "selected" : ""}>Restaurantleitung</option><option ${role === "Service" ? "selected" : ""}>Service</option><option ${role === "Management" ? "selected" : ""}>Management</option><option ${role === "Küche" ? "selected" : ""}>Küche</option><option ${role === "Bar" ? "selected" : ""}>Bar</option></select></label>
-        <label class="field"><span>${member ? "Neues Passwort (optional)" : "Startpasswort"}</span><input id="member-password" type="password" minlength="8" autocomplete="new-password" ${member ? "" : "required"}></label>
+        ${member
+          ? `<label class="field"><span>Neues Passwort (optional)</span><input id="member-password" type="password" minlength="8" autocomplete="new-password"></label>`
+          : `<label class="field"><span>E-Mail</span><input id="member-email" type="email" inputmode="email" autocomplete="off" maxlength="254" required placeholder="name@beispiel.de"></label>
+             <p class="field-hint">Das Teammitglied bekommt einen Einladungscode per E-Mail und legt sein Passwort selbst fest. Dabei entsteht seine HAVIKO ID oder sein bestehendes Konto wird verbunden.</p>`}
         <label class="field"><span>Telefon</span><input id="member-phone" type="tel" value="${escapeHTML(member?.phone || "")}"></label>
-        <p class="field-hint">Der Name ist gleichzeitig der eindeutige Anmeldename. Groß- und Kleinschreibung werden nicht unterschieden. Das Passwort wird ausschließlich als sicherer Hash gespeichert.</p>
+        <p class="field-hint">Der Name ist gleichzeitig der eindeutige Anmeldename. Groß- und Kleinschreibung werden nicht unterschieden. Passwörter werden ausschließlich als sicherer Hash gespeichert.</p>
         <div id="member-permission-editor">${permissionEditorHTML(member, role)}</div>
       </form>`,
     footer: `${member ? `<button class="danger" type="button" data-modal-action="delete-member" data-id="${member.id}">Mitarbeiter löschen</button>` : ""}<button class="secondary" type="button" data-modal-action="close">Abbrechen</button><button class="primary" type="button" data-modal-action="save-member">${member ? "Speichern" : "Zugang erstellen"}</button>`
@@ -3668,23 +3684,32 @@ async function saveMember() {
     toast("Name bereits vergeben", "Jeder Anmeldename muss im Restaurant eindeutig sein.", "error");
     return;
   }
+  const email = memberID ? "" : String($("member-email")?.value || "").trim().toLowerCase();
+  if (!memberID && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)) {
+    toast("Nicht gespeichert", "Bitte gib eine gültige E-Mail-Adresse für die Einladung ein.", "error");
+    return;
+  }
   try {
-    const password = $("member-password").value;
     if (memberID) {
       await rpc("update_restaurant_credential_identity", {
         target_restaurant_id: app.workspace.restaurantId,
         previous_username: previousLoginName,
         member_name: member.name,
-        member_password: password,
+        member_password: $("member-password").value,
         member_role: stateRoleToDatabaseRole[roleTitle]
       });
     } else {
+      // Zufälliges Übergangspasswort, nie angezeigt; das Teammitglied legt sein Passwort mit dem Einladungscode fest.
+      const bytes = new Uint8Array(24);
+      crypto.getRandomValues(bytes);
       await rpc("upsert_restaurant_credential", {
         target_restaurant_id: app.workspace.restaurantId,
         member_username: member.username,
-        member_password: password,
+        member_password: Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(""),
         member_display_name: member.name,
-        member_role: stateRoleToDatabaseRole[roleTitle]
+        member_role: stateRoleToDatabaseRole[roleTitle],
+        member_email: email,
+        member_must_change_password: true
       });
     }
     await rpc("set_restaurant_member_profile_edit_permission", {
@@ -3696,6 +3721,21 @@ async function saveMember() {
       ? app.data.team.map((item) => item.id === memberID ? member : item)
       : [...app.data.team, member];
     if (await savePatch({ team }, memberID ? "Mitarbeiter wurde aktualisiert." : "Mitarbeiterzugang wurde erstellt.")) closeModal();
+    if (!memberID) {
+      try {
+        await ensureSession();
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/team-member-invite-email`, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ restaurantCode: app.workspace.restaurantCode, username: member.username, memberName: member.name })
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok || body.sent !== true) throw new Error("Die Einladung konnte nicht verschickt werden.");
+        toast("Einladung gesendet", `${member.name} bekommt einen Einladungscode an ${email} und legt das Passwort selbst fest.`);
+      } catch (error) {
+        toast("Zugang erstellt, Einladung nicht gesendet", "Du kannst die Einladung im Business-Dashboard erneut senden.", "error");
+      }
+    }
   } catch (error) {
     toast("Zugang nicht gespeichert", friendlyError(error), "error");
   }
@@ -4136,6 +4176,104 @@ function showLoginStep2() {
   $("login-password").focus();
 }
 
+/* ---------- Einladung annehmen (Teammitglieder) ----------
+   Code aus der Einladungs-E-Mail und eigenes Passwort. Der Code geht nur im POST-Body an team-invitation-accept,
+   nie in eine URL. #einladung öffnet diese Ansicht direkt (ohne Code). */
+function showInvitationShell() {
+  document.body.classList.remove("is-booting");
+  $("boot-shell")?.classList.add("hidden");
+  $("invite-step-form").classList.remove("hidden");
+  $("invite-step-done").classList.add("hidden");
+  $("invite-error").classList.add("hidden");
+  $("invite-form").reset();
+  $("invite-shell").classList.remove("hidden");
+  document.title = "Einladung annehmen | Haviko";
+  setTimeout(() => $("invite-code")?.focus(), 50);
+}
+
+function hideInvitationShell() {
+  $("invite-shell").classList.add("hidden");
+  app.acceptedInvitation = null;
+  if (window.location.hash === "#einladung") history.replaceState({}, "", window.location.pathname + window.location.search);
+}
+
+function invitationHavikoText(status) {
+  switch (status) {
+    case "created": return "Deine HAVIKO ID wurde mit deiner E-Mail-Adresse angelegt und mit dem Restaurant verbunden. Damit meldest du dich künftig per E-Mail-Code an.";
+    case "linked":
+    case "already_linked": return "Das Restaurant ist jetzt mit deiner HAVIKO ID verbunden. Du kannst dich mit „Mit HAVIKO ID anmelden“ anmelden.";
+    case "unconfirmed": return "Zu deiner E-Mail-Adresse gibt es eine HAVIKO ID, die noch nicht bestätigt ist. Melde dich einmal mit E-Mail-Code an, dann wird das Restaurant automatisch verbunden.";
+    case "conflict": return "Deine HAVIKO ID ist in diesem Restaurant schon mit einem anderen Zugang verbunden. Melde dich mit Restaurant-Kennung, Benutzername und Passwort an.";
+    default: return "";
+  }
+}
+
+async function submitInvitation(event) {
+  event.preventDefault();
+  const error = $("invite-error");
+  const button = $("invite-submit");
+  const fail = (text) => {
+    error.textContent = text;
+    error.classList.remove("hidden");
+  };
+  error.classList.add("hidden");
+  const code = $("invite-code").value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  const password = $("invite-password").value;
+  if (code.length !== 12) return fail("Der Einladungscode hat 12 Zeichen. Du findest ihn in deiner Einladungs-E-Mail.");
+  if (password.length < 8) return fail("Dein Passwort braucht mindestens 8 Zeichen.");
+  if (password !== $("invite-password-confirm").value) return fail("Die beiden Passwörter stimmen nicht überein.");
+  if (!$("invite-terms").checked) return fail("Bitte stimme den Nutzungsbedingungen und der Datenschutzerklärung zu.");
+  button.disabled = true;
+  button.textContent = "Wird geprüft …";
+  try {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/team-invitation-accept`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ code, password, acceptTerms: true, session: false })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || body.status !== "accepted") {
+      return fail(body.error || "Das hat nicht geklappt. Bitte versuche es erneut.");
+    }
+    app.acceptedInvitation = { restaurantCode: body.restaurantCode || "", username: body.username || "", password, role: body.role || "" };
+    $("invite-done-code").textContent = body.restaurantCode || "–";
+    $("invite-done-username").textContent = body.username || "–";
+    const courier = body.role === "delivery";
+    $("invite-done-message").textContent = courier
+      ? `Dein Passwort ist gespeichert. Melde dich jetzt in der App HAVIKO Kurier bei ${body.restaurantName || "deinem Restaurant"} an.`
+      : `Dein Passwort ist gespeichert. Du gehörst jetzt zum Team von ${body.restaurantName || "deinem Restaurant"}.`;
+    $("invite-done-haviko").textContent = invitationHavikoText(body.havikoId);
+    $("invite-login").classList.toggle("hidden", courier);
+    $("invite-form").reset();
+    $("invite-step-form").classList.add("hidden");
+    $("invite-step-done").classList.remove("hidden");
+  } catch (caught) {
+    fail(/fetch|network/i.test(String(caught?.message)) ? "Haviko konnte den Server nicht erreichen." : "Das hat nicht geklappt. Bitte versuche es erneut.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Einladung annehmen";
+  }
+}
+
+async function loginAfterInvitation() {
+  const accepted = app.acceptedInvitation;
+  hideInvitationShell();
+  if (!accepted?.restaurantCode || !accepted?.username) {
+    switchAuth("login");
+    showAuth();
+    return;
+  }
+  $("login-code").value = accepted.restaurantCode;
+  $("login-username").value = accepted.username;
+  switchAuth("login");
+  showAuth();
+  await continueLoginStep1();
+  if (!$("login-step-2").classList.contains("hidden")) {
+    $("login-password").value = accepted.password;
+    $("login-form").requestSubmit();
+  }
+}
+
 async function continueLoginStep1() {
   const button = $("login-continue-button");
   const error = $("login-step-1-error");
@@ -4343,9 +4481,17 @@ async function register(event) {
       button.textContent = "Einrichtung abschließen";
       return;
     }
-    const emailAvailable = await rpc("is_email_available", { p_email: setup.email });
+    // Eine E-Mail = eine HAVIKO ID mit beliebig vielen Restaurants und Rollen. Gesperrt ist nur eine Adresse,
+    // die schon Inhaber-Adresse eines Restaurants ist (gleiche Regel wie in der App).
+    let emailAvailable;
+    try {
+      emailAvailable = await rpc("is_restaurant_email_available", { p_email: setup.email });
+    } catch (probeError) {
+      if (!/Could not find the function|PGRST202|404/i.test(String(probeError?.message))) throw probeError;
+      emailAvailable = await rpc("is_email_available", { p_email: setup.email });
+    }
     if (!emailAvailable) {
-      throw new Error("Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet.");
+      throw new Error("Mit dieser E-Mail-Adresse ist bereits ein Restaurant registriert. Melde dich mit deiner HAVIKO ID an oder nutze eine andere Adresse.");
     }
     const legalBundle = await fetchLegalBundle();
     const rows = await rpc("create_restaurant_account", {
@@ -4603,6 +4749,18 @@ document.addEventListener("click", (event) => {
 $("view").addEventListener("click", handleViewClick);
 $("modal-shell").addEventListener("click", handleModalClick);
 $("login-form").addEventListener("submit", login);
+$("invite-form").addEventListener("submit", submitInvitation);
+$("invite-cancel").addEventListener("click", () => {
+  hideInvitationShell();
+  if ($("auth-shell").classList.contains("hidden") && !app.workspace) start();
+});
+$("invite-login").addEventListener("click", loginAfterInvitation);
+$("invite-link").addEventListener("click", showInvitationShell);
+$("invite-code").addEventListener("input", (event) => {
+  const clean = event.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 12);
+  const grouped = clean.replace(/(.{4})(?=.)/g, "$1-");
+  if (grouped !== event.target.value) event.target.value = grouped;
+});
 $("login-continue-button").addEventListener("click", continueLoginStep1);
 $("login-back-button").addEventListener("click", showLoginStep1);
 $("login-code").addEventListener("keydown", (event) => {
@@ -4736,6 +4894,7 @@ updateOnlineStatus();
 const isEmailConfirmationRedirect =
   new URLSearchParams(window.location.search).has("verify_restaurant") ||
   /(^|&)type=(email_change|signup)(&|$)/.test(window.location.hash.replace(/^#/, ""));
+const isInvitationEntry = window.location.hash === "#einladung";
 const isPasswordResetRedirect =
   new URLSearchParams(window.location.search).has("password_reset") ||
   /(^|&)type=recovery(&|$)/.test(window.location.hash.replace(/^#/, ""));
@@ -4744,7 +4903,10 @@ const isPasswordResetRedirect =
   setInterval(checkMaintenanceMode, 30000);
   setInterval(checkSessionStillValid, 30000);
   if (underMaintenance) return;
-  if (isPasswordResetRedirect) {
+  if (isInvitationEntry) {
+    $("development-gate").classList.add("hidden");
+    showInvitationShell();
+  } else if (isPasswordResetRedirect) {
     handlePasswordResetRedirect();
   } else if (isEmailConfirmationRedirect) {
     handleEmailConfirmationRedirect();

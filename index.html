@@ -16,7 +16,7 @@
   <link rel="shortcut icon" type="image/png" href="/assets/favicon-48.png?v=8">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=8">
   <link rel="manifest" href="./site.webmanifest?v=7">
-  <link rel="stylesheet" href="./styles.css?v=10">
+  <link rel="stylesheet" href="./styles.css?v=11">
   <script>
     (() => {
       const isEmailConfirmation =
@@ -243,6 +243,50 @@
     </form>
   </section>
 
+  <section class="verify-shell hidden" id="invite-shell" aria-label="Einladung annehmen" aria-live="polite">
+    <img class="empty-mark" src="./assets/haviko-app-icon.png" alt="">
+    <div id="invite-step-form">
+      <h1>Einladung annehmen</h1>
+      <p>Gib den Code aus deiner Einladungs-E-Mail ein und lege dein eigenes Passwort fest.</p>
+      <form id="invite-form" novalidate>
+        <label class="field">
+          <span>Einladungscode</span>
+          <input id="invite-code" type="text" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" required>
+        </label>
+        <label class="field">
+          <span>Neues Passwort</span>
+          <input id="invite-password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required>
+        </label>
+        <label class="field">
+          <span>Passwort wiederholen</span>
+          <input id="invite-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="200" required>
+        </label>
+        <p class="field-hint invite-hint">Mindestens 8 Zeichen. Der Code ist 24 Stunden gültig und nur einmal verwendbar.</p>
+        <label class="check">
+          <input id="invite-terms" type="checkbox" required>
+          <span>Ich akzeptiere die <a href="https://haviko.de/nutzungsbedingungen/" target="_blank" rel="noopener">Nutzungsbedingungen</a> und habe die <a href="https://haviko.de/datenschutz/" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen. Mit meiner E-Mail-Adresse wird eine HAVIKO ID angelegt oder mein bestehendes Konto verbunden.</span>
+        </label>
+        <p class="form-error hidden" id="invite-error" role="alert"></p>
+        <div class="verify-actions">
+          <button class="primary full" id="invite-submit" type="submit">Einladung annehmen</button>
+          <button class="quiet full" id="invite-cancel" type="button">Zurück zur Anmeldung</button>
+        </div>
+      </form>
+    </div>
+    <div class="hidden" id="invite-step-done">
+      <h1>Willkommen im Team</h1>
+      <p id="invite-done-message">Dein Passwort ist gespeichert.</p>
+      <dl class="invite-access">
+        <div><dt>Restaurant-Kennung</dt><dd id="invite-done-code">–</dd></div>
+        <div><dt>Benutzername</dt><dd id="invite-done-username">–</dd></div>
+      </dl>
+      <p class="invite-haviko" id="invite-done-haviko"></p>
+      <div class="verify-actions">
+        <button class="primary full" id="invite-login" type="button">Jetzt anmelden</button>
+      </div>
+    </div>
+  </section>
+
   <main class="auth-shell hidden" id="auth-shell">
     <section class="auth-brand">
       <div class="brand-lockup"><img class="brand-mark large" src="./assets/haviko-app-icon.png" alt=""><span>Haviko<span class="hv-capsule light">Business</span></span></div>
@@ -277,6 +321,7 @@
             <input id="login-code" autocomplete="organization" placeholder="z. B. SERV-ABCD" required>
           </label>
           <button class="quiet" type="button" id="forgot-code-link" style="margin:-10px 0 12px;">Kennung vergessen?</button>
+          <button class="quiet invite-entry" type="button" id="invite-link">Einladung erhalten? Hier annehmen</button>
           <label class="field">
             <span>Name</span>
             <input id="login-username" autocomplete="username" required>
@@ -441,6 +486,7 @@
             <input id="register-privacy" type="checkbox" required disabled>
             <span>Ich akzeptiere die Datenschutzerklärung und die Verarbeitung für Konto, Cloud-Synchronisierung und Sicherheits-E-Mails.</span>
           </label>
+          <p class="field-hint">Mit deiner bestätigten E-Mail-Adresse wird eine HAVIKO ID angelegt. Damit meldest du dich in allen HAVIKO Apps an.</p>
           <p class="form-error hidden" id="register-error" role="alert"></p>
           <div class="step-actions">
             <button class="quiet" type="button" data-previous-step="3">Zurück</button>
@@ -542,7 +588,7 @@
   </template>
 
   <script src="./device-transfer.js?v=1"></script>
-  <script type="module" src="./app.js?v=21"></script>
+  <script type="module" src="./app.js?v=22"></script>
 
 </body>
 </html>

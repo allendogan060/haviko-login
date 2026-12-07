@@ -760,6 +760,20 @@ input:focus, select:focus, textarea:focus { border-color: var(--action); box-sha
 .verify-shell h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
 .verify-shell p { margin: 0 0 4px; color: var(--muted); line-height: 1.4; text-align: center; }
 .verify-actions { display: grid; gap: 8px; margin-top: 14px; }
+#invite-shell form { margin-top: 12px; }
+#invite-shell .field { text-align: left; }
+#invite-shell .check { text-align: left; margin: 10px 0; }
+#invite-shell .check a { color: var(--action); font-weight: 700; }
+#invite-shell .invite-hint { margin: -6px 0 6px; text-align: left; }
+#invite-code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; }
+.invite-access { display: grid; gap: 0; margin: 14px 0 10px; padding: 4px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-muted); }
+.invite-access div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.invite-access div + div { border-top: 1px solid var(--line); }
+.invite-access dt { color: var(--muted); font-size: 13px; }
+.invite-access dd { margin: 0; color: var(--forest-deep); font-weight: 800; }
+.verify-shell p.invite-haviko { margin: 4px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--action-soft); color: var(--forest-deep); font-size: 13px; text-align: left; }
+.verify-shell p.invite-haviko:empty { display: none; }
+.invite-entry { display: block; margin: -6px 0 14px; }
 
 @media (max-width: 760px) {
   .step-indicator span:last-child { display: none; }
