@@ -314,6 +314,7 @@ function mountOAuth() {
     if (!slot.isConnected) return;
     slot.innerHTML = oauthHtml(list);
     slot.querySelectorAll("[data-oauth]").forEach((b) => { b.onclick = () => startOAuth(b.dataset.oauth, b); });
+    mountGoogleButton(slot);
   });
 }
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -345,27 +346,95 @@ async function finishOAuth() {
   if (error) return { error: /access_denied|cancel/i.test(error) ? "Die Anmeldung wurde abgebrochen." : "Die Anmeldung über den Anbieter hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
   if (!saved?.verifier || Date.now() - saved.t > 15 * 60 * 1000) return { error: "Die Anmeldung ist abgelaufen. Bitte versuche es noch einmal." };
   try {
-    const s = await auth("token?grant_type=pkce", { auth_code: code, code_verifier: saved.verifier });
-    s.expires_at = Math.floor(Date.now() / 1000) + Number(s.expires_in || 3600);
-    saveSession(s);
-    // Name vom Anbieter übernehmen, solange noch der Standardname (Teil vor dem @) eingetragen ist
-    const meta = s.user?.user_metadata || {};
-    const name = String(meta.full_name || meta.name || "").trim().slice(0, 80);
-    if (name) {
-      const prof = await rpc("my_haviko_id").catch(() => null);
-      const mailPart = String(prof?.email || s.user?.email || "").split("@")[0];
-      if (prof && (!prof.display_name || prof.display_name === mailPart)) await rpc("update_my_haviko_profile", { p_display_name: name, p_avatar_url: prof.avatar_url || null }).catch(() => {});
-    }
-    await rpc("touch_haviko_app", { p_app: ctx.app }).catch(() => {});
-    fetch(`${SUPABASE_URL}/functions/v1/haviko-id-notify`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ event: "new_sign_in", app: ctx.app, client: "web" })
-    }).catch(() => {});
+    await completeProviderLogin(await auth("token?grant_type=pkce", { auth_code: code, code_verifier: saved.verifier }));
     return { ok: true };
   } catch (e) {
     return { error: "Die Anmeldung über den Anbieter hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
   }
+}
+// Gemeinsamer Abschluss für alle Anmeldedienste: Sitzung speichern, Namen übernehmen, App merken, Hinweis-Mail.
+async function completeProviderLogin(s) {
+  s.expires_at = Math.floor(Date.now() / 1000) + Number(s.expires_in || 3600);
+  saveSession(s);
+  // Name vom Anbieter übernehmen, solange noch der Standardname (Teil vor dem @) eingetragen ist
+  const meta = s.user?.user_metadata || {};
+  const name = String(meta.full_name || meta.name || "").trim().slice(0, 80);
+  if (name) {
+    const prof = await rpc("my_haviko_id").catch(() => null);
+    const mailPart = String(prof?.email || s.user?.email || "").split("@")[0];
+    if (prof && (!prof.display_name || prof.display_name === mailPart)) await rpc("update_my_haviko_profile", { p_display_name: name, p_avatar_url: prof.avatar_url || null }).catch(() => {});
+  }
+  await rpc("touch_haviko_app", { p_app: ctx.app }).catch(() => {});
+  fetch(`${SUPABASE_URL}/functions/v1/haviko-id-notify`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ event: "new_sign_in", app: ctx.app, client: "web" })
+  }).catch(() => {});
+}
+
+/* ---------- Google: eigener Anmelde-Knopf von Google (Google Identity Services) ----------
+   Google zeigt dann "login.haviko.de" statt der Supabase-Adresse. Google gibt ein ID-Token direkt an die Seite
+   zurück (nie über die Adresszeile), Supabase prüft es samt Einmalwert (nonce) und legt die Sitzung an.
+   Lädt Googles Skript nicht (z. B. Inhaltsblocker), bleibt der bisherige Knopf mit Weiterleitung. */
+const GOOGLE_CLIENT_ID = "238145096091-n12u5oeos8brd8iimpusdktf3gvj48nn.apps.googleusercontent.com";
+const GIS_SRC = "https://accounts.google.com/gsi/client";
+const gisOK = !LOCAL && !DEMO && !OAUTH_PREVIEW && location.hostname === "login.haviko.de";
+let gisReady = null, gisNonce = "";
+function loadGis() {
+  if (!gisReady) {
+    gisReady = new Promise((resolve, reject) => {
+      if (window.google?.accounts?.id) return resolve();
+      const s = document.createElement("script");
+      s.src = GIS_SRC; s.async = true;
+      s.onload = () => (window.google?.accounts?.id ? resolve() : reject(new Error("gis")));
+      s.onerror = () => reject(new Error("gis"));
+      document.head.appendChild(s);
+      setTimeout(() => reject(new Error("gis_timeout")), 6000);
+    }).then(async () => {
+      // Roher Einmalwert bleibt hier, Google bekommt nur den SHA-256-Hash (so prüft ihn Supabase).
+      gisNonce = b64url(crypto.getRandomValues(new Uint8Array(32)));
+      const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(gisNonce))), (b) => b.toString(16).padStart(2, "0")).join("");
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential, nonce: hash, ux_mode: "popup", auto_select: false, cancel_on_tap_outside: true, itp_support: true });
+    });
+  }
+  return gisReady;
+}
+const termsMissing = () => state.mode === "register" && $("terms") && !$("terms").checked;
+function showAuthError(msg) { const err = $("err"); if (err) err.textContent = msg; }
+async function onGoogleCredential(resp) {
+  if (termsMissing()) { showAuthError("Bitte akzeptiere zuerst die Nutzungsbedingungen."); return; }
+  if (!resp?.credential) { showAuthError("Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail."); return; }
+  const slot = $("oauth"); slot?.classList.add("busy");
+  try {
+    await completeProviderLogin(await auth("token?grant_type=id_token", { provider: "google", id_token: resp.credential, nonce: gisNonce }));
+    afterLogin();
+  } catch (e) {
+    slot?.classList.remove("busy");
+    showAuthError("Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail.");
+  }
+}
+// Ersetzt den eigenen Google-Knopf durch Googles Knopf, sobald dessen Skript bereit ist.
+function mountGoogleButton(slot) {
+  const own = slot.querySelector('[data-oauth="google"]');
+  if (!own || !gisOK) return;
+  loadGis().then(() => {
+    if (!own.isConnected) return;
+    const box = document.createElement("div");
+    box.className = "gbtn";
+    const width = Math.round(Math.min(400, Math.max(220, own.getBoundingClientRect().width || slot.clientWidth || 320)));
+    const inner = document.createElement("div");
+    box.appendChild(inner);
+    // Bei "Konto erstellen" erst nach Häkchen bei den Nutzungsbedingungen klickbar
+    const guard = document.createElement("button");
+    guard.type = "button"; guard.className = "gbtn-guard"; guard.setAttribute("aria-label", "Weiter mit Google");
+    guard.onclick = () => showAuthError("Bitte akzeptiere zuerst die Nutzungsbedingungen.");
+    box.appendChild(guard);
+    const sync = () => { box.classList.toggle("locked", termsMissing()); if (!termsMissing() && $("err")?.textContent === "Bitte akzeptiere zuerst die Nutzungsbedingungen.") showAuthError(""); };
+    $("terms")?.addEventListener("change", sync);
+    sync();
+    google.accounts.id.renderButton(inner, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", logo_alignment: "center", width, locale: "de" });
+    own.replaceWith(box);
+  }).catch(() => {});
 }
 
 /* ---------- Anmelden / Konto erstellen ---------- */

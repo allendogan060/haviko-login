@@ -486,3 +486,11 @@ img.wm{border-radius:0 !important;display:block;height:auto}
 .lib-empty h2{margin:0 0 6px;font-size:22px}.lib-empty p{color:var(--muted);margin:0 0 20px}
 .lib-empty .lib-quick{text-align:left;max-width:860px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){.rfile,.lib-new,.lib-bar-in{transition:none}}
+/* Googles eigener Anmelde-Knopf (Google Identity Services) */
+.gbtn{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px}
+.gbtn > div:first-child{display:flex;justify-content:center;transition:opacity .15s}
+.gbtn-guard{display:none;position:absolute;inset:0;width:100%;border:0;border-radius:999px;background:transparent;cursor:pointer}
+.gbtn-guard:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+.gbtn.locked > div:first-child{opacity:.5}
+.gbtn.locked .gbtn-guard{display:block}
+.oauth-slot.busy{opacity:.6;pointer-events:none}
