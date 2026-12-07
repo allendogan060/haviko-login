@@ -174,12 +174,12 @@ export const PRODUCTS = [
   P("ai", "AI", "ai", "ai", "soon", 6, "Dein Assistent in allen HAVIKO Apps.",
     "Texte schreiben, zusammenfassen und übersetzen, direkt dort, wo du gerade arbeitest.",
     [["Schreiben", "Entwürfe für Texte, E-Mails und Beiträge."], ["Zusammenfassen", "Lange Texte auf den Punkt."], ["Überall", "In Docs, Mail, Websites und mehr."]]),
-  P("docs", "Docs", "docs", "office", "soon", 5, "Dokumente schreiben, gemeinsam.",
-    "Texte, Hausarbeiten und Berichte schreiben, formatieren und mit anderen bearbeiten.",
-    [["Schreiben", "Überschriften, Listen, Tabellen und Bilder."], ["Gemeinsam", "Kommentare und gemeinsames Bearbeiten."], ["Export", "Als PDF oder Word-Datei."]]),
+  P("docs", "Docs", "docs", "office", "soon", 5, "Dokumente schreiben, schön und einfach.",
+    "Briefe, Bewerbungen, Hausarbeiten und Berichte schreiben und formatieren. Bleibt auf deinem Gerät.",
+    [["Schreiben", "Überschriften, Listen, Tabellen, Bilder und Inhaltsverzeichnis."], ["Vorlagen", "Brief nach DIN 5008, Bewerbung, Bericht, Protokoll und mehr."], ["Export", "Als PDF, Word-Datei, HTML oder Markdown, Word-Dateien öffnen."]]),
   P("slides", "Slides", "slides", "office", "soon", 5, "Präsentationen, die überzeugen.",
-    "Folien aus Vorlagen gestalten und direkt im Browser präsentieren.",
-    [["Vorlagen", "Klare Designs für Schule und Beruf."], ["Präsentieren", "Vollbild mit Notizen."], ["Gemeinsam", "Im Team an einer Präsentation arbeiten."]]),
+    "Folien aus Vorlagen gestalten und direkt im Browser präsentieren. Bleibt auf deinem Gerät.",
+    [["Vorlagen", "Klare Designs für Schule und Beruf."], ["Präsentieren", "Vollbild mit Referentenansicht, Notizen und Timer."], ["Export", "Als PDF oder Bilder, Gliederung als Text."]]),
   P("sheets", "Sheets", "sheets", "office", "soon", 5, "Tabellen und Berechnungen.",
     "Listen, Budgets und Auswertungen mit Formeln und Diagrammen.",
     [["Formeln", "Die wichtigsten Rechenfunktionen."], ["Diagramme", "Zahlen auf einen Blick."], ["Import", "Excel- und CSV-Dateien öffnen."]]),
@@ -202,9 +202,9 @@ export const PRODUCTS = [
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
-export const TOOLS_PREVIEW = ["docs", "sheets", "slides", "notes", "tasks"];
+export const TOOLS_PREVIEW = ["sheets", "notes", "tasks"];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
 
 export const PACKAGES = [
