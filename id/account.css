@@ -429,3 +429,5 @@ img.wm{border-radius:0 !important;display:block;height:auto}
 .card .check + .oauth-slot .oauth{margin-top:14px}
 .oauth-note{margin:2px 0 0;text-align:center;color:var(--muted);font-size:12px;line-height:1.45}
 .oauth-note a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+
+.ri.ri-logo{background:#fff;border:1px solid var(--line)}

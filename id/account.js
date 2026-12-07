@@ -251,6 +251,18 @@ const OAUTH = [
   { key: "github", name: "GitHub", svg: '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="#181717" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3"/></svg>' }
 ];
 const OAUTH_KEY = "haviko-id-oauth";
+// Verbundene Anmeldedienste stehen im Zugangs-Token (app_metadata.providers); gelesen wird nur lokal, ohne Anfrage.
+function linkedProviders() {
+  let keys = DEMO ? ["email", "google"] : [];
+  if (!DEMO) {
+    try {
+      const part = (state.session?.access_token || "").split(".")[1] || "";
+      const claims = JSON.parse(decodeURIComponent(Array.from(atob(part.replace(/-/g, "+").replace(/_/g, "/")), (c) => "%" + c.charCodeAt(0).toString(16).padStart(2, "0")).join("")));
+      if (Array.isArray(claims?.app_metadata?.providers)) keys = claims.app_metadata.providers;
+    } catch {}
+  }
+  return OAUTH.filter((o) => keys.includes(o.key));
+}
 // Lokal zum Ansehen aller Knöpfe: ?oauthdemo
 const OAUTH_PREVIEW = LOCAL && new URLSearchParams(location.search).has("oauthdemo");
 let oauthProviders = null;
@@ -851,6 +863,7 @@ const VIEWS = {
     return `<p class="intro">So meldest du dich mit deiner HAVIKO ID an und hier beendest du Anmeldungen.</p>
       <section class="group"><h3>Anmeldung</h3><div class="rows">
         <div class="row"><span class="ri">${icon("mail")}</span><span class="rt"><b>Code per E-Mail</b><em>Bei jeder Anmeldung schicken wir einen Einmal-Code an ${esc(p.email)}. Ein Passwort gibt es nicht.</em></span><span class="badge ok">${icon("check", 14)}Aktiv</span></div>
+        ${linkedProviders().map((o) => `<div class="row"><span class="ri ri-logo">${o.svg}</span><span class="rt"><b>Mit ${esc(o.name)}</b><em>Anmeldung über dein ${esc(o.name)}-Konto mit derselben E-Mail-Adresse</em></span><span class="badge ok">${icon("check", 14)}Verbunden</span></div>`).join("")}
       </div></section>
       <section class="group"><h3>Angemeldete Geräte</h3><div class="rows">
         <div class="row"><span class="ri">${icon("monitor")}</span><span class="rt"><b>${esc(deviceText())}</b><em>Dieses Gerät, gerade aktiv</em></span><span class="badge">Dieses Gerät</span></div>
