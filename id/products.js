@@ -181,8 +181,8 @@ export const PRODUCTS = [
     "Folien aus Vorlagen gestalten und direkt im Browser präsentieren. Bleibt auf deinem Gerät.",
     [["Vorlagen", "Klare Designs für Schule und Beruf."], ["Präsentieren", "Vollbild mit Referentenansicht, Notizen und Timer."], ["Export", "Als PDF oder Bilder, Gliederung als Text."]]),
   P("sheets", "Sheets", "sheets", "office", "soon", 5, "Tabellen und Berechnungen.",
-    "Listen, Budgets und Auswertungen mit Formeln und Diagrammen.",
-    [["Formeln", "Die wichtigsten Rechenfunktionen."], ["Diagramme", "Zahlen auf einen Blick."], ["Import", "Excel- und CSV-Dateien öffnen."]]),
+    "Listen, Budgets und Auswertungen mit deutschen Formeln, Diagrammen und mehreren Blättern. Bleibt auf deinem Gerät.",
+    [["Formeln", "SUMME, WENN, SVERWEIS und viele mehr."], ["Diagramme", "Säulen, Linie und Kreis, als Bild speichern."], ["Excel und CSV", "Dateien öffnen und als XLSX oder CSV speichern."]]),
   P("quiz", "Quiz", "quiz", "learn", "soon", 5, "Quiz erstellen und live spielen.",
     "Fragen anlegen und gemeinsam spielen, im Unterricht, im Team oder zu Hause.",
     [["Fragetypen", "Auswahl, Wahr oder Falsch, Freitext."], ["Live", "Alle spielen gleichzeitig mit dem Handy."], ["Auswertung", "Ergebnisse für jede Frage."]]),
@@ -202,9 +202,9 @@ export const PRODUCTS = [
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
-export const TOOLS_PREVIEW = ["sheets", "quiz", "sign", "design"];
+export const TOOLS_PREVIEW = ["quiz", "sign", "design"];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
 
 export const PACKAGES = [
