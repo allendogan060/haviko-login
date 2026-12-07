@@ -85,11 +85,11 @@ const CONTEXTS = {
 const ALLOWED_NEXT = ["studio.haviko.de", "builder.haviko.de", "haviko.de", "www.haviko.de", "id.haviko.de", "account.haviko.de", "gastportal.haviko.de", "business.haviko.de", "dashboard.haviko.de", "login.haviko.de"];
 const LOGIN_URL = "https://login.haviko.de/";
 const params = new URLSearchParams(location.search);
-/* Anmeldefenster der Apps (Business, Team, Kurier): ?app=..&handoff=<PKCE-challenge>&state=..
+/* Anmeldefenster der Apps (Business, Team, Kurier, Studio): ?app=..&handoff=<PKCE-challenge>&state=..
    Nach der Anmeldung gibt es einen Einmal-Code (create_haviko_app_handoff) und es geht zurück in die App:
    haviko://haviko-id?code=..&state=.. Ohne den geheimen verifier der App ist der Code wertlos. */
 const HANDOFF_KEY = "haviko-id-handoff";
-const HANDOFF_APPS = { business: "Haviko Business", team: "Haviko Team", kurier: "Haviko Kurier" };
+const HANDOFF_APPS = { business: "Haviko Business", team: "Haviko Team", kurier: "Haviko Kurier", studio: "HAVIKO Studio" };
 const handoff = (() => {
   const app = params.get("app"), challenge = params.get("handoff"), st = params.get("state");
   if (app && challenge && st) {
