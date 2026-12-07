@@ -432,7 +432,7 @@ function mountGoogleButton(slot) {
     const sync = () => { box.classList.toggle("locked", termsMissing()); if (!termsMissing() && $("err")?.textContent === "Bitte akzeptiere zuerst die Nutzungsbedingungen.") showAuthError(""); };
     $("terms")?.addEventListener("change", sync);
     sync();
-    google.accounts.id.renderButton(inner, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "pill", logo_alignment: "center", width, locale: "de" });
+    google.accounts.id.renderButton(inner, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular", logo_alignment: "center", width, locale: "de" });
     own.replaceWith(box);
   }).catch(() => {});
 }
