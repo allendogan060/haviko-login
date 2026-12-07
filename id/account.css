@@ -409,3 +409,23 @@ a.row:hover,button.row:hover{background:#faf8f3}
 /* haviko-Schriftzug (alles außer Business; der Stuhl bleibt nur für Business) */
 img.wm{border-radius:0 !important;display:block;height:auto}
 .slogo .capsule,.logo .capsule{margin-left:0}
+
+/* Anmelden mit Google, Apple und weiteren Diensten (07.12.) */
+.oauth-slot:empty{display:none}
+.oauth{display:grid;gap:10px;margin:20px 0 0}
+.obtn{display:flex;align-items:center;justify-content:center;gap:11px;min-height:50px;width:100%;padding:0 16px;border-radius:14px;border:1px solid #d9dfda;background:#fff;color:var(--ink);font:inherit;font-weight:650;font-size:15.5px;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,transform .1s}
+.obtn:hover{background:#fbfaf7;border-color:#c5cec8;box-shadow:0 2px 8px rgba(8,55,45,.06)}
+.obtn:active{transform:scale(.99)}
+.obtn:disabled{opacity:.6;cursor:default}
+.obtn:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+.obtn svg{flex:none;display:block}
+.obtn.o-apple{background:#000;border-color:#000;color:#fff}
+.obtn.o-apple:hover{background:#1c1c1e;border-color:#1c1c1e}
+.oauth-more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.oauth-more[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.oauth-more[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.obtn.ic{min-height:48px;padding:0}
+.oauth + .divider{margin:20px 0 4px}
+.card .check + .oauth-slot .oauth{margin-top:14px}
+.oauth-note{margin:2px 0 0;text-align:center;color:var(--muted);font-size:12px;line-height:1.45}
+.oauth-note a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}

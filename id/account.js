@@ -226,7 +226,7 @@ const appGlyph = (k, ic, size) => APP_IMG.has(k) ? `<img src="${appImgUrl(k)}" a
 const imgCls = (k) => APP_IMG.has(k) ? " has-img" : "";
 
 /* ---------- Zustand ---------- */
-const state = { session: null, email: "", name: "", mode: "login", profile: null, cooldown: 0, ov: null, rest: null };
+const state = { session: null, email: "", name: "", mode: "login", profile: null, cooldown: 0, ov: null, rest: null, oauthError: "" };
 const app = () => $("app");
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
 const friendly = (e) => {
@@ -238,6 +238,103 @@ const friendly = (e) => {
   return m;
 };
 
+/* ---------- Anmelden mit Google, Apple und weiteren Diensten (OAuth mit PKCE) ---------- */
+// Reihenfolge = Anzeige. Gezeigt werden nur Dienste, die in Supabase (Authentication > Providers) eingeschaltet
+// sind; lokal mit ?demo alle. Ablauf mit PKCE: Zurück kommt nur ein einmaliger Code (?code=), nie ein Token in
+// der Adresse. Der Code wird sofort gegen die Sitzung getauscht und aus der Adresse entfernt.
+const OAUTH = [
+  { key: "google", name: "Google", main: true, svg: '<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' },
+  { key: "apple", name: "Apple", main: true, svg: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.37 1.43c0 1.14-.49 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.21-2.98.8-.94 2.14-1.64 3.25-1.68.03.13.05.28.05.43zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.94 1.34-1.94 2.71-3.43 2.71-1.52 0-1.9-.88-3.63-.88-1.7 0-2.3.91-3.67.91-1.38 0-2.33-1.26-3.43-2.8-1.29-1.82-2.32-4.63-2.32-7.28 0-4.28 2.8-6.55 5.55-6.55 1.45 0 2.68.95 3.6.95.87 0 2.22-1.01 3.9-1.01.61 0 2.89.06 4.37 2.19-.13.09-2.38 1.37-2.38 4.19 0 3.26 2.85 4.42 2.96 4.45z"/></svg>' },
+  { key: "facebook", name: "Facebook", svg: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#0866FF" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.03 1.79-4.7 4.53-4.7 1.31 0 2.69.24 2.69.24v2.97h-1.52c-1.49 0-1.95.93-1.95 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z"/></svg>' },
+  { key: "azure", name: "Microsoft", svg: '<svg viewBox="0 0 23 23" width="20" height="20" aria-hidden="true"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M12 1h10v10H12z"/><path fill="#00A4EF" d="M1 12h10v10H1z"/><path fill="#FFB900" d="M12 12h10v10H12z"/></svg>' },
+  { key: "linkedin_oidc", name: "LinkedIn", svg: '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="#0A66C2" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>' },
+  { key: "github", name: "GitHub", svg: '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="#181717" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.3.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3"/></svg>' }
+];
+const OAUTH_KEY = "haviko-id-oauth";
+// Lokal zum Ansehen aller Knöpfe: ?oauthdemo
+const OAUTH_PREVIEW = LOCAL && new URLSearchParams(location.search).has("oauthdemo");
+let oauthProviders = null;
+function loadProviders() {
+  if (!oauthProviders) {
+    oauthProviders = DEMO || OAUTH_PREVIEW ? Promise.resolve(OAUTH) : fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } })
+      .then((r) => (r.ok ? r.json() : { external: {} }))
+      .then((v) => OAUTH.filter((o) => v?.external?.[o.key] === true))
+      .catch(() => []);
+  }
+  return oauthProviders;
+}
+function oauthHtml(list) {
+  if (!list.length) return "";
+  const main = list.filter((o) => o.main), more = list.filter((o) => !o.main);
+  // Ein einzelner weiterer Dienst bekommt einen breiten Knopf mit Namen, ab zwei eine Symbolreihe
+  const wide = more.length === 1 ? more : [], icons = more.length > 1 ? more : [];
+  return `<div class="oauth">
+      ${[...main, ...wide].map((o) => `<button class="obtn o-${o.key}" type="button" data-oauth="${o.key}">${o.svg}<span>Weiter mit ${esc(o.name)}</span></button>`).join("")}
+      ${icons.length ? `<div class="oauth-more" data-n="${icons.length}">${icons.map((o) => `<button class="obtn ic" type="button" data-oauth="${o.key}" title="Weiter mit ${esc(o.name)}" aria-label="Weiter mit ${esc(o.name)}">${o.svg}</button>`).join("")}</div>` : ""}
+      ${state.mode === "login" ? `<p class="oauth-note">Bei neuen Konten gelten die <a href="https://haviko.de/nutzungsbedingungen/" target="_blank" rel="noopener">Nutzungsbedingungen</a> und die <a href="https://haviko.de/datenschutz/" target="_blank" rel="noopener">Datenschutzerklärung</a>.</p>` : ""}
+    </div>
+    <div class="divider"><span>oder mit E-Mail</span></div>`;
+}
+function mountOAuth() {
+  const slot = $("oauth"); if (!slot) return;
+  loadProviders().then((list) => {
+    if (!slot.isConnected) return;
+    slot.innerHTML = oauthHtml(list);
+    slot.querySelectorAll("[data-oauth]").forEach((b) => { b.onclick = () => startOAuth(b.dataset.oauth, b); });
+  });
+}
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function startOAuth(provider, btn) {
+  if (DEMO || OAUTH_PREVIEW) { toast("Im Demo-Modus nicht verfügbar"); return; }
+  if (state.mode === "register" && $("terms") && !$("terms").checked) {
+    const err = $("err"); if (err) err.textContent = "Bitte akzeptiere zuerst die Nutzungsbedingungen."; return;
+  }
+  btn.disabled = true;
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+  nextURL(); // merkt sich das Ziel in sessionStorage, damit es nach der Rückkehr noch da ist
+  sessionStorage.setItem(OAUTH_KEY, JSON.stringify({ verifier, provider, mode: state.mode, t: Date.now() }));
+  const q = new URLSearchParams({ provider, redirect_to: location.origin + location.pathname, code_challenge: challenge, code_challenge_method: "s256" });
+  if (provider === "azure") q.set("scopes", "email");
+  location.assign(`${SUPABASE_URL}/auth/v1/authorize?${q.toString()}`);
+}
+// Rückkehr vom Anbieter: ?code=... (Erfolg) oder ?error=... (abgebrochen/abgelehnt)
+async function finishOAuth() {
+  const code = params.get("code"), error = params.get("error");
+  if (!code && !error) return null;
+  let saved = null; try { saved = JSON.parse(sessionStorage.getItem(OAUTH_KEY) || "null"); } catch {}
+  sessionStorage.removeItem(OAUTH_KEY);
+  // Code und Fehler sofort aus der Adresse entfernen
+  const clean = new URLSearchParams(location.search);
+  ["code", "error", "error_code", "error_description", "state"].forEach((k) => clean.delete(k));
+  history.replaceState(null, "", location.pathname + (clean.toString() ? `?${clean}` : "") + location.hash);
+  if (saved) state.mode = saved.mode === "register" ? "register" : "login";
+  if (error) return { error: /access_denied|cancel/i.test(error) ? "Die Anmeldung wurde abgebrochen." : "Die Anmeldung über den Anbieter hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
+  if (!saved?.verifier || Date.now() - saved.t > 15 * 60 * 1000) return { error: "Die Anmeldung ist abgelaufen. Bitte versuche es noch einmal." };
+  try {
+    const s = await auth("token?grant_type=pkce", { auth_code: code, code_verifier: saved.verifier });
+    s.expires_at = Math.floor(Date.now() / 1000) + Number(s.expires_in || 3600);
+    saveSession(s);
+    // Name vom Anbieter übernehmen, solange noch der Standardname (Teil vor dem @) eingetragen ist
+    const meta = s.user?.user_metadata || {};
+    const name = String(meta.full_name || meta.name || "").trim().slice(0, 80);
+    if (name) {
+      const prof = await rpc("my_haviko_id").catch(() => null);
+      const mailPart = String(prof?.email || s.user?.email || "").split("@")[0];
+      if (prof && (!prof.display_name || prof.display_name === mailPart)) await rpc("update_my_haviko_profile", { p_display_name: name, p_avatar_url: prof.avatar_url || null }).catch(() => {});
+    }
+    await rpc("touch_haviko_app", { p_app: ctx.app }).catch(() => {});
+    fetch(`${SUPABASE_URL}/functions/v1/haviko-id-notify`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "new_sign_in", app: ctx.app, client: "web" })
+    }).catch(() => {});
+    return { ok: true };
+  } catch (e) {
+    return { error: "Die Anmeldung über den Anbieter hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
+  }
+}
+
 /* ---------- Anmelden / Konto erstellen ---------- */
 function shell(panel) {
   document.title = state.mode === "register" ? "Konto erstellen · HAVIKO" : "Anmelden · HAVIKO";
@@ -245,7 +342,7 @@ function shell(panel) {
     <section class="brand">
       <a class="logo" href="https://haviko.de/" aria-label="haviko"><img class="wm" src="./haviko-wordmark-white.svg?v=1" alt="haviko" width="111" height="28"><span><span class="capsule">${esc(ctx.product === "HAVIKO" ? "ID" : ctx.product.replace(/^Haviko |^HAVIKO /, ""))}</span></span></a>
       <div><p class="eyebrow">${esc(ctx.eyebrow)}</p><h1>${esc(ctx.title)}</h1><p class="lead">${esc(ctx.text)}</p></div>
-      <ul class="points"><li>${icon("shield", 16)}Anmeldung mit Code per E-Mail</li><li>${icon("user", 16)}Eine HAVIKO ID für alle Apps</li></ul>
+      <ul class="points"><li>${icon("shield", 16)}Anmelden ohne Passwort</li><li>${icon("user", 16)}Eine HAVIKO ID für alle Apps</li></ul>
     </section>
     <section class="panel"><div class="card">${panel}</div></section>
   </main>`;
@@ -256,6 +353,7 @@ function renderLogin() {
   shell(`
     <p class="eyebrow dark">${esc(ctx.product)}</p>
     <h2>Mit HAVIKO ID anmelden</h2>
+    <div id="oauth" class="oauth-slot"></div>
     <form id="f" novalidate>
       <label class="field">E-Mail-Adresse<input id="email" type="email" autocomplete="email" inputmode="email" required value="${esc(state.email)}"></label>
       <button class="primary" id="go" type="submit">Weiter</button>
@@ -265,6 +363,8 @@ function renderLogin() {
     <div class="switch">Noch keine HAVIKO ID? <button class="link" id="toRegister" type="button">Konto erstellen</button></div>`);
   $("f").onsubmit = (e) => { e.preventDefault(); requestCode(false); };
   $("toRegister").onclick = renderRegister;
+  mountOAuth();
+  if (state.oauthError) { $("err").textContent = state.oauthError; state.oauthError = ""; }
   $("email").focus();
 }
 function renderRegister() {
@@ -275,10 +375,11 @@ function renderRegister() {
     <p class="eyebrow dark">${esc(ctx.product)}</p>
     <h2>HAVIKO ID erstellen</h2>
     <p class="muted">${ctxKey === "business" ? "Zuerst dein persönliches Konto, danach legst du dein Restaurant an. Mit einer Anmeldung nutzt du dann Haviko Business, Websites und alle weiteren Apps." : "Ein persönliches Konto für Websites, Domains, das Gastportal und alle weiteren Haviko-Dienste. Kostenlos."}</p>
+    <label class="check"><input id="terms" type="checkbox" required><span>Ich akzeptiere die <a href="https://haviko.de/nutzungsbedingungen/" target="_blank" rel="noopener">Nutzungsbedingungen</a> und habe die <a href="https://haviko.de/datenschutz/" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.</span></label>
+    <div id="oauth" class="oauth-slot"></div>
     <form id="f" novalidate>
       <label class="field">Dein Name<input id="name" autocomplete="name" maxlength="80" required value="${esc(state.name)}"></label>
       <label class="field">E-Mail-Adresse<input id="email" type="email" autocomplete="email" inputmode="email" required value="${esc(state.email)}"></label>
-      <label class="check"><input id="terms" type="checkbox" required><span>Ich akzeptiere die <a href="https://haviko.de/nutzungsbedingungen/" target="_blank" rel="noopener">Nutzungsbedingungen</a> und habe die <a href="https://haviko.de/datenschutz/" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.</span></label>
       <button class="primary" id="go" type="submit">Konto erstellen</button>
       <p class="err" id="err" role="alert"></p>
     </form>
@@ -286,6 +387,8 @@ function renderRegister() {
   $("back").onclick = renderLogin;
   $("toLogin").onclick = renderLogin;
   $("f").onsubmit = (e) => { e.preventDefault(); requestCode(true); };
+  mountOAuth();
+  if (state.oauthError) { $("err").textContent = state.oauthError; state.oauthError = ""; }
   $("name").focus();
 }
 async function requestCode(register) {
@@ -915,11 +1018,14 @@ function editName() {
     history.replaceState(null, "", location.pathname + location.search);
   }
   if (params.get("logout") === "1") { clearSession(); }
+  const oauth = await finishOAuth();
+  if (oauth?.ok) return afterLogin();
+  if (oauth?.error) state.oauthError = oauth.error;
   if (await ensureSession()) {
     if (LOGIN_HOST && !DEMO) { rpc("touch_haviko_app", { p_app: ctx.app }).catch(() => {}); return afterLogin(); }
     if (params.get("from") && nextURL() && !DEMO) { rpc("touch_haviko_app", { p_app: ctx.app }).catch(() => {}); return afterLogin(); }
     return renderOverview();
   }
-  if (params.get("mode") === "register") return renderRegister();
+  if (params.get("mode") === "register" || state.mode === "register") return renderRegister();
   renderLogin();
 })();
