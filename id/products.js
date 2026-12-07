@@ -97,8 +97,8 @@ export const PRODUCTS = [
     "Eine schöne Linkseite für Social-Media-Profile, Visitenkarten und QR-Codes.",
     [["Eine Adresse", "Ein Link, der zu allem führt, was du teilen willst."], ["Gestaltung", "Farben, Bilder und Reihenfolge frei wählbar."], ["Klicks", "Sehen, welche Links am meisten genutzt werden."]]),
   P("design", "Design", "design", "creative", "soon", 7, "Grafiken gestalten, ohne Designprogramm.",
-    "Beiträge, Flyer, Plakate und Speisekarten aus Vorlagen gestalten und herunterladen.",
-    [["Vorlagen", "Fertige Formate für Social Media und Druck."], ["Eigene Marke", "Farben, Schriften und Logo einmal festlegen."], ["Export", "Als Bild oder PDF herunterladen."]]),
+    "Beiträge, Flyer, Plakate und Speisekarten aus Vorlagen gestalten und als Bild oder PDF herunterladen.",
+    [["Vorlagen", "Fertige Formate für Social Media und Druck."], ["Eigene Marke", "Farben, Schriften und Logo einmal festlegen."], ["Export", "Als PNG, JPG oder PDF herunterladen."]]),
   P("images", "Images", "image", "creative", "soon", 4, "Bilder zuschneiden, verkleinern und verbessern.",
     "Fotos direkt im Browser bearbeiten: zuschneiden, Größe ändern, Format umwandeln.",
     [["Zuschneiden", "Passende Formate für Website und Social Media."], ["Verkleinern", "Kleinere Dateien, schnellere Seiten."], ["Im Browser", "Deine Bilder bleiben auf deinem Gerät."]]),
@@ -168,9 +168,9 @@ export const PRODUCTS = [
   P("events", "Events", "events", "web", "soon", 5, "Veranstaltungen planen und Gäste einladen.",
     "Event-Seite erstellen, Anmeldungen sammeln und Gäste auf dem Laufenden halten.",
     [["Event-Seite", "Alle Infos auf einer Seite."], ["Anmeldungen", "Mit Teilnehmerliste und Warteliste."], ["Nachrichten", "Änderungen an alle Gäste schicken."]]),
-  P("sign", "Sign", "sign", "office", "soon", 7, "Dokumente digital unterschreiben.",
-    "Verträge und Formulare zur Unterschrift senden und den Stand jederzeit sehen.",
-    [["Unterschreiben", "Im Browser, ohne Ausdrucken."], ["Status", "Wer hat schon unterschrieben?"], ["Nachweis", "Protokoll zu jeder Unterschrift."]]),
+  P("sign", "Sign", "sign", "office", "soon", 7, "PDFs im Browser unterschreiben.",
+    "Unterschrift, Initialen, Datum, Text und Häkchen in jede PDF setzen, ohne Ausdrucken und Einscannen.",
+    [["Unterschreiben", "Zeichnen, tippen oder als Bild einfügen."], ["Felder", "Datum, Name, Text und Häkchen an jede Stelle."], ["Protokoll", "Auf Wunsch mit Protokollseite und Prüfsumme."]]),
   P("ai", "AI", "ai", "ai", "soon", 6, "Dein Assistent in allen HAVIKO Apps.",
     "Texte schreiben, zusammenfassen und übersetzen, direkt dort, wo du gerade arbeitest.",
     [["Schreiben", "Entwürfe für Texte, E-Mails und Beiträge."], ["Zusammenfassen", "Lange Texte auf den Punkt."], ["Überall", "In Docs, Mail, Websites und mehr."]]),
@@ -202,9 +202,9 @@ export const PRODUCTS = [
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz", "sign", "design"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
-export const TOOLS_PREVIEW = ["sign", "design"];
+export const TOOLS_PREVIEW = [];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
 
 export const PACKAGES = [

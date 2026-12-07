@@ -1086,30 +1086,97 @@ function openRestaurant(rid) {
   location.href = LOGIN_URL;
 }
 
+// Profilbild: wird im Browser quadratisch auf 512 px zugeschnitten und geht vor dem Speichern durch die Prüf-KI
+function avatarFromFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || "image/")) { reject(new Error("Bitte wähle ein Bild aus.")); return; }
+    if (file.size > 25 * 1024 * 1024) { reject(new Error("Das Bild ist zu groß. Bitte wähle eines unter 25 MB.")); return; }
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error("Das Bild konnte nicht gelesen werden."));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Dieses Bildformat wird nicht unterstützt. Bitte wähle ein JPG, PNG oder WebP."));
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        if (side < 64) { reject(new Error("Das Bild ist zu klein. Bitte wähle eines mit mindestens 64 × 64 Pixeln.")); return; }
+        const size = Math.min(512, side);
+        const c = document.createElement("canvas"); c.width = size; c.height = size;
+        const g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, size, size);
+        g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+        let q = 0.88, url = c.toDataURL("image/jpeg", q);
+        while (url.length > 600 * 1024 && q > 0.5) { q -= 0.1; url = c.toDataURL("image/jpeg", q); }
+        resolve(url);
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function avatarAction(body) {
+  if (!(await ensureSession())) throw new Error("Bitte melde dich erneut an.");
+  let r;
+  try {
+    r = await fetch(`${SUPABASE_URL}/functions/v1/haviko-files`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${state.session.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch { throw new Error("Keine Verbindung. Bitte prüfe dein Internet und versuche es noch einmal."); }
+  const v = await r.json().catch(() => null);
+  if (v?.ok) return v;
+  const reason = v?.reason || "";
+  if (r.status === 401 || reason === "auth") throw new Error("Bitte melde dich erneut an.");
+  if (reason.length > 12) throw new Error(reason);
+  throw new Error("Das Profilbild konnte gerade nicht gespeichert werden. Bitte versuche es noch einmal.");
+}
 function editName() {
   const p = state.profile;
+  let pending; // undefined = unverändert, null = entfernen, string = neues Bild (data-URL)
   const d = document.createElement("dialog");
   d.className = "dlg";
   d.innerHTML = `<form method="dialog" id="nf"><h2>Name und Profilbild</h2>
-    <div class="dlg-av"><span class="av big" id="nprev">${avatarHtml(p)}</span></div>
+    <div class="dlg-av"><span class="av big" id="nprev">${avatarHtml(p)}</span>
+      <div class="dlg-av-act">
+        <label class="secondary small file-btn">${icon("camera", 16)}<span>${p.avatar_url ? "Bild ändern" : "Bild auswählen"}</span><input id="nfile" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
+        <button class="secondary small danger-soft" type="button" id="nrm"${p.avatar_url ? "" : " hidden"}>${icon("trash", 16)}<span>Entfernen</span></button>
+      </div>
+      <p class="dlg-hint">Jedes Profilbild wird vor dem Speichern automatisch geprüft.</p>
+    </div>
     <label class="field">Name<input id="nn" maxlength="80" autocomplete="name" value="${esc(p.display_name || "")}"></label>
-    <label class="field">Profilbild (https-Adresse, optional)<input id="na" type="url" maxlength="500" value="${esc(p.avatar_url || "")}" placeholder="https://"></label>
-    <p class="err" id="nerr"></p>
+    <p class="err" id="nerr" role="alert"></p>
     <div class="dlg-actions"><button class="secondary" value="cancel" type="button" id="nc">Abbrechen</button><button class="primary" id="ns" type="submit">Speichern</button></div></form>`;
   document.body.appendChild(d); d.showModal();
+  const prev = (url) => { $("nprev").innerHTML = url ? `<img src="${esc(url)}" alt="">` : esc(initials($("nn").value || p.display_name, p.email)); };
   $("nc").onclick = () => d.remove();
   d.addEventListener("close", () => d.remove());
+  $("nfile").onchange = async (e) => {
+    const f = e.target.files?.[0]; e.target.value = "";
+    if (!f) return;
+    $("nerr").textContent = "";
+    try { pending = await avatarFromFile(f); prev(pending); $("nrm").hidden = false; }
+    catch (er) { $("nerr").textContent = er.message; }
+  };
+  $("nrm").onclick = () => { pending = null; prev(null); $("nrm").hidden = true; $("nerr").textContent = ""; };
   $("nf").onsubmit = async (e) => {
     e.preventDefault();
-    const name = $("nn").value.trim(), av = $("na").value.trim();
+    const name = $("nn").value.trim();
     if (!name) { $("nerr").textContent = "Bitte gib deinen Namen ein."; return; }
-    if (av && !/^https:\/\//.test(av)) { $("nerr").textContent = "Das Profilbild braucht eine https-Adresse."; return; }
+    const btn = $("ns"); btn.disabled = true;
+    let av = p.avatar_url || null;
     try {
-      await rpc("update_my_haviko_profile", { p_display_name: name, p_avatar_url: av || null });
+      if (pending !== undefined && !(pending === null && !av)) {
+        btn.textContent = pending ? "Bild wird geprüft …" : "Wird entfernt …";
+        if (DEMO) av = pending;
+        else av = (await avatarAction(pending ? { action: "set_avatar", image: pending } : { action: "remove_avatar" })).url || null;
+        state.profile = { ...state.profile, avatar_url: av };
+      }
+      btn.textContent = "Wird gespeichert …";
+      await rpc("update_my_haviko_profile", { p_display_name: name, p_avatar_url: av });
       d.remove(); toast("Gespeichert");
-      state.profile = { ...state.profile, display_name: name, avatar_url: av || null };
+      state.profile = { ...state.profile, display_name: name, avatar_url: av };
       renderShell(); renderView();
-    } catch (er) { $("nerr").textContent = friendly(er); }
+    } catch (er) {
+      $("nerr").textContent = friendly(er);
+      btn.disabled = false; btn.textContent = "Speichern";
+      if (state.profile.avatar_url !== p.avatar_url) { renderShell(); renderView(); }
+    }
   };
 }
 
