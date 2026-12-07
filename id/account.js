@@ -2,7 +2,7 @@
 // Dieselbe Datei läuft auf login.haviko.de/id/ als Anmeldeseite (nur Anmelden, danach zurück).
 // id.haviko.de und account.haviko.de leiten dauerhaft auf studio.haviko.de weiter.
 // Die Seite passt sich an, je nachdem woher man kommt (?from=...).
-import { PRODUCTS, PACKAGES, GASTRO, CATEGORIES, STATUS_TEXT, ICONS as PRODUCT_ICONS, productByKey } from "./products.js?v=8";
+import { PRODUCTS, PACKAGES, GASTRO, CATEGORIES, STATUS_TEXT, ICONS as PRODUCT_ICONS, productByKey } from "./products.js?v=9";
 
 const SUPABASE_URL = "https://dlapwemckfhxklytbqkk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VeeQLARNn-sULZ4snvp3HA_Hd78H5RN";
@@ -786,7 +786,7 @@ function accountLayout(v, body) {
 }
 
 /* ---------- Ansichten ---------- */
-const STORE_FILTERS = [["alle", "Alle"], ["live", "Verfügbar"], ["soon", "Kommt bald"], ...CATEGORIES];
+const STORE_FILTERS = [["alle", "Alle"], ["live", "Verfügbar"], ["soon", "Demnächst"], ...CATEGORIES];
 const VIEWS = {
   start() {
     const p = state.profile, first = String(p.display_name || "").trim().split(/\s+/)[0];
@@ -813,8 +813,7 @@ const VIEWS = {
       </div></section>`;
   },
   store() {
-    const live = PRODUCTS.filter((p) => p.status !== "soon").length;
-    return `<p class="intro">Alle HAVIKO Apps mit einer HAVIKO ID. ${live} sind schon nutzbar, die übrigen sind in Vorbereitung. Jede App hat ihre eigene Adresse, zum Beispiel docs.haviko.de.</p>
+    return `<p class="intro">Alle HAVIKO Apps an einem Ort. Mit deiner HAVIKO ID öffnest du jede App ohne neue Anmeldung.</p>
       <form class="search store-search" role="search" id="storeSearch"><span>${icon("search", 19)}</span><input id="storeQ" type="search" placeholder="Apps suchen" autocomplete="off" aria-label="Apps suchen" value="${esc(storeState.q)}"></form>
       <div class="filters" role="group" aria-label="Filter">${STORE_FILTERS.map(([k, t]) => `<button class="fchip${k === storeState.filter ? " on" : ""}" type="button" aria-pressed="${k === storeState.filter}" data-filter="${k}">${esc(t)}</button>`).join("")}</div>
       <div id="storeResults">${storeResults()}</div>`;
@@ -828,7 +827,7 @@ const VIEWS = {
           <div class="packcard-h"><span class="pack-ic">${icon(pk.icon, 28)}</span><div><h2>${esc(pk.name)}</h2><p>${esc(pk.tagline)}</p></div></div>
           <p class="muted">${esc(pk.text)}</p>
           <div class="packapps">${apps.map((a) => `<a class="mini" href="https://${a.host}/" title="HAVIKO ${esc(a.name)}">${icon(a.icon, 18)}<span>${esc(a.name)}</span></a>`).join("")}</div>
-          <div class="packcard-f"><span class="sbadge ${live ? "beta" : "soon"}">${icon(live ? "check" : "clock", 13)}${live ? `${live} von ${apps.length} verfügbar` : "In Vorbereitung"}</span><a class="secondary small" href="https://${pk.host}/">Paket ansehen${icon("arrow", 15)}</a></div>
+          <div class="packcard-f"><span class="sbadge ${live ? "beta" : "soon"}">${icon(live ? "check" : "clock", 13)}${live ? `${apps.length} Apps` : "Demnächst"}</span><a class="secondary small" href="https://${pk.host}/">Paket ansehen${icon("arrow", 15)}</a></div>
         </section>`;
       }).join("")}</div>`;
   },
@@ -902,7 +901,7 @@ const VIEWS = {
     const ws = state.ov.workspaces || [], inv = state.ov.invoices || [];
     return `<p class="intro">Jeder Bereich hat seinen eigenen Tarif. Gastro-Tarife verwaltest du in Haviko Business.</p>
       <section class="group"><h3>Tarife</h3><div class="rows">${ws.length ? ws.map((w) => `<div class="row"><span class="ri">${icon(w.kind === "gastro" ? "fork" : "globe")}</span><span class="rt"><b>${esc(w.name)}</b><em>${esc(KIND_TEXT[w.kind] || w.kind)}</em></span><span class="badge">${esc(PLAN_LABEL[w.plan] || w.plan || "Ohne Tarif")}</span></div>`).join("") : `<div class="row"><span class="rt"><em>Noch kein Bereich mit Tarif.</em></span></div>`}</div>
-        <p class="foot">Kostenpflichtige Website-Tarife folgen. Bis dahin ist Website Free kostenlos.</p></section>
+        <p class="foot">Website Free ist kostenlos.</p></section>
       <section class="group"><h3>Rechnungen</h3><div class="rows">${inv.length ? inv.map((i) => `<div class="row"><span class="ri">${icon("card")}</span><span class="rt"><b>${esc(i.number || "Rechnung")}</b><em>${esc(dateText(i.created_at))}</em></span></div>`).join("") : `<div class="row"><span class="ri">${icon("card")}</span><span class="rt"><b>Keine Rechnungen</b><em>Sobald du einen kostenpflichtigen Tarif nutzt, findest du die Rechnungen hier.</em></span></div>`}</div></section>`;
   },
   datenschutz() {

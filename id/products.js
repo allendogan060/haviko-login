@@ -183,9 +183,9 @@ export const PRODUCTS = [
   P("sheets", "Sheets", "sheets", "office", "soon", 5, "Tabellen und Berechnungen.",
     "Listen, Budgets und Auswertungen mit deutschen Formeln, Diagrammen und mehreren Blättern. Bleibt auf deinem Gerät.",
     [["Formeln", "SUMME, WENN, SVERWEIS und viele mehr."], ["Diagramme", "Säulen, Linie und Kreis, als Bild speichern."], ["Excel und CSV", "Dateien öffnen und als XLSX oder CSV speichern."]]),
-  P("quiz", "Quiz", "quiz", "learn", "soon", 5, "Quiz erstellen und live spielen.",
-    "Fragen anlegen und gemeinsam spielen, im Unterricht, im Team oder zu Hause.",
-    [["Fragetypen", "Auswahl, Wahr oder Falsch, Freitext."], ["Live", "Alle spielen gleichzeitig mit dem Handy."], ["Auswertung", "Ergebnisse für jede Frage."]]),
+  P("quiz", "Quiz", "quiz", "learn", "soon", 5, "Quiz erstellen und gemeinsam spielen.",
+    "Fragen anlegen, allein üben oder als Spielrunde auf einem Bildschirm spielen, im Unterricht, im Team oder zu Hause. Bleibt auf deinem Gerät.",
+    [["Fragetypen", "Auswahl, Wahr oder Falsch, Freitext, Schätzen und mehr."], ["Spielrunde", "Teams im Raum, du deckst auf und vergibst Punkte."], ["Auswertung", "Ergebnisse und Statistik für jede Frage."]]),
   P("classroom", "Classroom", "classroom", "learn", "soon", 7, "Der digitale Klassenraum.",
     "Klassen anlegen, Material teilen, Aufgaben verteilen und Abgaben sammeln. Geschützt für Schulen.",
     [["Klassen", "Schüler und Lehrkräfte mit eigenen Rollen."], ["Aufgaben", "Verteilen, abgeben, zurückgeben."], ["Geschützt", "Geschlossene Bereiche nur für die Klasse."]]),
@@ -202,9 +202,9 @@ export const PRODUCTS = [
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
-export const TOOLS_PREVIEW = ["quiz", "sign", "design"];
+export const TOOLS_PREVIEW = ["sign", "design"];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
 
 export const PACKAGES = [
@@ -245,6 +245,6 @@ export const GASTRO = [
   { key: "kiosk", name: "Haviko Kiosk", icon: "tablet", url: null, text: "Selbstbedienung am Tablet im Restaurant" }
 ];
 
-export const STATUS_TEXT = { live: "Verfügbar", beta: "Beta", soon: "Kommt bald" };
+export const STATUS_TEXT = { live: "Verfügbar", beta: "Beta", soon: "Demnächst" };
 export const productByKey = (key) => PRODUCTS.find((p) => p.key === key);
 export const packagesFor = (key) => PACKAGES.filter((pk) => pk.apps.includes(key));
