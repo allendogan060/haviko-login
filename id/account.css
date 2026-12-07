@@ -431,3 +431,49 @@ img.wm{border-radius:0 !important;display:block;height:auto}
 .oauth-note a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 
 .ri.ri-logo{background:#fff;border:1px solid var(--line)}
+
+/* Eigene App-Zeichen: leichter Glanz über der App-Farbe (Farben in app-colors.css) */
+.app-ic[class*=" pi-"],.dock-ic[class*=" pi-"],.disco-top[class*=" pi-"]:not(.has-thumb) .disco-ic{background:radial-gradient(120% 100% at 85% 0%,rgba(255,255,255,.28),transparent 55%),linear-gradient(150deg,var(--g1),var(--g2))}
+.app-ic.sm{width:42px;height:42px;border-radius:13px;box-shadow:0 6px 14px color-mix(in srgb,var(--g2) 25%,transparent)}
+.pk-apps i[class*=" pi-"]{background:linear-gradient(150deg,var(--g1),var(--g2))}
+
+/* Vorschaubilder (img/thumbs/<key>.webp) */
+.disco-top.has-thumb{height:150px;padding:0;align-items:stretch;background:var(--g2)}
+.disco-top.has-thumb .disco-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.disco-top.has-thumb .disco-ic{position:absolute;left:14px;bottom:14px;width:44px;height:44px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.disco-top.has-thumb .sbadge{position:absolute;right:14px;top:14px}
+.slide-art.has-thumb{height:300px}
+.slide-art .art-img{width:100%;height:100%;max-height:300px;object-fit:cover;border-radius:22px;box-shadow:0 30px 60px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.2)}
+
+/* Zuletzt gesichert (Startseite) */
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rfile{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.rfile:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(8,55,45,.1)}
+.rfile-t{min-width:0}.rfile-t b,.lib-t b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rfile-t em,.lib-t em{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Meine Dateien */
+.lib-usage{background:#fff;border-radius:18px;padding:16px 18px;margin:18px 0 6px;max-width:560px}
+.lib-usage-t{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:10px}
+.lib-usage-t b{font-size:14.5px}.lib-usage-t em{font-style:normal;color:var(--muted);font-size:13px}
+.lib-bar{height:8px;border-radius:99px;background:#ece8df;overflow:hidden}
+.lib-bar-in{display:block;height:100%;width:2%;border-radius:99px;background:linear-gradient(90deg,#0a8f70,#0a5a49);transition:width .4s ease}
+.lib-tools{margin:6px 0 14px}
+.lib-list{background:#fff;border-radius:20px;overflow:hidden}
+.lib-row{display:flex;align-items:center;gap:6px;padding:0 8px 0 0;border-bottom:1px solid var(--line)}
+.lib-row:last-child{border-bottom:0}
+.lib-open{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:12px 8px 12px 16px;text-decoration:none;color:var(--ink)}
+.lib-open:hover{background:#faf8f3}
+.lib-t{min-width:0}
+.lib-del{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.lib-del:hover{background:#fbeeec;color:#b5372c}
+.lib-none{padding:18px 20px;margin:0}
+.lib-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.lib-new{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.lib-new:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(8,55,45,.1)}
+.lib-new b{display:block;font-size:15px}.lib-new em{display:block;font-style:normal;color:var(--muted);font-size:12.5px}
+.lib-empty{background:#fff;border-radius:24px;padding:34px 28px;text-align:center;margin-top:18px}
+.lib-empty-ic{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#eef6f2;color:#0a8f70;margin-bottom:10px}
+.lib-empty h2{margin:0 0 6px;font-size:22px}.lib-empty p{color:var(--muted);margin:0 0 20px}
+.lib-empty .lib-quick{text-align:left;max-width:860px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){.rfile,.lib-new,.lib-bar-in{transition:none}}

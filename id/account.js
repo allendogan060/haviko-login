@@ -2,7 +2,7 @@
 // Dieselbe Datei läuft auf login.haviko.de/id/ als Anmeldeseite (nur Anmelden, danach zurück).
 // id.haviko.de und account.haviko.de leiten dauerhaft auf studio.haviko.de weiter.
 // Die Seite passt sich an, je nachdem woher man kommt (?from=...).
-import { PRODUCTS, PACKAGES, GASTRO, CATEGORIES, STATUS_TEXT, ICONS as PRODUCT_ICONS, productByKey } from "./products.js?v=9";
+import { PRODUCTS, PACKAGES, GASTRO, CATEGORIES, STATUS_TEXT, THUMBS, ICONS as PRODUCT_ICONS, productByKey } from "./products.js?v=10";
 
 const SUPABASE_URL = "https://dlapwemckfhxklytbqkk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VeeQLARNn-sULZ4snvp3HA_Hd78H5RN";
@@ -81,7 +81,7 @@ function nextURL() {
   if (raw) {
     try {
       const u = new URL(raw);
-      if (u.protocol === "https:" && ALLOWED_NEXT.includes(u.hostname)) { sessionStorage.setItem("haviko-id-next", u.href); return u.href; }
+      if (u.protocol === "https:" && (ALLOWED_NEXT.includes(u.hostname) || PRODUCTS.some((p) => p.host === u.hostname) || PACKAGES.some((pk) => pk.host === u.hostname))) { sessionStorage.setItem("haviko-id-next", u.href); return u.href; }
     } catch {}
   }
   if (ctxKey === "business" && params.get("mode") === "register") return `${LOGIN_URL}?mode=register`;
@@ -133,13 +133,22 @@ async function auth(path, body) {
 async function ensureSession() {
   if (DEMO) return true;
   let s = state.session || storedSession();
+  // Auch die Apps (docs.haviko.de usw.) erneuern die Sitzung im gemeinsamen Cookie: dann gilt das neuere Cookie.
+  const fromCookie = () => { try { const c = JSON.parse(readCookie(COOKIE) || "null"); return c?.refresh_token ? c : null; } catch { return null; } };
+  const c0 = fromCookie();
+  if (c0 && (!s || (c0.expires_at || 0) > (s.expires_at || 0))) { s = c0; state.session = c0; }
   if (!s?.refresh_token) return false;
   if (!s.expires_at || s.expires_at * 1000 - Date.now() < 60000) {
     try {
       const fresh = await auth("token?grant_type=refresh_token", { refresh_token: s.refresh_token });
       fresh.expires_at = Math.floor(Date.now() / 1000) + Number(fresh.expires_in || 3600);
       saveSession(fresh); s = state.session;
-    } catch { clearSession(); return false; }
+    } catch {
+      // Eine andere Seite hat inzwischen erneuert? Dann nicht abmelden.
+      const c1 = fromCookie();
+      if (c1 && c1.refresh_token !== s.refresh_token && c1.expires_at * 1000 - Date.now() > 60000) { state.session = c1; localStorage.setItem(STORAGE_KEY, JSON.stringify(c1)); return true; }
+      clearSession(); return false;
+    }
   }
   state.session = s;
   return true;
@@ -156,11 +165,20 @@ async function rpc(name, body = {}) {
 const demoProfile = { haviko_id: "HV-7K3M-Q9TD", email: "demo@haviko.de", display_name: "Alex Beispiel", avatar_url: null, created_at: "2026-11-02T10:00:00Z",
   apps: [{ app: "builder", last_used_at: new Date().toISOString() }, { app: "gastportal", last_used_at: "2026-12-04T18:00:00Z" }, { app: "account", last_used_at: "2026-12-01T09:00:00Z" }],
   workspaces: [{ id: "w1", kind: "personal", name: "Alex Beispiel" }] };
+const demoFiles = [
+  { app: "docs", local_id: "demo-doc-0001", title: "Bewerbung Marketing", size: 18400, updated: new Date(Date.now() - 36e5).toISOString() },
+  { app: "sheets", local_id: "demo-sheet-001", title: "Haushaltsbuch 2027", size: 9200, updated: new Date(Date.now() - 864e5).toISOString() },
+  { app: "slides", local_id: "demo-slide-001", title: "Projektvorstellung", size: 241000, updated: new Date(Date.now() - 3 * 864e5).toISOString() },
+  { app: "notes", local_id: "demo-note-0001", title: "Einkaufsliste", size: 1200, updated: new Date(Date.now() - 6e5).toISOString() }
+];
 async function demoRpc(name, body) {
   if (name === "my_haviko_id") return demoProfile;
   if (name === "my_account_overview") return { workspaces: [{ id: "w0", kind: "gastro", name: "Pizzeria Bella", plan: "plus", sites: 1, published: 1, domains: [] }, { id: "w1", kind: "personal", name: "Alex Beispiel", plan: "website_free", sites: 1, published: 1, domains: [{ hostname: "www.beispiel.de", status: "pending", routing_ok: false, site: "alex" }] }], invoices: [] };
   if (name === "my_linked_restaurants") return { linked: [{ restaurant_id: "r1", name: "Pizzeria Bella", code: "SERV-7Q2K", username: "allen", role: "restaurant_manager", owner: true, plan: "plus", haviko_id: "HV-2M8P-K4TA", password_needed: false }], suggestions: [{ restaurant_id: "r2", name: "Café Lindenhof", code: "SERV-9X1B" }] };
   if (name === "link_restaurant_by_verified_email" || name === "unlink_restaurant_from_haviko_id") return null;
+  if (name === "my_haviko_files") return demoFiles;
+  if (name === "my_haviko_files_usage") return { used: demoFiles.reduce((a, f) => a + f.size, 0), files: demoFiles.length, quota: 26214400, max_files: 500, max_file: 5242880 };
+  if (name === "delete_my_haviko_file") { const i = demoFiles.findIndex((f) => f.app === body.p_app && f.local_id === body.p_local_id); if (i >= 0) demoFiles.splice(i, 1); return i >= 0; }
   if (name === "update_my_haviko_profile") { demoProfile.display_name = body.p_display_name; demoProfile.avatar_url = body.p_avatar_url; return true; }
   return null;
 }
@@ -202,6 +220,9 @@ const P = {
   sparkle: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v5M16.5 18.5h5"/>',
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
   chevL: '<path d="m15 18-6-6 6-6"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+  cloud: '<path d="M17.5 19H8a5 5 0 1 1 .9-9.9A6 6 0 0 1 20.5 11a4 4 0 0 1-3 8z"/><path d="m9.5 13.5 2 2 4-4"/>',
   chevR: '<path d="m9 18 6-6-6-6"/>'
 };
 for (const [k, v] of Object.entries(PRODUCT_ICONS)) if (!P[k]) P[k] = v;
@@ -497,10 +518,10 @@ const APP_INFO = {
 // Farbton je App und Kategorie (Verlauf in account.css, Klassen t-*)
 const APP_TONE = { business: "forest", builder: "web", websites: "web", domains: "office", gastportal: "learn", team: "tools", kurier: "creative", direkt: "ai", kiosk: "tools", store: "forest" };
 const CAT_ICON = { web: "web", office: "office", learn: "education", creative: "creative", tools: "essentials", ai: "ai" };
-const MAIN_NAV = [["start", "Entdecken", "compass"], ["store", "Apps", "studio"], ["pakete", "Pakete", "box"], ["apps", "Meine Apps", "apps"]];
+const MAIN_NAV = [["start", "Entdecken", "compass"], ["store", "Apps", "studio"], ["pakete", "Pakete", "box"], ["bibliothek", "Meine Dateien", "folder"], ["apps", "Meine Apps", "apps"]];
 const ACCOUNT_NAV = [["daten", "Persönliche Daten", "user"], ["sicherheit", "Anmeldung und Sicherheit", "shield"], ["business", "Restaurants", "fork"], ["websites", "Websites und Domains", "globe"], ["abos", "Tarife und Rechnungen", "card"], ["datenschutz", "Datenschutz und Daten", "lock"]];
 const ACCOUNT_VIEWS = new Set(ACCOUNT_NAV.map(([k]) => k));
-const TITLES = { start: "Entdecken", store: "Alle Apps", pakete: "Pakete", apps: "Meine Apps", ...Object.fromEntries(ACCOUNT_NAV.map(([k, t]) => [k, t])) };
+const TITLES = { start: "Entdecken", store: "Alle Apps", pakete: "Pakete", bibliothek: "Meine Dateien", apps: "Meine Apps", ...Object.fromEntries(ACCOUNT_NAV.map(([k, t]) => [k, t])) };
 const LAUNCH = [["business", "Business"], ["builder", "Builder"], ["gastportal", "Gastportal"], ["domains", "Domains"], ["team", "Team"], ["kurier", "Kurier"], ["direkt", "Direkt"], ["websites", "Websites"]];
 const currentView = () => (TITLES[location.hash.slice(1)] ? location.hash.slice(1) : ID_HOST ? "daten" : "start");
 // Konto-Ansichten leben auf id.haviko.de/konto, alle anderen auf studio.haviko.de
@@ -592,7 +613,7 @@ function renderShell() {
       <span class="sfoot-brand"><img class="wm" src="./haviko-wordmark-forest.svg?v=1" alt="haviko" width="63" height="16">Eine HAVIKO ID für alle Apps</span>
       <nav aria-label="Rechtliches"><a href="https://haviko.de/support/">Hilfe</a><a href="https://haviko.de/datenschutz/">Datenschutz</a><a href="https://haviko.de/nutzungsbedingungen/">Nutzungsbedingungen</a><a href="https://haviko.de/impressum/">Impressum</a></nav>
     </div></footer>
-    <nav class="tabbar" aria-label="Studio">${[...MAIN_NAV, ["daten", "Konto", "user"]].map(([k, t, ic]) => `<a href="#${k}" data-v="${k}">${icon(ic, 22)}<span>${esc(t)}</span></a>`).join("")}</nav>
+    <nav class="tabbar" aria-label="Studio">${[...MAIN_NAV.filter(([k]) => k !== "pakete"), ["daten", "Konto", "user"]].map(([k, t, ic]) => `<a href="#${k}" data-v="${k}">${icon(ic, 22)}<span>${esc(t)}</span></a>`).join("")}</nav>
   </div>`;
   fixLinks(app());
   $("gridBtn").onclick = (e) => { e.stopPropagation(); toggleLauncher(); };
@@ -696,13 +717,13 @@ window.addEventListener("hashchange", () => {
 
 /* ---------- Bausteine ---------- */
 const statusBadge = (st) => `<span class="sbadge ${st}">${icon(st === "soon" ? "clock" : "check", 13)}${esc(STATUS_TEXT[st])}</span>`;
-const storeTile = (p) => `<a class="stile" href="https://${p.host}/"><span class="app-ic t-${p.category}">${icon(p.icon, 24)}</span><span class="stile-t"><b>${esc(p.name)}</b><em>${esc(p.tagline)}</em>${statusBadge(p.status)}</span></a>`;
-const discoCard = (p) => `<a class="disco-card" href="https://${p.host}/"><span class="disco-top t-${p.category}"><span class="disco-ic">${icon(p.icon, 26)}</span>${statusBadge(p.status)}</span>
+const storeTile = (p) => `<a class="stile" href="https://${p.host}/"><span class="app-ic t-${p.category} pi-${p.key}">${icon(p.icon, 24)}</span><span class="stile-t"><b>${esc(p.name)}</b><em>${esc(p.tagline)}</em>${statusBadge(p.status)}</span></a>`;
+const discoCard = (p) => `<a class="disco-card" href="https://${p.host}/"><span class="disco-top t-${p.category} pi-${p.key}${THUMBS.includes(p.key) ? " has-thumb" : ""}">${THUMBS.includes(p.key) ? `<img class="disco-img" src="./img/thumbs/${p.key}.webp" alt="" loading="lazy" decoding="async">` : ""}<span class="disco-ic">${icon(p.icon, 26)}</span>${statusBadge(p.status)}</span>
   <span class="disco-t"><b>HAVIKO ${esc(p.name)}</b><em>${esc(p.tagline)}</em><small>${esc(catLabel(p.category))}</small></span></a>`;
 const packCard = (pk) => {
   const apps = pk.apps.map(productByKey).filter(Boolean);
   return `<a class="pk" href="https://${pk.host}/"><span class="pk-ic">${icon(pk.icon, 26)}</span><b>${esc(shortName(pk.name))}</b><em>${esc(pk.tagline)}</em>
-    <span class="pk-apps">${apps.slice(0, 5).map((a) => `<i class="t-${a.category}" title="HAVIKO ${esc(a.name)}">${icon(a.icon, 14)}</i>`).join("")}${apps.length > 5 ? `<i class="more">+${apps.length - 5}</i>` : ""}</span></a>`;
+    <span class="pk-apps">${apps.slice(0, 5).map((a) => `<i class="t-${a.category} pi-${a.key}" title="HAVIKO ${esc(a.name)}">${icon(a.icon, 14)}</i>`).join("")}${apps.length > 5 ? `<i class="more">+${apps.length - 5}</i>` : ""}</span></a>`;
 };
 function dockKeys() {
   const used = usedApps().map((a) => a.app);
@@ -710,13 +731,13 @@ function dockKeys() {
 }
 const dockTile = (k) => {
   const [title, ic, url] = APPS[k], used = lastUse(k);
-  return `<a class="dock-app" href="${url}"><span class="dock-ic t-${APP_TONE[k] || "forest"}${imgCls(k)}">${appGlyph(k, ic, 26)}</span><b>${esc(k === "builder" ? "Builder" : shortName(title))}</b><em>${used ? `Zuletzt ${esc(relative(used))}` : "&nbsp;"}</em></a>`;
+  return `<a class="dock-app" href="${url}"><span class="dock-ic t-${APP_TONE[k] || "forest"} pi-${k}${imgCls(k)}">${appGlyph(k, ic, 26)}</span><b>${esc(k === "builder" ? "Builder" : shortName(title))}</b><em>${used ? `Zuletzt ${esc(relative(used))}` : "&nbsp;"}</em></a>`;
 };
 function spotlight(list) {
   return `<section class="spot" aria-roledescription="Karussell" aria-label="Vorgestellte Apps">
     <div class="spot-stage">${list.map((p, i) => {
       const open = p.status !== "soon" && p.url;
-      return `<article class="slide t-${p.category}${i ? "" : " on"}" aria-roledescription="Folie" aria-label="${i + 1} von ${list.length}: HAVIKO ${esc(p.name)}"${i ? " inert" : ""}>
+      return `<article class="slide t-${p.category} pi-${p.key}${i ? "" : " on"}" aria-roledescription="Folie" aria-label="${i + 1} von ${list.length}: HAVIKO ${esc(p.name)}"${i ? " inert" : ""}>
         <div class="slide-t">
           <span class="slide-mic" aria-hidden="true">${icon(p.icon, 26)}</span>
           <p class="kicker">${icon("sparkle", 14)}Vorgestellt · ${esc(catLabel(p.category))}</p>
@@ -725,7 +746,9 @@ function spotlight(list) {
           <p class="slide-txt">${esc(p.text)}</p>
           <div class="slide-cta"><a class="wbtn" href="${esc(productLink(p))}">${esc(open ? (p.cta || "Öffnen") : "Mehr erfahren")}${icon("arrow", 16)}</a><span class="gpill">${icon(p.status === "soon" ? "clock" : "check", 13)}${esc(STATUS_TEXT[p.status])}</span></div>
         </div>
-        <div class="slide-art" aria-hidden="true"><span class="art-ring"></span><span class="art-ic">${icon(p.icon, 58)}</span>${p.features.slice(0, 3).map(([t], k) => `<span class="art-chip a${k}">${icon("check", 13)}${esc(t)}</span>`).join("")}</div>
+        ${THUMBS.includes(p.key)
+          ? `<div class="slide-art has-thumb" aria-hidden="true"><img class="art-img" src="./img/thumbs/${p.key}.webp" alt="" loading="${i ? "lazy" : "eager"}" decoding="async"></div>`
+          : `<div class="slide-art" aria-hidden="true"><span class="art-ring"></span><span class="art-ic">${icon(p.icon, 58)}</span>${p.features.slice(0, 3).map(([t], k) => `<span class="art-chip a${k}">${icon("check", 13)}${esc(t)}</span>`).join("")}</div>`}
       </article>`;
     }).join("")}</div>
     <div class="spot-ctl"><button class="sbtn" type="button" data-step="-1" aria-label="Vorherige App">${icon("chevL", 18)}</button>
@@ -785,6 +808,31 @@ function accountLayout(v, body) {
   </div>`;
 }
 
+/* ---------- Meine Dateien (in der HAVIKO ID gesicherte Dateien der Apps) ---------- */
+const libState = { app: "alle", q: "" };
+const fmtSize = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1).replace(".", ",")} MB`);
+const fileLink = (f) => `https://${f.app}.haviko.de/#${encodeURIComponent(f.local_id)}`;
+const fileIc = (f, size = 20) => { const p = productByKey(f.app); return `<span class="app-ic sm t-${p?.category || "office"} pi-${esc(f.app)}">${icon(p?.icon || "docs", size)}</span>`; };
+const fileMeta = (f) => `HAVIKO ${esc(productByKey(f.app)?.name || f.app)} · ${esc(relative(f.updated))}`;
+const fileCard = (f) => `<a class="rfile" href="${esc(fileLink(f))}">${fileIc(f)}<span class="rfile-t"><b>${esc(f.title || "Ohne Titel")}</b><em>${fileMeta(f)}</em></span></a>`;
+function recentHtml() {
+  const list = (state.files || []).slice(0, 4);
+  if (!list.length) return "";
+  return `<div class="shead"><h2>Zuletzt gesichert</h2><a href="#bibliothek">Meine Dateien</a></div><div class="recent">${list.map(fileCard).join("")}</div>`;
+}
+async function loadFiles(force = false) {
+  if (state.filesLoading || (state.files && !force)) return;
+  state.filesLoading = true;
+  const [files, usage] = await Promise.all([rpc("my_haviko_files", { p_app: null, p_limit: 500 }).catch(() => null), rpc("my_haviko_files_usage").catch(() => null)]);
+  state.filesLoading = false;
+  state.files = Array.isArray(files) ? files : [];
+  state.usage = usage;
+  const v = currentView();
+  if (v === "bibliothek") renderView();
+  if (v === "start" && $("recent")) { const h = recentHtml(); $("recent").innerHTML = h; $("recent").className = h ? "sect" : ""; fixLinks($("recent")); }
+}
+const QUICK = ["docs", "sheets", "slides", "notes"];
+
 /* ---------- Ansichten ---------- */
 const STORE_FILTERS = [["alle", "Alle"], ["live", "Verfügbar"], ["soon", "Demnächst"], ...CATEGORIES];
 const VIEWS = {
@@ -799,6 +847,7 @@ const VIEWS = {
       ${spotlight(picks.spot)}
       <section class="sect"><div class="shead"><h2>Deine Apps</h2><a href="#apps">Alle anzeigen</a></div>
         <div class="dock">${dockKeys().map(dockTile).join("")}<a class="dock-app" href="#store"><span class="dock-ic more">${icon("plus", 26)}</span><b>Mehr Apps</b><em>&nbsp;</em></a></div></section>
+      <div id="recent" class="${recentHtml() ? "sect" : ""}">${recentHtml()}</div>
       <div id="hints" class="${hintsHtml() ? "sect" : ""}">${hintsHtml()}</div>
       <section class="sect"><div class="shead"><h2>Entdecke etwas Neues</h2><button class="shuffle" id="shuffle" type="button">${icon("shuffle", 16)}Neu mischen</button></div>
         <div class="disco" id="disco">${picks.disco.map(discoCard).join("")}</div></section>
@@ -830,6 +879,27 @@ const VIEWS = {
           <div class="packcard-f"><span class="sbadge ${live ? "beta" : "soon"}">${icon(live ? "check" : "clock", 13)}${live ? `${apps.length} Apps` : "Demnächst"}</span><a class="secondary small" href="https://${pk.host}/">Paket ansehen${icon("arrow", 15)}</a></div>
         </section>`;
       }).join("")}</div>`;
+  },
+  bibliothek() {
+    if (!state.files) { loadFiles(); return `<p class="intro">Alles, was du in Docs, Sheets, Slides und den anderen Apps erstellst, wird hier automatisch gesichert.</p>${skeleton(4)}`; }
+    const files = state.files, u = state.usage;
+    const apps = [...new Set(files.map((f) => f.app))];
+    if (libState.app !== "alle" && !apps.includes(libState.app)) libState.app = "alle";
+    const q = norm(libState.q);
+    const shown = files.filter((f) => (libState.app === "alle" || f.app === libState.app) && (!q || norm(f.title).includes(q)));
+    const quick = `<div class="lib-quick">${QUICK.map(productByKey).filter(Boolean).map((p) => `<a class="lib-new" href="https://${p.host}/"><span class="app-ic sm t-${p.category} pi-${p.key}">${icon(p.icon, 20)}</span><span><b>${esc(p.name)}</b><em>Neu erstellen</em></span></a>`).join("")}</div>`;
+    if (!files.length) {
+      return `<p class="intro">Alles, was du in Docs, Sheets, Slides und den anderen Apps erstellst, wird hier automatisch gesichert. So hast du deine Dateien auf jedem Gerät, auf dem du mit deiner HAVIKO ID angemeldet bist.</p>
+        <section class="lib-empty"><span class="lib-empty-ic">${icon("cloud", 30)}</span><h2>Noch keine Dateien</h2><p>Erstelle etwas in einer App. Es erscheint hier automatisch.</p>${quick}</section>`;
+    }
+    return `<p class="intro">Alles, was du in Docs, Sheets, Slides und den anderen Apps erstellst, wird hier automatisch gesichert. So hast du deine Dateien auf jedem Gerät, auf dem du mit deiner HAVIKO ID angemeldet bist.</p>
+      ${u ? `<div class="lib-usage"><div class="lib-usage-t"><b>${fmtSize(Number(u.used) || 0)} von ${fmtSize(Number(u.quota) || 0)} belegt</b><em>${u.files} ${u.files === 1 ? "Datei" : "Dateien"}</em></div><div class="lib-bar" role="progressbar" aria-label="Belegter Speicher" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, Math.round((Number(u.used) / Number(u.quota)) * 100) || 0)}"><span class="lib-bar-in" id="libBar"></span></div></div>` : ""}
+      <div class="lib-tools"><form class="search store-search" role="search" id="libSearch"><span>${icon("search", 19)}</span><input id="libQ" type="search" placeholder="Dateien suchen" autocomplete="off" aria-label="Dateien suchen" value="${esc(libState.q)}"></form>
+        <div class="filters" role="group" aria-label="Nach App filtern">${[["alle", "Alle"], ...apps.map((a) => [a, productByKey(a)?.name || a])].map(([k, t]) => `<button class="fchip${k === libState.app ? " on" : ""}" type="button" aria-pressed="${k === libState.app}" data-lib="${esc(k)}">${esc(t)}</button>`).join("")}</div></div>
+      <div class="lib-list" id="libList">${shown.length ? shown.map((f) => `<div class="lib-row"><a class="lib-open" href="${esc(fileLink(f))}">${fileIc(f)}<span class="lib-t"><b>${esc(f.title || "Ohne Titel")}</b><em>${fileMeta(f)} · ${fmtSize(Number(f.size) || 0)}</em></span></a>
+          <button class="lib-del" type="button" data-del="${esc(f.app)}|${esc(f.local_id)}" aria-label="${esc(f.title || "Datei")} aus der HAVIKO ID löschen" title="Aus der HAVIKO ID löschen">${icon("trash", 18)}</button></div>`).join("")
+        : `<p class="muted lib-none">Nichts gefunden.</p>`}</div>
+      <section class="sect"><div class="shead"><h2>Neu erstellen</h2></div>${quick}</section>`;
   },
   apps() {
     const card = (key, team) => {
@@ -923,7 +993,29 @@ const VIEWS = {
 };
 
 const BIND = {
+  bibliothek() {
+    const bar = $("libBar"), u = state.usage;
+    if (bar && u) bar.style.width = `${Math.max(2, Math.min(100, (Number(u.used) / Number(u.quota)) * 100 || 0))}%`;
+    const form = $("libSearch");
+    if (form) {
+      form.onsubmit = (e) => e.preventDefault();
+      $("libQ").oninput = (e) => { libState.q = e.target.value; const pos = e.target.selectionStart; renderView(); const i = $("libQ"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } };
+    }
+    $("view").querySelectorAll("[data-lib]").forEach((b) => b.onclick = () => { libState.app = b.dataset.lib; renderView(); });
+    $("view").querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+      const [app, id] = b.dataset.del.split("|");
+      const f = state.files.find((x) => x.app === app && x.local_id === id);
+      if (!f || !confirm(`„${f.title || "Datei"}“ aus deiner HAVIKO ID löschen? Auf Geräten, auf denen die Datei schon geladen ist, bleibt sie, bis du sie dort löschst.`)) return;
+      try {
+        await rpc("delete_my_haviko_file", { p_app: app, p_local_id: id });
+        state.files = state.files.filter((x) => x !== f);
+        if (state.usage) { state.usage.used = Math.max(0, Number(state.usage.used) - Number(f.size || 0)); state.usage.files = Math.max(0, state.usage.files - 1); }
+        toast("Gelöscht"); renderView();
+      } catch { toast("Löschen hat nicht geklappt. Bitte versuche es erneut."); }
+    });
+  },
   start() {
+    if (!state.files) loadFiles();
     $("startSearch").onsubmit = (e) => { e.preventDefault(); goSearch($("sq").value); };
     $("sq").oninput = (e) => { if (e.target.value.trim().length >= 2) goSearch(e.target.value); };
     $("shuffle").onclick = () => { picks.disco = pickDisco(); $("disco").innerHTML = picks.disco.map(discoCard).join(""); };

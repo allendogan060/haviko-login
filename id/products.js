@@ -248,3 +248,21 @@ export const GASTRO = [
 export const STATUS_TEXT = { live: "Verfügbar", beta: "Beta", soon: "Demnächst" };
 export const productByKey = (key) => PRODUCTS.find((p) => p.key === key);
 export const packagesFor = (key) => PACKAGES.filter((pk) => pk.apps.includes(key));
+
+// Eigene Farbe je App (Verlauf hell -> dunkel), damit sich die App-Zeichen klar unterscheiden (Allen, 07.12.).
+// Daraus erzeugt gen-app-colors.mjs die Datei app-colors.css (Klassen pi-<key>) für Studio und Apps.
+export const APP_COLORS = {
+  docs: ["#3f7be6", "#1e4fae"], sheets: ["#1f9d63", "#0f6640"], slides: ["#e2683c", "#a63c16"], notes: ["#e3a21a", "#a86d05"],
+  tasks: ["#7a62e0", "#4a35a8"], mail: ["#2f9be8", "#145fa3"], drive: ["#3bb0a0", "#167567"], forms: ["#9b55d6", "#5f2aa0"],
+  polls: ["#d64fa0", "#962066"], transfer: ["#26b3d1", "#0f6f88"], sign: ["#2d8bb0", "#135572"], resume: ["#5b77a8", "#2f4570"],
+  signature: ["#5263d6", "#2b3796"], websites: ["#12a37f", "#07614b"], domains: ["#3a86c8", "#1b4f82"], shop: ["#ee7a3a", "#b0471a"],
+  booking: ["#3f9f8f", "#17655a"], links: ["#1aa6c2", "#0c6276"], events: ["#e2577a", "#a12749"], analytics: ["#4e6fd8", "#26408f"],
+  design: ["#e04b86", "#9c1f52"], images: ["#9e68e6", "#5f33a8"], colors: ["#f0b429", "#b37a06"], cards: ["#d0607a", "#8d2f45"],
+  portfolio: ["#b06cd6", "#6e3596"], qr: ["#4a4f57", "#16191d"], short: ["#22b89f", "#0b7461"], pdf: ["#e5534b", "#a3221c"],
+  convert: ["#3fa3cf", "#1d6285"], calc: ["#6f8191", "#3a4753"], timer: ["#f39a2e", "#b0600a"], wheel: ["#8bbf3f", "#4f7d16"],
+  text: ["#a47a5b", "#664530"], password: ["#6a5acd", "#3a2c8c"], code: ["#34516e", "#132436"], learn: ["#14a8a0", "#0b6a66"],
+  ai: ["#7c5ce6", "#3d2a9e"], quiz: ["#f07f2a", "#b14a08"], classroom: ["#3fa66b", "#1c6a40"], rewards: ["#e8b33a", "#a87708"]
+};
+// Vorschaubilder für die Studio-Startseite (Karussell und "Entdecke etwas Neues"): Allen liefert sie je App.
+// Datei: HavikoAccount/public/img/thumbs/<key>.webp (16:9, mind. 1600 x 900, ohne Text im Bild). Key hier eintragen, dann sync-products.sh.
+export const THUMBS = [];
