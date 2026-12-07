@@ -314,7 +314,6 @@ function mountOAuth() {
     if (!slot.isConnected) return;
     slot.innerHTML = oauthHtml(list);
     slot.querySelectorAll("[data-oauth]").forEach((b) => { b.onclick = () => startOAuth(b.dataset.oauth, b); });
-    mountGoogleButton(slot);
   });
 }
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -324,6 +323,7 @@ async function startOAuth(provider, btn) {
     const err = $("err"); if (err) err.textContent = "Bitte akzeptiere zuerst die Nutzungsbedingungen."; return;
   }
   btn.disabled = true;
+  if (provider === "google" && googleDirect) return startGoogle();
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
   const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   nextURL(); // merkt sich das Ziel in sessionStorage, damit es nach der Rückkehr noch da ist
@@ -372,69 +372,45 @@ async function completeProviderLogin(s) {
   }).catch(() => {});
 }
 
-/* ---------- Google: eigener Anmelde-Knopf von Google (Google Identity Services) ----------
-   Google zeigt dann "login.haviko.de" statt der Supabase-Adresse. Google gibt ein ID-Token direkt an die Seite
-   zurück (nie über die Adresszeile), Supabase prüft es samt Einmalwert (nonce) und legt die Sitzung an.
-   Lädt Googles Skript nicht (z. B. Inhaltsblocker), bleibt der bisherige Knopf mit Weiterleitung. */
+/* ---------- Google direkt (OpenID Connect), ohne Umweg über die Supabase-Adresse ----------
+   Google zeigt dann "login.haviko.de" statt der Supabase-Adresse. Unser eigener Knopf bleibt, kein Skript von Google.
+   Google schickt ein ID-Token im Adress-Fragment (#) zurück: das geht nie an einen Server und wird sofort entfernt.
+   Supabase prüft das Token samt Einmalwert (nonce); state schützt vor untergeschobenen Antworten. */
 const GOOGLE_CLIENT_ID = "238145096091-n12u5oeos8brd8iimpusdktf3gvj48nn.apps.googleusercontent.com";
-const GIS_SRC = "https://accounts.google.com/gsi/client";
-const gisOK = !LOCAL && !DEMO && !OAUTH_PREVIEW && location.hostname === "login.haviko.de";
-let gisReady = null, gisNonce = "";
-function loadGis() {
-  if (!gisReady) {
-    gisReady = new Promise((resolve, reject) => {
-      if (window.google?.accounts?.id) return resolve();
-      const s = document.createElement("script");
-      s.src = GIS_SRC; s.async = true;
-      s.onload = () => (window.google?.accounts?.id ? resolve() : reject(new Error("gis")));
-      s.onerror = () => reject(new Error("gis"));
-      document.head.appendChild(s);
-      setTimeout(() => reject(new Error("gis_timeout")), 6000);
-    }).then(async () => {
-      // Roher Einmalwert bleibt hier, Google bekommt nur den SHA-256-Hash (so prüft ihn Supabase).
-      gisNonce = b64url(crypto.getRandomValues(new Uint8Array(32)));
-      const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(gisNonce))), (b) => b.toString(16).padStart(2, "0")).join("");
-      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential, nonce: hash, ux_mode: "popup", auto_select: false, cancel_on_tap_outside: true, itp_support: true });
-    });
-  }
-  return gisReady;
+const GOOGLE_REDIRECT = "https://login.haviko.de/id/";
+// Eingeschaltet, sobald GOOGLE_REDIRECT im Google-Client als Weiterleitungs-URI eingetragen ist.
+const GOOGLE_DIRECT_READY = false;
+const googleDirect = GOOGLE_DIRECT_READY && !LOCAL && !DEMO && !OAUTH_PREVIEW && location.origin + "/id/" === GOOGLE_REDIRECT;
+const sha256hex = async (v) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v))), (b) => b.toString(16).padStart(2, "0")).join("");
+async function startGoogle() {
+  const nonce = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const st = b64url(crypto.getRandomValues(new Uint8Array(24)));
+  nextURL(); // merkt sich das Ziel in sessionStorage, damit es nach der Rückkehr noch da ist
+  sessionStorage.setItem(OAUTH_KEY, JSON.stringify({ provider: "google", nonce, state: st, mode: state.mode, t: Date.now() }));
+  // Google bekommt nur den SHA-256-Hash des Einmalwerts, Supabase später den Rohwert (so prüft Supabase ihn).
+  const q = new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, redirect_uri: GOOGLE_REDIRECT, response_type: "id_token", scope: "openid email profile", nonce: await sha256hex(nonce), state: st, prompt: "select_account" });
+  location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${q.toString()}`);
 }
-const termsMissing = () => state.mode === "register" && $("terms") && !$("terms").checked;
-function showAuthError(msg) { const err = $("err"); if (err) err.textContent = msg; }
-async function onGoogleCredential(resp) {
-  if (termsMissing()) { showAuthError("Bitte akzeptiere zuerst die Nutzungsbedingungen."); return; }
-  if (!resp?.credential) { showAuthError("Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail."); return; }
-  const slot = $("oauth"); slot?.classList.add("busy");
+// Zurück-Taste aus Google oder einem anderen Dienst: Seite kommt aus dem Cache, Knöpfe wieder freigeben
+addEventListener("pageshow", (e) => { if (e.persisted) document.querySelectorAll("[data-oauth]").forEach((b) => { b.disabled = false; }); });
+// Rückkehr von Google: #id_token=...&state=... oder #error=...&state=...
+async function finishGoogle() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const token = h.get("id_token"), error = h.get("error"), st = h.get("state");
+  if (!st || (!token && !error)) return null;
+  history.replaceState(null, "", location.pathname + location.search); // Token sofort aus der Adresse entfernen
+  let saved = null; try { saved = JSON.parse(sessionStorage.getItem(OAUTH_KEY) || "null"); } catch {}
+  sessionStorage.removeItem(OAUTH_KEY);
+  if (saved?.provider !== "google" || saved.state !== st) return { error: "Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
+  state.mode = saved.mode === "register" ? "register" : "login";
+  if (error) return { error: /access_denied|cancel/i.test(error) ? "Die Anmeldung wurde abgebrochen." : "Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
+  if (Date.now() - saved.t > 15 * 60 * 1000) return { error: "Die Anmeldung ist abgelaufen. Bitte versuche es noch einmal." };
   try {
-    await completeProviderLogin(await auth("token?grant_type=id_token", { provider: "google", id_token: resp.credential, nonce: gisNonce }));
-    afterLogin();
+    await completeProviderLogin(await auth("token?grant_type=id_token", { provider: "google", id_token: token, nonce: saved.nonce }));
+    return { ok: true };
   } catch (e) {
-    slot?.classList.remove("busy");
-    showAuthError("Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail.");
+    return { error: "Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
   }
-}
-// Ersetzt den eigenen Google-Knopf durch Googles Knopf, sobald dessen Skript bereit ist.
-function mountGoogleButton(slot) {
-  const own = slot.querySelector('[data-oauth="google"]');
-  if (!own || !gisOK) return;
-  loadGis().then(() => {
-    if (!own.isConnected) return;
-    const box = document.createElement("div");
-    box.className = "gbtn";
-    const width = Math.round(Math.min(400, Math.max(220, own.getBoundingClientRect().width || slot.clientWidth || 320)));
-    const inner = document.createElement("div");
-    box.appendChild(inner);
-    // Bei "Konto erstellen" erst nach Häkchen bei den Nutzungsbedingungen klickbar
-    const guard = document.createElement("button");
-    guard.type = "button"; guard.className = "gbtn-guard"; guard.setAttribute("aria-label", "Weiter mit Google");
-    guard.onclick = () => showAuthError("Bitte akzeptiere zuerst die Nutzungsbedingungen.");
-    box.appendChild(guard);
-    const sync = () => { box.classList.toggle("locked", termsMissing()); if (!termsMissing() && $("err")?.textContent === "Bitte akzeptiere zuerst die Nutzungsbedingungen.") showAuthError(""); };
-    $("terms")?.addEventListener("change", sync);
-    sync();
-    google.accounts.id.renderButton(inner, { type: "standard", theme: "outline", size: "large", text: "continue_with", shape: "rectangular", logo_alignment: "center", width, locale: "de" });
-    own.replaceWith(box);
-  }).catch(() => {});
 }
 
 /* ---------- Anmelden / Konto erstellen ---------- */
@@ -1258,7 +1234,7 @@ function editName() {
     history.replaceState(null, "", location.pathname + location.search);
   }
   if (params.get("logout") === "1") { clearSession(); }
-  const oauth = await finishOAuth();
+  const oauth = (await finishGoogle()) || (await finishOAuth());
   if (oauth?.ok) return afterLogin();
   if (oauth?.error) state.oauthError = oauth.error;
   if (await ensureSession()) {
