@@ -109,8 +109,8 @@ export const PRODUCTS = [
     "Visitenkarten zum Teilen per Link oder QR-Code und Karten für jeden Anlass.",
     [["Digitale Visitenkarte", "Kontakt mit einem Fingertipp speichern."], ["Grußkarten", "Gestalten und per Link verschicken."], ["QR-Code", "Für Druck und Bildschirm."]]),
   P("resume", "Resume", "resume", "office", "soon", 5, "Lebenslauf in wenigen Minuten.",
-    "Lebenslauf aus klaren Vorlagen erstellen, aktuell halten und als PDF herunterladen.",
-    [["Vorlagen", "Klar, modern und gut lesbar."], ["Immer aktuell", "Einmal pflegen, jederzeit exportieren."], ["PDF", "Fertig für jede Bewerbung."]]),
+    "Lebenslauf aus klaren Vorlagen erstellen, aktuell halten und als PDF speichern. Bleibt auf deinem Gerät.",
+    [["Vorlagen", "Klassisch, modern, kompakt, kreativ und für die Ausbildung."], ["Immer aktuell", "Einmal pflegen, Vorlage jederzeit wechseln."], ["PDF", "Saubere A4-Seiten für jede Bewerbung."]]),
   P("signature", "Signature", "signature", "office", "soon", 4, "E-Mail-Signaturen, die gut aussehen.",
     "Einheitliche Signaturen für dich oder dein Team erstellen und in jedes Mailprogramm übernehmen.",
     [["Vorlagen", "Mit Logo, Kontaktdaten und Links."], ["Für Teams", "Gleiche Signatur für alle Mitarbeiter."], ["Einfach einfügen", "Anleitungen für gängige Mailprogramme."]]),
@@ -163,8 +163,8 @@ export const PRODUCTS = [
     "Termine finden, Meinungen einholen und live abstimmen lassen.",
     [["Terminabstimmung", "Den passenden Termin für alle finden."], ["Live", "Ergebnisse in Echtzeit."], ["Anonym möglich", "Wenn ehrliche Antworten zählen."]]),
   P("learn", "Learn", "learn", "learn", "soon", 5, "Lernen mit Karteikarten und Plänen.",
-    "Karteikarten anlegen, mit Wiederholungen lernen und den Fortschritt sehen.",
-    [["Karteikarten", "Eigene Sätze erstellen oder teilen."], ["Wiederholung", "Schwieriges öfter, Leichtes seltener."], ["Fortschritt", "Sehen, was schon sitzt."]]),
+    "Karteikarten anlegen, mit Wiederholungen lernen und den Fortschritt sehen. Bleibt auf deinem Gerät.",
+    [["Karteikarten", "Eigene Stapel, Vorlagen und Übernahme aus Anki oder CSV."], ["Wiederholung", "Schwieriges öfter, Leichtes seltener, dazu Test und Tippen."], ["Fortschritt", "Sehen, was schon sitzt, mit Lernserie."]]),
   P("events", "Events", "events", "web", "soon", 5, "Veranstaltungen planen und Gäste einladen.",
     "Event-Seite erstellen, Anmeldungen sammeln und Gäste auf dem Laufenden halten.",
     [["Event-Seite", "Alle Infos auf einer Seite."], ["Anmeldungen", "Mit Teilnehmerliste und Warteliste."], ["Nachrichten", "Änderungen an alle Gäste schicken."]]),
@@ -202,9 +202,9 @@ export const PRODUCTS = [
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
-export const TOOLS_PREVIEW = [];
+export const TOOLS_PREVIEW = ["docs", "sheets", "slides", "notes", "tasks"];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
 
 export const PACKAGES = [
