@@ -41,9 +41,11 @@ svg{flex:none}
 .card{width:100%;max-width:430px;background:var(--surface);border-radius:24px;padding:34px;box-shadow:0 24px 60px rgba(8,55,45,.12)}
 .card h2{margin:0 0 8px;font-size:27px;letter-spacing:-.01em}
 .field{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--muted);margin:18px 0 0}
-.field input{border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;color:var(--ink);background:#fbfaf7}
+.field{min-width:0}
+.field input{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;color:var(--ink);background:#fbfaf7}
 .field input:focus{outline:2px solid var(--action);outline-offset:1px;background:#fff}
-.field input.code{font-size:26px;letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums}
+/* Code-Feld: feste Breite der Karte, Abstand nach der letzten Ziffer per Einzug ausgeglichen, damit die Ziffern mittig stehen. */
+.field input.code{font-size:26px;letter-spacing:.35em;text-indent:.35em;text-align:center;font-variant-numeric:tabular-nums;padding:14px 10px}
 form .primary{margin-top:20px}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.45;margin-top:16px}.check input{margin-top:2px}
 .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:18px 0}
