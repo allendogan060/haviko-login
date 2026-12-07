@@ -158,10 +158,10 @@ export const PRODUCTS = [
     [["Große Dateien", "Mehr als per E-Mail möglich."], ["Ablaufdatum", "Links löschen sich selbst."], ["Bestätigung", "Sehen, wann heruntergeladen wurde."]]),
   P("forms", "Forms", "forms", "office", "soon", 5, "Formulare und Umfragen erstellen.",
     "Anmeldungen, Feedback und Bestellungen sammeln, mit übersichtlicher Auswertung.",
-    [["Baukasten", "Fragen hinzufügen, sortieren, fertig."], ["Auswertung", "Antworten als Tabelle und Diagramm."], ["Einbinden", "Auf deiner Website oder per Link."]]),
+    [["Baukasten", "Neun Fragetypen, Abschnitte und Vorlagen."], ["Auswertung", "Antworten als Diagramm, einzeln und als CSV."], ["Teilen", "Per Link oder QR-Code, ausfüllen ohne Konto."]]),
   P("polls", "Polls", "polls", "office", "soon", 5, "Schnelle Abstimmungen.",
     "Termine finden, Meinungen einholen und live abstimmen lassen.",
-    [["Terminabstimmung", "Den passenden Termin für alle finden."], ["Live", "Ergebnisse in Echtzeit."], ["Anonym möglich", "Wenn ehrliche Antworten zählen."]]),
+    [["Terminabstimmung", "Den passenden Termin für alle finden."], ["Live", "Ergebnisse in Echtzeit."], ["Anonym", "Du siehst nur, wie viele Stimmen jede Antwort hat."]]),
   P("learn", "Learn", "learn", "learn", "soon", 5, "Karteikarten, die sich an dich anpassen.",
     "Karteikarten anlegen, mit Wiederholungen lernen und den Fortschritt sehen. Bleibt auf deinem Gerät.",
     [["Karteikarten", "Eigene Stapel, Vorlagen und Übernahme aus Anki oder CSV."], ["Wiederholung", "Schwieriges öfter, Leichtes seltener, dazu Test und Tippen."], ["Fortschritt", "Sehen, was schon sitzt, mit Lernserie."]]),
@@ -202,7 +202,7 @@ export const PRODUCTS = [
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz", "sign", "design"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz", "sign", "design", "forms", "polls"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
 export const TOOLS_PREVIEW = [];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
