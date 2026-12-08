@@ -51,6 +51,12 @@ const CONTEXTS = {
     text: "Mit deiner HAVIKO ID bestellst und reservierst du bei allen Haviko-Restaurants.",
     next: "https://gastportal.haviko.de/", register: "personal", app: "gastportal"
   },
+  haviki: {
+    product: "HAVIKO Haviki", eyebrow: "HAVIKO Haviki",
+    title: "Dein KI-Assistent",
+    text: "Melde dich mit deiner HAVIKO ID an. Deine Chats, Ideen und Ziele sind dann in allen HAVIKO Apps für dich da.",
+    next: "https://ai.haviko.de/", register: "personal", app: "account"
+  },
   domains: {
     product: "HAVIKO Domains", eyebrow: "HAVIKO Domains",
     title: "Deine eigene Adresse im Netz",
@@ -89,7 +95,7 @@ const params = new URLSearchParams(location.search);
    Nach der Anmeldung gibt es einen Einmal-Code (create_haviko_app_handoff) und es geht zurück in die App:
    haviko://haviko-id?code=..&state=.. Ohne den geheimen verifier der App ist der Code wertlos. */
 const HANDOFF_KEY = "haviko-id-handoff";
-const HANDOFF_APPS = { business: "Haviko Business", team: "Haviko Team", kurier: "Haviko Kurier", studio: "HAVIKO Studio", gastportal: "Haviko Gastportal" };
+const HANDOFF_APPS = { business: "Haviko Business", team: "Haviko Team", kurier: "Haviko Kurier", studio: "HAVIKO Studio", gastportal: "Haviko Gastportal", haviki: "HAVIKO Haviki" };
 const handoff = (() => {
   const app = params.get("app"), challenge = params.get("handoff"), st = params.get("state");
   if (app && challenge && st) {
