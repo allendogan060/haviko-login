@@ -2,7 +2,7 @@
 // Dieselbe Datei läuft auf login.haviko.de/id/ als Anmeldeseite (nur Anmelden, danach zurück).
 // id.haviko.de und account.haviko.de leiten dauerhaft auf studio.haviko.de weiter.
 // Die Seite passt sich an, je nachdem woher man kommt (?from=...).
-import { PRODUCTS, PACKAGES, GASTRO, CATEGORIES, STATUS_TEXT, THUMBS, ICONS as PRODUCT_ICONS, productByKey } from "./products.js?v=10";
+import { PRODUCTS, PACKAGES, GASTRO, CATEGORIES, STATUS_TEXT, THUMBS, ICONS as PRODUCT_ICONS, productByKey, SUITES } from "./products.js?v=11";
 
 const SUPABASE_URL = "https://dlapwemckfhxklytbqkk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VeeQLARNn-sULZ4snvp3HA_Hd78H5RN";
@@ -120,7 +120,7 @@ function nextURL() {
   if (raw) {
     try {
       const u = new URL(raw);
-      if (u.protocol === "https:" && (ALLOWED_NEXT.includes(u.hostname) || PRODUCTS.some((p) => p.host === u.hostname) || PACKAGES.some((pk) => pk.host === u.hostname))) { sessionStorage.setItem("haviko-id-next", u.href); return u.href; }
+      if (u.protocol === "https:" && (ALLOWED_NEXT.includes(u.hostname) || PRODUCTS.some((p) => p.host === u.hostname) || PACKAGES.some((pk) => pk.host === u.hostname) || SUITES.some((st) => st.host && st.host === u.hostname))) { sessionStorage.setItem("haviko-id-next", u.href); return u.href; }
     } catch {}
   }
   if (ctxKey === "business" && params.get("mode") === "register") return `${LOGIN_URL}?mode=register`;

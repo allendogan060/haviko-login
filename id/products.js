@@ -60,7 +60,10 @@ export const ICONS = {
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-  cloud: '<path d="M17.5 19H8a6 6 0 1 1 5.7-7.9A4.5 4.5 0 1 1 17.5 19z"/>'
+  cloud: '<path d="M17.5 19H8a6 6 0 1 1 5.7-7.9A4.5 4.5 0 1 1 17.5 19z"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  receipt: '<path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+  warehouse: '<path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8M7 17h10"/>'
 };
 
 export const CATEGORIES = [
@@ -95,7 +98,7 @@ export const PRODUCTS = [
     [["Eigene Adresse", "name@deine-domain.de statt einer Sammeladresse."], ["Aufgeräumt", "Posteingang mit klaren Ordnern und Suche."], ["Geschützt", "Filter gegen Spam und Betrugsversuche."]]),
   P("links", "Links", "link", "web", "soon", 4, "Alle deine Links auf einer Seite.",
     "Eine schöne Linkseite für Social-Media-Profile, Visitenkarten und QR-Codes.",
-    [["Eine Adresse", "Ein Link, der zu allem führt, was du teilen willst."], ["Gestaltung", "Farben, Bilder und Reihenfolge frei wählbar."], ["Klicks", "Sehen, welche Links am meisten genutzt werden."]]),
+    [["Eine Adresse", "Ein Link, der zu allem führt, was du teilen willst."], ["Gestaltung", "Farben, Profilbild und Reihenfolge frei wählbar."], ["Klicks", "Sehen, welche Links am meisten genutzt werden."]]),
   P("design", "Design", "design", "creative", "soon", 7, "Grafiken gestalten, ohne Designprogramm.",
     "Beiträge, Flyer, Plakate und Speisekarten aus Vorlagen gestalten und als Bild oder PDF herunterladen.",
     [["Vorlagen", "Fertige Formate für Social Media und Druck."], ["Eigene Marke", "Farben, Schriften und Logo einmal festlegen."], ["Export", "Als PNG, JPG oder PDF herunterladen."]]),
@@ -166,8 +169,8 @@ export const PRODUCTS = [
     "Karteikarten anlegen, mit Wiederholungen lernen und den Fortschritt sehen. Bleibt auf deinem Gerät.",
     [["Karteikarten", "Eigene Stapel, Vorlagen und Übernahme aus Anki oder CSV."], ["Wiederholung", "Schwieriges öfter, Leichtes seltener, dazu Test und Tippen."], ["Fortschritt", "Sehen, was schon sitzt, mit Lernserie."]]),
   P("events", "Events", "events", "web", "soon", 5, "Veranstaltungen planen und Gäste einladen.",
-    "Event-Seite erstellen, Anmeldungen sammeln und Gäste auf dem Laufenden halten.",
-    [["Event-Seite", "Alle Infos auf einer Seite."], ["Anmeldungen", "Mit Teilnehmerliste und Warteliste."], ["Nachrichten", "Änderungen an alle Gäste schicken."]]),
+    "Event-Seite erstellen, Anmeldungen ohne Konto sammeln und den Termin in jeden Kalender bringen.",
+    [["Event-Seite", "Alle Infos auf einer Seite, mit Link und QR-Code."], ["Anmeldungen", "Mit Teilnehmerliste, Warteliste und CSV-Export."], ["Kalender", "Gäste übernehmen den Termin mit einem Klick."]]),
   P("sign", "Sign", "sign", "office", "soon", 7, "PDFs im Browser unterschreiben.",
     "Unterschrift, Initialen, Datum, Text und Häkchen in jede PDF setzen, ohne Ausdrucken und Einscannen.",
     [["Unterschreiben", "Zeichnen, tippen oder als Bild einfügen."], ["Felder", "Datum, Name, Text und Häkchen an jede Stelle."], ["Protokoll", "Auf Wunsch mit Protokollseite und Prüfsumme."]]),
@@ -197,15 +200,62 @@ export const PRODUCTS = [
     [["Galerien", "Bilder und Projekte übersichtlich zeigen."], ["Eigene Adresse", "Teilen mit einem Link."], ["Kontakt", "Anfragen direkt über die Seite."]]),
   P("analytics", "Analytics", "analytics", "web", "soon", 5, "Verstehen, was auf deiner Website passiert.",
     "Besucher, Seitenaufrufe und Herkunft auswerten, ohne Cookie-Banner-Chaos.",
-    [["Besucher", "Wie viele kommen und woher?"], ["Seiten", "Welche Inhalte werden gelesen?"], ["Datensparsam", "Auswertung ohne Werbe-Tracking."]])
+    [["Besucher", "Wie viele kommen und woher?"], ["Seiten", "Welche Inhalte werden gelesen?"], ["Datensparsam", "Auswertung ohne Werbe-Tracking."]]),
+  P("products", "Products", "box", "web", "soon", 7, "Deine Produkte an einem Ort.",
+    "Artikel mit Bildern, Preisen und Varianten pflegen und in Shop und Website verwenden.",
+    [["Artikel", "Bilder, Beschreibung, Preis und Varianten."], ["Kategorien", "Übersichtlich sortiert und schnell gefunden."], ["Überall nutzen", "Dieselben Produkte in Shop und Website."]]),
+  P("orders", "Orders", "receipt", "web", "soon", 7, "Alle Bestellungen im Blick.",
+    "Bestellungen annehmen, bearbeiten und verschicken, mit Benachrichtigung bei jedem neuen Eingang.",
+    [["Eingang", "Neue Bestellungen sofort sehen."], ["Status", "Bezahlt, verpackt, verschickt."], ["Kunden", "Rückfragen und Rechnungen an einem Ort."]]),
+  P("inventory", "Inventory", "warehouse", "web", "soon", 7, "Lagerbestand, der stimmt.",
+    "Bestände führen, Mindestmengen festlegen und rechtzeitig nachbestellen.",
+    [["Bestand", "Immer aktuell, auch bei Verkäufen im Shop."], ["Mindestmengen", "Hinweis, bevor etwas ausgeht."], ["Verlauf", "Wareneingänge und Abgänge nachvollziehen."]])
 ];
+
+// Suiten (Allen, 08.12.2026, HAVIKO_PLATTFORM_STRUKTUR.md): Apps leben unter <suite-host>/<key>, z. B. studio.haviko.de/calc.
+// Jede App hat genau EINE Heimat-Suite: eine Adresse = ein Speicherort im Browser (localStorage/IndexedDB hängen am Origin).
+// Gehört eine App auch zu einer anderen Suite, steht sie dort unter "also" und verlinkt auf ihre Heimat-Adresse.
+// Die alten Subdomains (<key>.haviko.de, p.host) bleiben: öffentliche Seiten, Datenbrücke /__haviko-migrate, Weiterleitung.
+// Suiten mit status "soon" haben noch keine Adresse; ihre Apps bleiben bis dahin auf der eigenen Subdomain (kein Doppelumzug).
+export const SUITES = [
+  { key: "studio", name: "HAVIKO Studio", host: "studio.haviko.de", icon: "studio", status: "live",
+    tagline: "Werkzeuge für jeden Tag und alle HAVIKO Apps an einem Ort.",
+    apps: ["calc", "qr", "pdf", "password", "convert", "short", "design", "images", "colors", "cards", "resume", "signature", "timer", "wheel", "text", "code"] },
+  { key: "workspace", name: "HAVIKO Workspace", host: "workspace.haviko.de", icon: "office", status: "live",
+    tagline: "Dokumente, Tabellen, Präsentationen, Aufgaben und Dateien.",
+    apps: ["docs", "sheets", "slides", "drive", "mail", "tasks", "notes", "forms", "polls", "sign", "transfer"] },
+  { key: "education", name: "HAVIKO Education", host: "education.haviko.de", icon: "education", status: "live",
+    tagline: "Lernen, lehren und dranbleiben.",
+    apps: ["classroom", "learn", "quiz", "rewards"], also: ["docs", "slides", "sheets", "notes", "tasks", "forms"] },
+  { key: "commerce", name: "HAVIKO Commerce", host: "commerce.haviko.de", icon: "bag", status: "live",
+    tagline: "Shop, Produkte, Bestellungen und Lager.",
+    apps: ["shop", "products", "orders", "inventory"] },
+  { key: "creator", name: "HAVIKO Creator", host: null, icon: "creative", status: "soon", apps: ["portfolio", "links"] },
+  { key: "booking", name: "HAVIKO Booking", host: null, icon: "booking", status: "soon", apps: ["booking"] },
+  { key: "events", name: "HAVIKO Events", host: null, icon: "events", status: "soon", apps: ["events"] },
+  { key: "connect", name: "HAVIKO Connect", host: null, icon: "link", status: "soon", apps: [] },
+  { key: "automate", name: "HAVIKO Automate", host: null, icon: "convert", status: "soon", apps: [] }
+];
+export const LIVE_SUITES = SUITES.filter((s) => s.host && s.status !== "soon");
+// Heimat-Suite einer App (oder null: App bleibt auf <key>.haviko.de)
+export const suiteOf = (key) => LIVE_SUITES.find((s) => s.apps.includes(key)) || null;
+export const suiteByHost = (host) => LIVE_SUITES.find((s) => s.host === host) || null;
+// Adresse einer App für Links, App-Umschalter, Rücksprünge (next=) und Weiterleitungen. Nie Hostnamen selbst zusammenbauen.
+export function appUrl(key) {
+  const s = suiteOf(key);
+  if (s) return `https://${s.host}/${key}`;
+  const p = PRODUCTS.find((x) => x.key === key);
+  return p ? `https://${p.host}/` : "https://studio.haviko.de/";
+}
+// Alte Adresse einer App (bis 08.12.2026 ihre Heimat), z. B. calc.haviko.de
+export const legacyHost = (key) => PRODUCTS.find((x) => x.key === key)?.host || null;
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz", "sign", "design", "forms", "polls"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz", "sign", "design", "forms", "polls", "links", "short", "events"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
 export const TOOLS_PREVIEW = [];
-for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: `https://${p.host}/`, cta: `${p.name} öffnen` });
+for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: appUrl(p.key), cta: `${p.name} öffnen` });
 
 export const PACKAGES = [
   { key: "education", name: "Haviko Education", host: "education.haviko.de", icon: "education",
@@ -261,7 +311,8 @@ export const APP_COLORS = {
   portfolio: ["#b06cd6", "#6e3596"], qr: ["#4a4f57", "#16191d"], short: ["#22b89f", "#0b7461"], pdf: ["#e5534b", "#a3221c"],
   convert: ["#3fa3cf", "#1d6285"], calc: ["#6f8191", "#3a4753"], timer: ["#f39a2e", "#b0600a"], wheel: ["#8bbf3f", "#4f7d16"],
   text: ["#a47a5b", "#664530"], password: ["#6a5acd", "#3a2c8c"], code: ["#34516e", "#132436"], learn: ["#14a8a0", "#0b6a66"],
-  ai: ["#7c5ce6", "#3d2a9e"], quiz: ["#f07f2a", "#b14a08"], classroom: ["#3fa66b", "#1c6a40"], rewards: ["#e8b33a", "#a87708"]
+  ai: ["#7c5ce6", "#3d2a9e"], quiz: ["#f07f2a", "#b14a08"], classroom: ["#3fa66b", "#1c6a40"], rewards: ["#e8b33a", "#a87708"],
+  products: ["#e0904a", "#a1561c"], orders: ["#c96a4a", "#8a3a22"], inventory: ["#8a7a5c", "#544833"]
 };
 // Vorschaubilder für die Studio-Startseite (Karussell und "Entdecke etwas Neues"): Allen liefert sie je App.
 // Datei: HavikoAccount/public/img/thumbs/<key>.webp (16:9, mind. 1600 x 900, ohne Text im Bild). Key hier eintragen, dann sync-products.sh.
