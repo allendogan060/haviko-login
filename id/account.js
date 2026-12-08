@@ -240,6 +240,9 @@ async function demoRpc(name, body) {
   if (name === "create_my_haviko_login_request") { demoReqAt = Date.now(); return { id: "00000000-0000-4000-8000-00000000d001", number: 47, expires_at: new Date(Date.now() + 180000).toISOString(), approvers: 2, ok: false }; }
   if (name === "my_haviko_login_request_status") return params.has("approve") && Date.now() - demoReqAt > 6000 ? { status: "approved", ok: true } : { status: "pending", ok: false };
   if (name === "verify_my_haviko_second_factor") return /^(123456|ABCDE-?FGHJK)$/i.test(body.p_code) ? { ok: true, method: /-/.test(body.p_code) ? "backup_code" : "totp", remaining: 29 } : { ok: false, reason: "invalid" };
+  // Ausweichwege (lokal: ?demo&fb=none ohne weitere Möglichkeit, ?demo&fb=pw nur Passwort)
+  if (name === "haviko_id_second_step_fallback") return params.get("fb") === "none" ? { ok: false, email_code: false, password: false } : { ok: false, email_code: params.get("fb") !== "pw", password: params.get("fb") !== "mail", email_hint: "a•••@beispiel.de" };
+  if (name === "verify_my_haviko_fallback") return (body.p_method === "email_code" ? body.p_secret === "123456" : body.p_secret === "Passwort-1234") ? { ok: true, method: body.p_method } : { ok: false, reason: "invalid" };
   return null;
 }
 let demoReqAt = 0;
@@ -648,8 +651,9 @@ async function finishSignIn(s, factor, extra = {}) {
 }
 
 /* ---------- Anmeldung bestätigen (zweiter Schritt) ---------- */
-const sf = { s: null, factor: "", info: null, extra: {}, method: "", req: null, poll: 0, tick: 0 };
-const SF_LABEL = { approval: ["Auf einem anderen Gerät bestätigen", "sfPhone"], totp: ["Code aus der Authenticator-App", "key"], backup: ["Backup-Code verwenden", "sfTicket"] };
+const sf = { s: null, factor: "", info: null, extra: {}, method: "", req: null, poll: 0, tick: 0, fb: null, fbP: null, codeAt: 0 };
+const SF_LABEL = { approval: ["Auf einem anderen Gerät bestätigen", "sfPhone"], totp: ["Code aus der Authenticator-App", "key"], backup: ["Backup-Code verwenden", "sfTicket"],
+  email_code: ["Code per E-Mail", "mail"], password: ["Mit deinem Passwort", "lock"] };
 const sfTarget = () => (handoff ? handoff.app : ctxKey === "studio" ? "studio" : ctx.app || "account");
 function sfMethods(info, extra = {}) {
   const i = info || {}, list = [];
@@ -662,37 +666,87 @@ function sfMethods(info, extra = {}) {
 }
 function sfStop() { clearTimeout(sf.poll); clearInterval(sf.tick); sf.poll = 0; sf.tick = 0; }
 function renderSecondStep(s, factor, info, extra = {}) {
-  Object.assign(sf, { s, factor, info, extra, req: null });
+  Object.assign(sf, { s, factor, info, extra, req: null, fb: null, fbP: null, codeAt: 0 });
+  sfLoadFallback();
   const list = sfMethods(info, extra);
   sfShow(list[0]);
+}
+/* Ausweichwege: die jeweils andere Anmeldeart. Welche erlaubt ist, entscheidet der Server anhand der Sitzung
+   (nach Passwort: Code per E-Mail, nach Code per E-Mail: Passwort, nie dieselbe Art zweimal). */
+function sfLoadFallback() {
+  if (!sf.s) return Promise.resolve();
+  const s = sf.s;
+  sf.fbP = rpcWith(s.access_token, "haviko_id_second_step_fallback").then((r) => { if (sf.s === s) sf.fb = r || {}; }).catch(() => { if (sf.s === s) sf.fb = {}; });
+  return sf.fbP;
+}
+function sfFallbacks() {
+  const f = sf.fb || {}, list = [];
+  // "Passwort vergessen" bei Konten mit Authenticator: Supabase verlangt den Code aus der App
+  if (sf.extra.recovery && sf.info?.totp) return list;
+  if (f.email_code) list.push("email_code");
+  if (f.password && !sf.extra.recovery) list.push("password");
+  return list;
+}
+function sfSub(m) {
+  if (m === "approval") return "Mit HAVIKO Studio auf einem deiner Geräte";
+  if (m === "totp") return "6-stelliger Code aus deiner App";
+  if (m === "backup") return "Einer deiner gespeicherten Codes";
+  if (m === "email_code") return `Wir schicken dir einen Code an ${sf.fb?.email_hint || "deine E-Mail-Adresse"}`;
+  return "Das Passwort deiner HAVIKO ID";
+}
+async function sfChooser() {
+  sfStop();
+  shell(`
+    <button class="back" id="sfback" type="button">${icon("back", 18)}Zurück</button>
+    <p class="eyebrow dark">${esc(ctx.product)}</p>
+    <h2>Andere Möglichkeit wählen</h2>
+    <p class="muted">Wähle, wie du diese Anmeldung bestätigen möchtest.</p>
+    <div id="sfopts" class="sf-alts"><div class="sf-wait"><span class="spin" aria-hidden="true"></span></div></div>
+    <div class="switch"><button class="link" id="sfcancel" type="button">Abbrechen</button></div>`);
+  $("sfback").onclick = () => sfShow(sf.method);
+  $("sfcancel").onclick = sfCancel;
+  if (!sf.fb) await (sf.fbP || sfLoadFallback());
+  const box = $("sfopts"); if (!box) return;
+  const list = [...sfMethods(sf.info, sf.extra), ...sfFallbacks()].filter((m) => m !== sf.method);
+  if (!list.length) {
+    box.className = "sf-none";
+    box.innerHTML = `<div class="sf-none-ic">${icon("help", 22)}</div>
+      <p class="sf-none-t">Keine weitere Möglichkeit eingerichtet</p>
+      <p class="muted">Unser Support hilft dir gern weiter: <a class="link" href="mailto:support@haviko.de?subject=${encodeURIComponent("Anmeldung bei meiner HAVIKO ID")}">support@haviko.de</a></p>
+      <p class="muted small">Tipp für später: Richte unter Anmeldung und Sicherheit eine Authenticator-App ein und bewahre deine Backup-Codes an einem sicheren Ort auf. Dann kommst du auch ohne dein anderes Gerät jederzeit an dein Konto.</p>`;
+    return;
+  }
+  box.innerHTML = list.map((m) => `<button class="sf-alt" type="button" data-m="${m}">${icon(SF_LABEL[m][1], 18)}<span><b>${SF_LABEL[m][0]}</b><small>${esc(sfSub(m))}</small></span>${icon("chevR", 16)}</button>`).join("");
+  box.querySelectorAll("[data-m]").forEach((b) => { b.onclick = () => sfShow(b.dataset.m); });
 }
 function sfShow(method) {
   sfStop();
   if (sf.req && sf.s && method !== "approval") { rpcWith(sf.s.access_token, "cancel_my_haviko_login_request", { p_id: sf.req.id }).catch(() => {}); sf.req = null; }
   sf.method = method;
-  const others = sfMethods(sf.info, sf.extra).filter((m) => m !== method);
   const lead = sf.extra.recovery ? "Bevor du ein neues Passwort festlegst, bestätige bitte, dass du es bist." : "Deine HAVIKO ID ist zusätzlich geschützt. Bestätige diese Anmeldung.";
   shell(`
     <p class="eyebrow dark">${esc(ctx.product)}</p>
     <h2>Anmeldung bestätigen</h2>
     <p class="muted">${lead}</p>
     <div id="sfbody" class="sf-body"></div>
-    ${others.length ? `<div class="sf-alts"><p class="sf-alts-t">Andere Möglichkeit</p>${others.map((m) => `<button class="sf-alt" type="button" data-m="${m}">${icon(SF_LABEL[m][1], 18)}<span>${SF_LABEL[m][0]}</span>${icon("chevR", 16)}</button>`).join("")}</div>` : ""}
+    <button class="sf-more" id="sfmore" type="button">${icon("help", 18)}<span>Keinen Zugriff? <b>Andere Möglichkeit wählen</b></span>${icon("chevR", 16)}</button>
     ${sf.extra.recovery && sf.info?.totp ? `<p class="muted small sf-hint">Kein Zugriff auf deine Authenticator-App? Melde dich mit einem Code per E-Mail und einem Backup-Code an und entferne die App danach unter Anmeldung und Sicherheit.</p>` : ""}
     <div class="switch"><button class="link" id="sfcancel" type="button">Abbrechen</button></div>`);
-  document.querySelectorAll("[data-m]").forEach((b) => { b.onclick = () => sfShow(b.dataset.m); });
+  $("sfmore").onclick = sfChooser;
   $("sfcancel").onclick = sfCancel;
-  if (method === "approval") sfApproval(); else sfCode(method);
+  if (method === "approval") sfApproval(); else if (method === "email_code") sfEmailCode(); else if (method === "password") sfPassword(); else sfCode(method);
 }
 async function sfApproval() {
   const box = $("sfbody");
   box.innerHTML = `<div class="sf-wait"><span class="spin" aria-hidden="true"></span></div>`;
   try {
-    const r = await rpcWith(sf.s.access_token, "create_my_haviko_login_request", { p_target: sfTarget(), p_first_factor: sf.factor });
+    // Zurück aus "Andere Möglichkeit wählen": die offene Anfrage gilt weiter
+    const reuse = sf.req && Date.parse(sf.req.expires_at) - Date.now() > 15000;
+    const r = reuse ? sf.req : await rpcWith(sf.s.access_token, "create_my_haviko_login_request", { p_target: sfTarget(), p_first_factor: sf.factor });
     if (sf.method !== "approval" || !$("sfbody")) return;
     sf.req = r;
     // Mitteilung an die anderen Geräte (Browser mit erlaubten Mitteilungen, App HAVIKO Studio)
-    if (!DEMO) fetch(`${SUPABASE_URL}/functions/v1/haviko-id-login-push`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${sf.s.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ request_id: r.id }) }).catch(() => {});
+    if (!DEMO && !reuse) fetch(`${SUPABASE_URL}/functions/v1/haviko-id-login-push`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${sf.s.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ request_id: r.id }) }).catch(() => {});
     const many = Number(r.approvers) > 1;
     box.innerHTML = `
       <div class="sf-number" role="img" aria-label="Zahl ${esc(r.number)}">${esc(r.number)}</div>
@@ -794,6 +848,89 @@ function sfCode(method) {
   };
   inp.focus();
 }
+// Ausweichweg prüfen (Server: richtige Art, Bremse, Freigabe-Anfrage wird abgebrochen, Sicherheits-Mail)
+async function sfFallbackVerify(method, secret, err, btn) {
+  btn.disabled = true; btn.textContent = "Wird geprüft …";
+  try {
+    const r = await rpcWith(sf.s.access_token, "verify_my_haviko_fallback", { p_method: method, p_secret: secret });
+    if (r?.ok) return sfDone();
+    err.textContent = r?.reason === "rate_limited" ? "Zu viele Versuche. Bitte warte 15 Minuten oder nutze eine andere Möglichkeit."
+      : r?.reason === "expired" ? "Der Code ist abgelaufen oder wurde zu oft falsch eingegeben. Fordere einen neuen an."
+      : r?.reason === "not_allowed" ? "Diese Möglichkeit passt nicht zu deiner Anmeldung. Bitte wähle eine andere."
+      : method === "password" ? "Das Passwort stimmt nicht." : "Der Code stimmt nicht. Nimm den Code aus der neuesten E-Mail.";
+  } catch {
+    err.textContent = "Das hat nicht geklappt. Bitte versuche es noch einmal.";
+  }
+  btn.disabled = false; btn.textContent = "Bestätigen";
+}
+async function sfSendCode() {
+  const info = $("sfinfo"), err = $("err"), again = $("sfresend");
+  if (!info) return;
+  err.textContent = ""; if (again) again.disabled = true;
+  info.textContent = "Code wird gesendet …";
+  let r = { sent: true };
+  if (!DEMO) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/haviko-id-notify`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${sf.s.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ event: "fallback_code" }) });
+      r = await res.json().catch(() => ({ sent: false }));
+    } catch { r = { sent: false }; }
+  }
+  if (sf.method !== "email_code" || !$("sfinfo")) return;
+  if (again) again.disabled = false;
+  if (r?.sent) {
+    sf.codeAt = Date.now();
+    info.innerHTML = `Wir haben dir einen Code an <b>${esc(sf.fb?.email_hint || "deine E-Mail-Adresse")}</b> geschickt. Er ist 10 Minuten gültig.`;
+    $("sfcode")?.focus();
+    return;
+  }
+  if (r?.reason === "already") return sfDone();
+  info.textContent = "";
+  err.textContent = r?.reason === "rate_limited" ? "Zu viele Codes angefordert. Bitte warte ein paar Minuten oder nutze eine andere Möglichkeit."
+    : r?.reason === "not_allowed" ? "Diese Möglichkeit passt nicht zu deiner Anmeldung. Bitte wähle eine andere."
+    : "Der Code konnte nicht gesendet werden. Bitte versuche es noch einmal.";
+}
+function sfEmailCode() {
+  $("sfbody").innerHTML = `
+    <p class="sf-info" id="sfinfo"></p>
+    <form id="sff" novalidate>
+      <label class="field">Code aus der E-Mail<input id="sfcode" class="code" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" required></label>
+      <button class="primary" id="sfgo" type="submit">Bestätigen</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <p class="sf-note"><button class="link" id="sfresend" type="button">Neuen Code senden</button></p>`;
+  const inp = $("sfcode");
+  inp.oninput = () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 6); if (inp.value.length === 6) $("sff").requestSubmit(); };
+  $("sfresend").onclick = sfSendCode;
+  $("sff").onsubmit = (e) => {
+    e.preventDefault();
+    const err = $("err"), btn = $("sfgo"); err.textContent = "";
+    if (!/^\d{6}$/.test(inp.value)) { err.textContent = "Bitte gib den 6-stelligen Code aus der E-Mail ein."; return; }
+    if (!btn.disabled) sfFallbackVerify("email_code", inp.value, err, btn).then(() => { if ($("sfcode")) inp.select(); });
+  };
+  // Code nur neu senden, wenn noch keiner unterwegs ist (sonst gilt der letzte weiter)
+  if (sf.codeAt && Date.now() - sf.codeAt < 9 * 60000) {
+    $("sfinfo").innerHTML = `Wir haben dir einen Code an <b>${esc(sf.fb?.email_hint || "deine E-Mail-Adresse")}</b> geschickt. Er ist 10 Minuten gültig.`;
+    inp.focus();
+  } else sfSendCode();
+}
+function sfPassword() {
+  $("sfbody").innerHTML = `
+    <form id="sff" novalidate>
+      <input type="email" autocomplete="username" value="${esc(state.email || sf.s?.user?.email || "")}" hidden>
+      <label class="field">Passwort deiner HAVIKO ID<span class="pw"><input id="sfpw" type="password" autocomplete="current-password" maxlength="${PW_MAX}" required>${eyeBtn("sfeye")}</span></label>
+      <button class="primary" id="sfgo" type="submit">Bestätigen</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>`;
+  bindEye("sfeye", ["sfpw"]);
+  const pw = $("sfpw");
+  $("sff").onsubmit = (e) => {
+    e.preventDefault();
+    const err = $("err"), btn = $("sfgo"); err.textContent = "";
+    if (!pw.value) { err.textContent = "Bitte gib dein Passwort ein."; pw.focus(); return; }
+    if (!btn.disabled) sfFallbackVerify("password", pw.value, err, btn).then(() => { if ($("sfpw")) pw.select(); });
+  };
+  pw.focus();
+}
 // Code über Supabase-MFA prüfen (ergibt eine Sitzung mit aal2)
 async function nativeVerify(s, code) {
   if (DEMO) return s;
@@ -817,7 +954,7 @@ function sfCancel() {
   if (s && sf.req) rpcWith(s.access_token, "cancel_my_haviko_login_request", { p_id: sf.req.id }).catch(() => {});
   if (s && !DEMO) authReq("POST", "logout?scope=local", undefined, s.access_token).catch(() => {});
   if (sf.extra.saved) clearSession();
-  Object.assign(sf, { s: null, req: null, extra: {} });
+  Object.assign(sf, { s: null, req: null, extra: {}, fb: null, fbP: null, codeAt: 0 });
   renderLogin();
 }
 

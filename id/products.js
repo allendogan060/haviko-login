@@ -93,9 +93,9 @@ export const PRODUCTS = [
   P("booking", "Booking", "booking", "web", "soon", 7, "Termine buchen lassen, rund um die Uhr.",
     "Kunden buchen freie Termine selbst. Du legst Leistungen, Zeiten und Pausen fest.",
     [["Buchungsseite", "Eigene Seite oder eingebunden in deine Website."], ["Erinnerungen", "Automatische Bestätigungen und Erinnerungen per E-Mail."], ["Kalender", "Alle Termine in einer übersichtlichen Ansicht."]]),
-  P("mail", "Mail", "mail", "office", "soon", 7, "E-Mail mit deiner eigenen Adresse.",
-    "Postfächer für deine Domain, aufgeräumt und sicher, im Browser und auf dem Handy.",
-    [["Eigene Adresse", "name@deine-domain.de statt einer Sammeladresse."], ["Aufgeräumt", "Posteingang mit klaren Ordnern und Suche."], ["Geschützt", "Filter gegen Spam und Betrugsversuche."]]),
+  P("mail", "Mail", "mail", "office", "soon", 7, "Alle deine Postfächer an einem Ort.",
+    "Gmail, Outlook, GMX, WEB.DE, T-Online, iCloud und eigene Domains in einer Oberfläche. Lesen, schreiben und ordnen, privat und fürs Restaurant.",
+    [["Bis zu fünf Adressen", "Ein Posteingang für alle verbundenen Postfächer."], ["Anbieter-Erkennung", "Server werden automatisch erkannt, mit Hinweisen zu App-Passwörtern."], ["Bilder erst auf Klick", "Zählpixel in Newslettern sehen nicht, wann du liest."]]),
   P("links", "Links", "link", "web", "soon", 4, "Alle deine Links auf einer Seite.",
     "Eine schöne Linkseite für Social-Media-Profile, Visitenkarten und QR-Codes.",
     [["Eine Adresse", "Ein Link, der zu allem führt, was du teilen willst."], ["Gestaltung", "Farben, Profilbild und Reihenfolge frei wählbar."], ["Klicks", "Sehen, welche Links am meisten genutzt werden."]]),
@@ -252,7 +252,7 @@ export const legacyHost = (key) => PRODUCTS.find((x) => x.key === key)?.host || 
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz", "sign", "design", "forms", "polls", "links", "short", "events"];
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz", "sign", "design", "forms", "polls", "links", "short", "events", "mail"];
 // In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
 export const TOOLS_PREVIEW = [];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: appUrl(p.key), cta: `${p.name} öffnen` });
@@ -294,6 +294,9 @@ export const GASTRO = [
   { key: "direkt", name: "Haviko Direkt", icon: "monitor", url: "https://direkt.haviko.de/", text: "Bestellungen am Tresen" },
   { key: "kiosk", name: "Haviko Kiosk", icon: "tablet", url: null, text: "Selbstbedienung am Tablet im Restaurant" }
 ];
+// Apps aus PRODUCTS, die Business-Nutzer zusätzlich in ihrer Navigation sehen (z. B. Mail für die Kontaktadresse
+// des Restaurants). Keine Gastro-Plattform, daher nicht in GASTRO.
+export const BUSINESS_APPS = ["mail"];
 
 export const STATUS_TEXT = { live: "Verfügbar", beta: "Beta", soon: "Demnächst" };
 export const productByKey = (key) => PRODUCTS.find((p) => p.key === key);
@@ -314,6 +317,11 @@ export const APP_COLORS = {
   ai: ["#7c5ce6", "#3d2a9e"], quiz: ["#f07f2a", "#b14a08"], classroom: ["#3fa66b", "#1c6a40"], rewards: ["#e8b33a", "#a87708"],
   products: ["#e0904a", "#a1561c"], orders: ["#c96a4a", "#8a3a22"], inventory: ["#8a7a5c", "#544833"]
 };
-// Vorschaubilder für die Studio-Startseite (Karussell und "Entdecke etwas Neues"): Allen liefert sie je App.
-// Datei: HavikoAccount/public/img/thumbs/<key>.webp (16:9, mind. 1600 x 900, ohne Text im Bild). Key hier eintragen, dann sync-products.sh.
-export const THUMBS = [];
+// Vorschaubilder für die Studio-Startseite (Karussell und "Entdecke etwas Neues").
+// Datei: HavikoAccount/public/img/thumbs/<key>.webp (16:9, mind. 1600 x 900, ohne Text im Bild). Standardbilder erzeugt
+// `node HavikoApps/gen-thumbs.mjs`; eigene Bilder ersetzen die Datei. Key hier eintragen, dann sync-products.sh.
+export const THUMBS = [
+  "websites", "domains", "shop", "booking", "mail", "links", "design", "images", "colors", "cards", "resume", "signature", "qr", "short", "pdf",
+  "convert", "calc", "timer", "wheel", "text", "password", "code", "notes", "tasks", "drive", "transfer", "forms", "polls", "learn", "events",
+  "sign", "ai", "docs", "slides", "sheets", "quiz", "classroom", "rewards", "portfolio", "analytics", "products", "orders", "inventory"
+];
