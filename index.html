@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://dlapwemckfhxklytbqkk.supabase.co wss://dlapwemckfhxklytbqkk.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="theme-color" content="#094038">
   <meta name="application-name" content="Haviko">
   <meta name="apple-mobile-web-app-title" content="Haviko">
@@ -17,19 +18,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=8">
   <link rel="manifest" href="./site.webmanifest?v=7">
   <link rel="stylesheet" href="./styles.css?v=11">
-  <script>
-    (() => {
-      const isEmailConfirmation =
-        new URLSearchParams(window.location.search).has("verify_restaurant") ||
-        new URLSearchParams(window.location.search).has("password_reset") ||
-        /(^|&)type=(email_change|signup|recovery)(&|$)/.test(window.location.hash.replace(/^#/, ""));
-      if (isEmailConfirmation) return;
-      const hasAccess = document.cookie
-        .split(";")
-        .map((value) => value.trim())
-        .some((value) => value === "haviko_preview_access=granted");
-    })();
-  </script>
+  <script src="./boot.js?v=1"></script>
   <link rel="stylesheet" href="/haviko-app.css?v=1">
 </head>
 <body class="is-booting">
@@ -38,26 +27,7 @@
     <a href="https://status.haviko.de/" style="color:#5a4300;text-decoration:underline;">Status &rsaquo;</a>
     <button type="button" id="haviko-dev-banner-dismiss" aria-label="Ausblenden" style="border:0;background:none;color:#5a4300;font-weight:900;font-size:17px;padding:0 2px;cursor:pointer;line-height:1;">&times;</button>
   </div>
-  <script>
-  (function () {
-    var KEY = "haviko_dev_banner_dismissed_v1";
-    try { if (localStorage.getItem(KEY)) return; } catch (e) {}
-    fetch("https://dlapwemckfhxklytbqkk.supabase.co/rest/v1/rpc/get_system_status", {
-      method: "POST",
-      headers: { apikey: "sb_publishable_VeeQLARNn-sULZ4snvp3HA_Hd78H5RN", "Content-Type": "application/json" },
-      body: "{}"
-    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (status) {
-      if (!status || !status.development_banner_enabled) return;
-      var banner = document.getElementById("haviko-dev-banner");
-      document.getElementById("haviko-dev-banner-text").textContent = status.development_banner_message || "Haviko ist aktuell noch in der Entwicklung.";
-      banner.style.display = "flex";
-      document.getElementById("haviko-dev-banner-dismiss").addEventListener("click", function () {
-        banner.style.display = "none";
-        try { localStorage.setItem(KEY, "1"); } catch (e) {}
-      });
-    }).catch(function () {});
-  })();
-  </script>
+  <script src="./dev-banner.js?v=1"></script>
   <div class="offline-banner hidden" id="offline-banner" role="status">
     Offline – Änderungen sind erst wieder online möglich.
   </div>
