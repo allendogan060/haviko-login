@@ -321,7 +321,11 @@ const imgCls = (k) => APP_IMG.has(k) ? " has-img" : "";
 const state = { session: null, email: "", name: "", mode: "login", profile: null, cooldown: 0, ov: null, rest: null, oauthError: "" };
 const app = () => $("app");
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
+// Gesperrte HAVIKO ID (Supabase Auth: user_banned), Sperre aus admin.haviko.de
+const BANNED_TEXT = "Dieses Konto ist gesperrt. Fragen beantworten wir unter support@haviko.de.";
+const isBanned = (e) => /user_banned|banned/i.test(`${e?.code || ""} ${e?.message || e || ""}`);
 const friendly = (e) => {
+  if (isBanned(e)) return BANNED_TEXT;
   const m = String(e?.message || e);
   if (/rate|seconds|security purposes/i.test(m)) return "Bitte warte kurz, bevor du einen neuen Code anforderst.";
   if (/expired|invalid|otp/i.test(m)) return "Der Code ist falsch oder abgelaufen.";
@@ -428,12 +432,13 @@ async function finishOAuth() {
     }
   }
   if (saved) state.mode = saved.mode === "register" ? "register" : "login";
+  if (error && /banned/i.test(`${error} ${params.get("error_code") || ""} ${params.get("error_description") || ""}`)) return { error: BANNED_TEXT };
   if (error) return { error: /access_denied|cancel/i.test(error) ? "Die Anmeldung wurde abgebrochen." : "Die Anmeldung über den Anbieter hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
   if (!saved?.verifier || Date.now() - saved.t > 15 * 60 * 1000) return { error: "Die Anmeldung ist abgelaufen oder wurde in einem anderen Browser begonnen. Bitte versuche es noch einmal." };
   try {
     return { session: await auth("token?grant_type=pkce", { auth_code: code, code_verifier: saved.verifier }), factor: "oauth", extra: { provider: true } };
   } catch (e) {
-    return { error: "Die Anmeldung über den Anbieter hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
+    return { error: isBanned(e) ? BANNED_TEXT : "Die Anmeldung über den Anbieter hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
   }
 }
 const providerName = (key) => OAUTH.find((o) => o.key === key)?.name || "Der Dienst";
@@ -504,7 +509,7 @@ async function finishGoogle() {
   try {
     return { session: await auth("token?grant_type=id_token", { provider: "google", id_token: token, nonce: saved.nonce }), factor: "google", extra: { provider: true } };
   } catch (e) {
-    return { error: "Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
+    return { error: isBanned(e) ? BANNED_TEXT : "Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal oder nutze deine E-Mail." };
   }
 }
 
@@ -977,7 +982,7 @@ function passwordLoginError(e) {
   if (e?.status === 429 || /rate|too many/i.test(m)) return "Zu viele Versuche. Bitte warte ein paar Minuten.";
   if (/invalid_credentials|invalid login credentials/i.test(m)) return "E-Mail-Adresse oder Passwort stimmt nicht. Noch kein Passwort festgelegt? Melde dich mit einem Code an.";
   if (/email_not_confirmed|not confirmed/i.test(m)) return "Bitte bestätige zuerst deine E-Mail-Adresse. Melde dich dazu einmal mit einem Code an.";
-  if (/banned/i.test(m)) return "Diese HAVIKO ID ist gesperrt. Bitte wende dich an den Support.";
+  if (isBanned(e)) return BANNED_TEXT;
   return "Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.";
 }
 function renderPassword() {
