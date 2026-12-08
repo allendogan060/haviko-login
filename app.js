@@ -287,8 +287,16 @@ async function parseResponse(response) {
   return value;
 }
 
+// Öffentliche Abfragen (auch ohne Anmeldung freigegeben, z. B. Wartungsstatus beim Laden der Seite, Schritt 1 der
+// Anmeldung, Dublettenprüfung): legen nie ein anonymes Konto an. Eine vorhandene Anmeldung wird mitgeschickt.
+const PUBLIC_RPCS = new Set([
+  "get_system_status", "get_current_legal_bundle", "get_team_member_login_requirement",
+  "get_team_member_login_methods", "find_matching_active_restaurant", "is_email_available"
+]);
+
 async function rpc(name, parameters = {}) {
-  await ensureSession();
+  if (!PUBLIC_RPCS.has(name)) await ensureSession();
+  else if (app.session || readStoredSession()) await ensureSession({ anonymous: false }).catch(() => null);
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: authHeaders(),
@@ -411,7 +419,7 @@ async function refreshSession(refreshToken) {
   return session;
 }
 
-async function ensureSession() {
+async function ensureSession({ anonymous = !IS_DASHBOARD_HOST } = {}) {
   if (!app.session) {
     app.session = readStoredSession();
   }
@@ -435,6 +443,9 @@ async function ensureSession() {
       clearSession();
     }
   }
+  // Anonymes Konto nur, wo es gebraucht wird (Anmeldung, Registrierung, Freigabe, Passwort zurücksetzen),
+  // nie beim Laden der Seite und nie im Dashboard.
+  if (!anonymous) throw new Error("Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.");
   return createAnonymousSession();
 }
 
@@ -1077,7 +1088,7 @@ async function startAppApproval() {
   $("login-approval-shell").classList.remove("hidden");
 
   try {
-    await ensureSession();
+    await ensureSession({ anonymous: true });
     const response = await fetch(`${SUPABASE_URL}/functions/v1/login-approval-request`, {
       method: "POST",
       headers: authHeaders(),
@@ -4327,7 +4338,6 @@ async function continueLoginStep1() {
   button.disabled = true;
   button.textContent = "Wird geprüft …";
   try {
-    await ensureSession();
     const requirementRows = await rpc("get_team_member_login_requirement", {
       p_restaurant_code: restaurantCode,
       p_username: username
@@ -4357,7 +4367,7 @@ async function login(event) {
   button.disabled = true;
   button.textContent = "Anmeldung läuft …";
   try {
-    await ensureSession();
+    await ensureSession({ anonymous: true });
     let rows;
     try {
       rows = await rpc("claim_restaurant_access", {
@@ -4507,7 +4517,7 @@ async function register(event) {
     if (!setup.email || !$("register-email").checkValidity()) {
       throw new Error("Bitte gib eine gültige Recovery-E-Mail-Adresse ein.");
     }
-    await ensureSession();
+    await ensureSession({ anonymous: true });
     // Hard stop before anything else (no email is ever sent) if this looks
     // like a restaurant that already has an active Haviko account.
     const isDuplicate = await rpc("find_matching_active_restaurant", {
@@ -4765,7 +4775,7 @@ async function start() {
       return;
     }
     app.session = stored;
-    await ensureSession();
+    await ensureSession({ anonymous: false });
     await loadWorkspace(readLastRestaurant());
     if (linkMode && IS_LOGIN_HOST && !(await offerHavikoIdLink())) {
       // Schon verbunden: zurück zur HAVIKO ID
