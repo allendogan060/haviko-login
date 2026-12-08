@@ -700,7 +700,7 @@ async function sfChooser() {
     <button class="back" id="sfback" type="button">${icon("back", 18)}Zurück</button>
     <p class="eyebrow dark">${esc(ctx.product)}</p>
     <h2>Andere Möglichkeit wählen</h2>
-    <p class="muted">Wähle, wie du diese Anmeldung bestätigen möchtest.</p>
+    <p class="muted" id="sflead">Wähle, wie du diese Anmeldung bestätigen möchtest.</p>
     <div id="sfopts" class="sf-alts"><div class="sf-wait"><span class="spin" aria-hidden="true"></span></div></div>
     <div class="switch"><button class="link" id="sfcancel" type="button">Abbrechen</button></div>`);
   $("sfback").onclick = () => sfShow(sf.method);
@@ -709,6 +709,7 @@ async function sfChooser() {
   const box = $("sfopts"); if (!box) return;
   const list = [...sfMethods(sf.info, sf.extra), ...sfFallbacks()].filter((m) => m !== sf.method);
   if (!list.length) {
+    $("sflead")?.remove();
     box.className = "sf-none";
     box.innerHTML = `<div class="sf-none-ic">${icon("help", 22)}</div>
       <p class="sf-none-t">Keine weitere Möglichkeit eingerichtet</p>
