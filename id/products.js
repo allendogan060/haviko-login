@@ -84,11 +84,11 @@ export const PRODUCTS = [
     [["Vorlagen", "Über 20 Vorlagen für Restaurants, Vereine, Selbstständige und Privates."], ["Bearbeiten wie im Dokument", "Texte, Bilder und Farben direkt auf der Seite ändern."], ["Sofort online", "Veröffentlichen unter einer eigenen Adresse, Statistiken inklusive."]],
     { url: "https://builder.haviko.de/", cta: "Website erstellen" }),
   P("domains", "Domains", "at", "web", "beta", 3, "Deine eigene Adresse im Netz.",
-    "Eigene Domain mit deiner HAVIKO Website verbinden und Einstellungen an einem Ort verwalten.",
+    "Eigene Domain mit deiner haviko. Website verbinden und Einstellungen an einem Ort verwalten.",
     [["Domain verbinden", "Schritt-für-Schritt-Anleitung für deine vorhandene Domain."], ["Prüfung", "Wir prüfen die Einstellungen und zeigen, was noch fehlt."], ["Verschlüsselt", "Sichere Verbindung für jede verbundene Adresse."]],
     { url: "https://builder.haviko.de/", cta: "Domain verbinden" }),
   P("shop", "Shop", "bag", "web", "soon", 7, "Verkaufen, ohne eigenen Onlineshop zu programmieren.",
-    "Produkte anlegen, Bestellungen annehmen und Gutscheine verkaufen, direkt auf deiner HAVIKO Website.",
+    "Produkte anlegen, Bestellungen annehmen und Gutscheine verkaufen, direkt auf deiner haviko. Website.",
     [["Produkte und Varianten", "Artikel mit Bildern, Größen und Lagerbestand."], ["Bestellungen", "Alle Bestellungen an einem Ort, mit Benachrichtigung."], ["Gutscheine", "Wertgutscheine verkaufen und einlösen."]]),
   P("booking", "Booking", "booking", "web", "soon", 7, "Termine buchen lassen, rund um die Uhr.",
     "Kunden buchen freie Termine selbst. Du legst Leistungen, Zeiten und Pausen fest.",
@@ -154,7 +154,7 @@ export const PRODUCTS = [
     "Aufgaben planen und abhaken, mit Listen, Unteraufgaben, Fälligkeiten und Schnelleingabe wie \"morgen 17 Uhr\". Bleibt auf deinem Gerät.",
     [["Listen", "Eigene Listen, Heute, Geplant und Wichtig."], ["Fälligkeiten", "Mit Wiederholung und Erinnerung bei geöffneter Seite."], ["Unteraufgaben", "Große Aufgaben in Schritte teilen."]]),
   P("drive", "Drive", "drive", "office", "soon", 7, "Deine Dateien, sicher in der Cloud.",
-    "Dateien speichern, ordnen und teilen. Alle HAVIKO Apps greifen auf denselben Speicher zu.",
+    "Dateien speichern, ordnen und teilen. Alle haviko.-Apps greifen auf denselben Speicher zu.",
     [["Ein Speicher", "Für Dokumente, Bilder und Projekte."], ["Teilen", "Mit Link oder für bestimmte Personen."], ["Geschützt", "Verschlüsselte Übertragung und Speicherung."]]),
   P("transfer", "Transfer", "transfer", "office", "soon", 7, "Große Dateien einfach verschicken.",
     "Dateien hochladen, Link teilen, fertig. Mit Ablaufdatum und Download-Bestätigung.",
@@ -174,7 +174,7 @@ export const PRODUCTS = [
   P("sign", "Sign", "sign", "office", "soon", 7, "PDFs im Browser unterschreiben.",
     "Unterschrift, Initialen, Datum, Text und Häkchen in jede PDF setzen, ohne Ausdrucken und Einscannen.",
     [["Unterschreiben", "Zeichnen, tippen oder als Bild einfügen."], ["Felder", "Datum, Name, Text und Häkchen an jede Stelle."], ["Protokoll", "Auf Wunsch mit Protokollseite und Prüfsumme."]]),
-  P("ai", "AI", "ai", "ai", "soon", 6, "Dein Assistent in allen HAVIKO Apps.",
+  P("ai", "AI", "ai", "ai", "soon", 6, "Dein Assistent in allen haviko.-Apps.",
     "Texte schreiben, zusammenfassen und übersetzen, direkt dort, wo du gerade arbeitest.",
     [["Schreiben", "Entwürfe für Texte, E-Mails und Beiträge."], ["Zusammenfassen", "Lange Texte auf den Punkt."], ["Überall", "In Docs, Mail, Websites und mehr."]]),
   P("docs", "Docs", "docs", "office", "soon", 5, "Dokumente schreiben, schön und einfach.",
@@ -218,23 +218,23 @@ export const PRODUCTS = [
 // Die alten Subdomains (<key>.haviko.de, p.host) bleiben: öffentliche Seiten, Datenbrücke /__haviko-migrate, Weiterleitung.
 // Suiten mit status "soon" haben noch keine Adresse; ihre Apps bleiben bis dahin auf der eigenen Subdomain (kein Doppelumzug).
 export const SUITES = [
-  { key: "studio", name: "HAVIKO Studio", host: "studio.haviko.de", icon: "studio", status: "live",
-    tagline: "Werkzeuge für jeden Tag und alle HAVIKO Apps an einem Ort.",
+  { key: "studio", name: "haviko. Studio", host: "studio.haviko.de", icon: "studio", status: "live",
+    tagline: "Werkzeuge für jeden Tag und alle haviko.-Apps an einem Ort.",
     apps: ["calc", "qr", "pdf", "password", "convert", "short", "design", "images", "colors", "cards", "resume", "signature", "timer", "wheel", "text", "code"] },
-  { key: "workspace", name: "HAVIKO Workspace", host: "workspace.haviko.de", icon: "office", status: "live",
+  { key: "workspace", name: "haviko. Workspace", host: "workspace.haviko.de", icon: "office", status: "live",
     tagline: "Dokumente, Tabellen, Präsentationen, Aufgaben und Dateien.",
     apps: ["docs", "sheets", "slides", "drive", "mail", "tasks", "notes", "forms", "polls", "sign", "transfer"] },
-  { key: "education", name: "HAVIKO Education", host: "education.haviko.de", icon: "education", status: "live",
+  { key: "education", name: "haviko. Education", host: "education.haviko.de", icon: "education", status: "live",
     tagline: "Lernen, lehren und dranbleiben.",
     apps: ["classroom", "learn", "quiz", "rewards"], also: ["docs", "slides", "sheets", "notes", "tasks", "forms"] },
-  { key: "commerce", name: "HAVIKO Commerce", host: "commerce.haviko.de", icon: "bag", status: "live",
+  { key: "commerce", name: "haviko. Commerce", host: "commerce.haviko.de", icon: "bag", status: "live",
     tagline: "Shop, Produkte, Bestellungen und Lager.",
     apps: ["shop", "products", "orders", "inventory"] },
-  { key: "creator", name: "HAVIKO Creator", host: null, icon: "creative", status: "soon", apps: ["portfolio", "links"] },
-  { key: "booking", name: "HAVIKO Booking", host: null, icon: "booking", status: "soon", apps: ["booking"] },
-  { key: "events", name: "HAVIKO Events", host: null, icon: "events", status: "soon", apps: ["events"] },
-  { key: "connect", name: "HAVIKO Connect", host: null, icon: "link", status: "soon", apps: [] },
-  { key: "automate", name: "HAVIKO Automate", host: null, icon: "convert", status: "soon", apps: [] }
+  { key: "creator", name: "haviko. Creator", host: null, icon: "creative", status: "soon", apps: ["portfolio", "links"] },
+  { key: "booking", name: "haviko. Booking", host: null, icon: "booking", status: "soon", apps: ["booking"] },
+  { key: "events", name: "haviko. Events", host: null, icon: "events", status: "soon", apps: ["events"] },
+  { key: "connect", name: "haviko. Connect", host: null, icon: "link", status: "soon", apps: [] },
+  { key: "automate", name: "haviko. Automate", host: null, icon: "convert", status: "soon", apps: [] }
 ];
 export const LIVE_SUITES = SUITES.filter((s) => s.host && s.status !== "soon");
 // Heimat-Suite einer App (oder null: App bleibt auf <key>.haviko.de)
@@ -258,27 +258,27 @@ export const TOOLS_PREVIEW = [];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: appUrl(p.key), cta: `${p.name} öffnen` });
 
 export const PACKAGES = [
-  { key: "education", name: "Haviko Education", host: "education.haviko.de", icon: "education",
+  { key: "education", name: "haviko. Education", host: "education.haviko.de", icon: "education",
     tagline: "Lernen, lehren und organisieren.",
-    text: "Für Schülerinnen und Schüler, Studierende und Lehrkräfte: Dokumente, Präsentationen, Tabellen, Notizen, Karteikarten, Quiz und Aufgaben mit einer HAVIKO ID.",
+    text: "Für Schülerinnen und Schüler, Studierende und Lehrkräfte: Dokumente, Präsentationen, Tabellen, Notizen, Karteikarten, Quiz und Aufgaben mit einer haviko. ID.",
     audience: ["Schülerinnen und Schüler", "Studierende", "Lehrkräfte"],
     apps: ["docs", "slides", "sheets", "notes", "learn", "quiz", "tasks", "drive", "rewards", "classroom", "forms", "ai"] },
-  { key: "office", name: "Haviko Office", host: "office.haviko.de", icon: "office",
+  { key: "office", name: "haviko. Office", host: "office.haviko.de", icon: "office",
     tagline: "Alles fürs Büro, in einem Konto.",
     text: "Dokumente, Tabellen, Präsentationen, E-Mail, Aufgaben und Unterschriften für Selbstständige, Vereine und kleine Firmen.",
     audience: ["Selbstständige", "Vereine", "Kleine Firmen"],
     apps: ["docs", "sheets", "slides", "drive", "mail", "tasks", "sign", "ai"] },
-  { key: "creative", name: "Haviko Creative", host: "creative.haviko.de", icon: "creative",
+  { key: "creative", name: "haviko. Creative", host: "creative.haviko.de", icon: "creative",
     tagline: "Gestalten ohne Designprogramm.",
     text: "Grafiken, Bilder, Farben, Karten und ein Portfolio für alle, die zeigen wollen, was sie machen.",
     audience: ["Kreative", "Social Media", "Vereine und Läden"],
     apps: ["design", "images", "colors", "portfolio", "cards", "ai"] },
-  { key: "web", name: "Haviko Web", host: "web.haviko.de", icon: "web",
+  { key: "web", name: "haviko. Web", host: "web.haviko.de", icon: "web",
     tagline: "Dein Auftritt im Netz.",
     text: "Website, eigene Domain, Linkseite, Shop, Formulare und Statistiken, alles aufeinander abgestimmt.",
     audience: ["Selbstständige", "Läden und Restaurants", "Vereine"],
     apps: ["websites", "domains", "links", "shop", "analytics", "forms"] },
-  { key: "essentials", name: "Haviko Essentials", host: "essentials.haviko.de", icon: "essentials",
+  { key: "essentials", name: "haviko. Essentials", host: "essentials.haviko.de", icon: "essentials",
     tagline: "Kleine Werkzeuge für jeden Tag.",
     text: "QR-Codes, PDF-Werkzeuge, Umwandler, Kurzlinks, Rechner, Timer und mehr, schnell und ohne Umwege.",
     audience: ["Alle"],
@@ -287,12 +287,12 @@ export const PACKAGES = [
 
 // Gastronomie: eigenständige Plattform, nicht Teil der Pakete.
 export const GASTRO = [
-  { key: "business", name: "Haviko Business", icon: "fork", url: "https://login.haviko.de/", text: "Restaurant, Bestellungen, Team und Statistiken" },
-  { key: "gastportal", name: "Haviko Gastportal", icon: "bag", url: "https://gastportal.haviko.de/", text: "Bestellen, reservieren, Punkte sammeln" },
-  { key: "team", name: "Haviko Team", icon: "team", url: "https://team.haviko.de/", text: "Dienstplan, Zeiten und Aufgaben" },
-  { key: "kurier", name: "Haviko Kurier", icon: "bike", url: "https://kurier.haviko.de/", text: "Lieferungen und Touren" },
-  { key: "direkt", name: "Haviko Direkt", icon: "monitor", url: "https://direkt.haviko.de/", text: "Bestellungen am Tresen" },
-  { key: "kiosk", name: "Haviko Kiosk", icon: "tablet", url: null, text: "Selbstbedienung am Tablet im Restaurant" }
+  { key: "business", name: "haviko. Business", icon: "fork", url: "https://login.haviko.de/", text: "Restaurant, Bestellungen, Team und Statistiken" },
+  { key: "gastportal", name: "haviko. Gastportal", icon: "bag", url: "https://gastportal.haviko.de/", text: "Bestellen, reservieren, Punkte sammeln" },
+  { key: "team", name: "haviko. Team", icon: "team", url: "https://team.haviko.de/", text: "Dienstplan, Zeiten und Aufgaben" },
+  { key: "kurier", name: "haviko. Kurier", icon: "bike", url: "https://kurier.haviko.de/", text: "Lieferungen und Touren" },
+  { key: "direkt", name: "haviko. Direkt", icon: "monitor", url: "https://direkt.haviko.de/", text: "Bestellungen am Tresen" },
+  { key: "kiosk", name: "haviko. Kiosk", icon: "tablet", url: null, text: "Selbstbedienung am Tablet im Restaurant" }
 ];
 // Apps aus PRODUCTS, die Business-Nutzer zusätzlich in ihrer Navigation sehen (z. B. Mail für die Kontaktadresse
 // des Restaurants). Keine Gastro-Plattform, daher nicht in GASTRO.

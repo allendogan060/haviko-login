@@ -942,7 +942,7 @@ async function confirmLogin2FA() {
     );
     if (isDeviceAccess) {
       await logout();
-      throw new Error("Gerätezugänge können sich nur in der Haviko-App anmelden.");
+      throw new Error("Gerätezugänge können sich nur in der haviko.-App anmelden.");
     }
     app.pendingLogin2FA = null;
   } catch (caught) {
@@ -1042,7 +1042,7 @@ async function startAppApproval() {
   setApprovalState(
     "waiting",
     "Bestätige in der App",
-    "Wir haben eine Mitteilung an deine Haviko-App gesendet. Öffne sie und tippe auf „Anmeldung erlauben“."
+    "Wir haben eine Mitteilung an deine haviko.-App gesendet. Öffne sie und tippe auf „Anmeldung erlauben“."
   );
   $("login-approval-shell").classList.remove("hidden");
 
@@ -1055,12 +1055,12 @@ async function startAppApproval() {
         restaurantCode: pending.restaurantCode,
         username: pending.username,
         password: pending.password,
-        appLabel: "Haviko Business",
+        appLabel: "haviko. Business",
         deviceLabel: describeThisBrowser(),
         deviceKind: "web"
       } : {
         restaurantId: pending.session.restaurant_id,
-        appLabel: "Haviko Business",
+        appLabel: "haviko. Business",
         deviceLabel: describeThisBrowser()
       })
     });
@@ -1069,7 +1069,7 @@ async function startAppApproval() {
     app.approvalID = result.id;
     if (!result.pushSent) {
       $("login-approval-message").textContent =
-        "Öffne die Haviko-App auf deinem Handy. Die Anfrage erscheint dort automatisch, sobald die App offen ist.";
+        "Öffne die haviko.-App auf deinem Handy. Die Anfrage erscheint dort automatisch, sobald die App offen ist.";
     }
   } catch (caught) {
     setApprovalState("stopped", "Nicht gesendet", "Die Anfrage konnte nicht an deine App geschickt werden.");
@@ -1129,7 +1129,7 @@ async function pollAppApproval() {
       app.pendingLogin2FA = null;
     } else if (status === "denied") {
       stopAppApproval();
-      setApprovalState("stopped", "Anmeldung abgelehnt", "Die Anmeldung wurde in der Haviko-App abgelehnt. Warst du das nicht, ändere bitte dein Passwort.");
+      setApprovalState("stopped", "Anmeldung abgelehnt", "Die Anmeldung wurde in der haviko.-App abgelehnt. Warst du das nicht, ändere bitte dein Passwort.");
       app.pendingLogin2FA = { ...pending, denied: true };
       await dropPendingSession();
     } else if (status === "expired" || status === "missing") {
@@ -1190,7 +1190,7 @@ async function completeVerifiedLogin(session) {
   );
   if (isDeviceAccess) {
     await logout();
-    throw new Error("Gerätezugänge können sich nur in der Haviko-App anmelden.");
+    throw new Error("Gerätezugänge können sich nur in der haviko.-App anmelden.");
   }
 }
 
@@ -1346,7 +1346,7 @@ async function submitPasswordReset(event) {
 
 function showRegistrationSuccess(session) {
   saveLastRestaurant(session.restaurant_id);
-  document.title = "Einrichtung abgeschlossen | Haviko";
+  document.title = "Einrichtung abgeschlossen | haviko.";
   $("auth-title").textContent = "Einrichtung abgeschlossen";
   $("auth-subtitle").textContent = "Speichere deine Restaurantkennung.";
   $("register-done-name").textContent = session.restaurant_name;
@@ -1590,7 +1590,7 @@ function hidOverlay(html) {
   if (!o) { o = document.createElement("div"); o.id = "hid-overlay"; o.className = "hid-overlay"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); document.body.append(o); }
   document.body.classList.remove("is-booting");
   $("boot-shell")?.classList.add("hidden");
-  o.innerHTML = `<div class="hid-card"><div class="hid-brand"><img src="./assets/haviko-app-icon.png" alt="" width="36" height="36"><span>Haviko<span class="hv-capsule">ID</span></span></div>${html}</div>`;
+  o.innerHTML = `<div class="hid-card"><div class="hid-brand"><img src="./assets/haviko-app-icon.png" alt="" width="36" height="36"><span>haviko<span class="hv-dot">.</span><span class="hv-capsule">ID</span></span></div>${html}</div>`;
   o.classList.remove("hidden");
   return o;
 }
@@ -1602,7 +1602,7 @@ function hidBanner(text, kind = "info") {
   b.innerHTML = text;
 }
 function staffHint() {
-  hidBanner(`${ICON(HID_ICONS.key, 18)}<span>Anmeldung mit Restaurant-Zugang, zum Beispiel für Mitarbeiter. Inhaber nutzen am besten die <a href="${ID_LOGIN_URL}?from=business&next=${encodeURIComponent(LOGIN_URL)}">HAVIKO ID</a>.</span>`);
+  hidBanner(`${ICON(HID_ICONS.key, 18)}<span>Anmeldung mit Restaurant-Zugang, zum Beispiel für Mitarbeiter. Inhaber nutzen am besten die <a href="${ID_LOGIN_URL}?from=business&next=${encodeURIComponent(LOGIN_URL)}">haviko. ID</a>.</span>`);
 }
 function prefillLogin(code, username) {
   if (code) $("login-code").value = code;
@@ -1617,7 +1617,7 @@ function friendlyHid(e) {
   if (/ticket_invalid/.test(m)) return "Die Anmeldung ist abgelaufen. Bitte versuche es noch einmal.";
   if (/access_disabled/.test(m)) return "Dieser Zugang ist im Restaurant deaktiviert.";
   if (/rate_limited/.test(m)) return "Zu viele Versuche. Bitte warte ein paar Minuten.";
-  if (/not_linked|not_authorized/.test(m)) return "Dieses Restaurant ist nicht mit deiner HAVIKO ID verbunden.";
+  if (/not_linked|not_authorized/.test(m)) return "Dieses Restaurant ist nicht mit deiner haviko. ID verbunden.";
   return "Das hat nicht geklappt. Bitte versuche es erneut.";
 }
 // Einstieg ohne Restaurant-Sitzung. true = die HAVIKO-ID-Ansicht hat übernommen.
@@ -1633,7 +1633,7 @@ async function havikoIdEntry() {
   if (INITIAL_AUTH_MODE === "register") {
     sessionStorage.setItem("haviko-link-auto", "1");
     try { const p = await idRpc("my_haviko_id"); if (p?.email && $("register-email") && !$("register-email").value) $("register-email").value = p.email; } catch {}
-    hidBanner(`${ICON(HID_ICONS.link, 18)}<span>Dein neues Restaurant wird automatisch mit deiner HAVIKO ID verbunden.</span>`, "ok");
+    hidBanner(`${ICON(HID_ICONS.link, 18)}<span>Dein neues Restaurant wird automatisch mit deiner haviko. ID verbunden.</span>`, "ok");
     return false;
   }
   let data;
@@ -1644,7 +1644,7 @@ async function havikoIdEntry() {
   }
   const linked = data?.linked || [];
   if (sessionStorage.getItem("haviko-link-mode") === "1") {
-    hidBanner(`${ICON(HID_ICONS.link, 18)}<span>Melde dich einmal mit dem Restaurant-Zugang an. Danach ist dein Restaurant mit deiner HAVIKO ID verbunden.</span>`);
+    hidBanner(`${ICON(HID_ICONS.link, 18)}<span>Melde dich einmal mit dem Restaurant-Zugang an. Danach ist dein Restaurant mit deiner haviko. ID verbunden.</span>`);
     return false;
   }
   const wanted = readCookie("haviko_open_restaurant");
@@ -1657,9 +1657,9 @@ async function havikoIdEntry() {
 }
 function showRestaurantPicker(linked, suggestions) {
   const rows = linked.map((r, i) => `<button class="hid-row" data-open="${i}"><span class="hid-ri">${ICON(HID_ICONS.store)}</span><span class="hid-rt"><b>${escapeHTML(r.name)}</b><em>${escapeHTML(r.code)} · ${escapeHTML(r.username)}</em></span>${ICON(HID_ICONS.arrow, 18)}</button>`).join("");
-  const sugg = suggestions.map((r, i) => `<div class="hid-row static"><span class="hid-ri">${ICON(HID_ICONS.store)}</span><span class="hid-rt"><b>${escapeHTML(r.name)}</b><em>Gleiche E-Mail-Adresse wie deine HAVIKO ID</em></span><button class="primary" data-suggest="${i}">Verbinden</button></div>`).join("");
+  const sugg = suggestions.map((r, i) => `<div class="hid-row static"><span class="hid-ri">${ICON(HID_ICONS.store)}</span><span class="hid-rt"><b>${escapeHTML(r.name)}</b><em>Gleiche E-Mail-Adresse wie deine haviko. ID</em></span><button class="primary" data-suggest="${i}">Verbinden</button></div>`).join("");
   hidOverlay(`<h2>${linked.length ? "Welches Restaurant?" : "Restaurant verbinden"}</h2>
-    <p class="hid-muted">${linked.length ? "Wähle aus, welches Restaurant du in Haviko Business öffnen möchtest." : "Deine HAVIKO ID ist noch mit keinem Restaurant verbunden. Verbinde es einmal, danach öffnest du Haviko Business direkt."}</p>
+    <p class="hid-muted">${linked.length ? "Wähle aus, welches Restaurant du in haviko. Business öffnen möchtest." : "Deine haviko. ID ist noch mit keinem Restaurant verbunden. Verbinde es einmal, danach öffnest du haviko. Business direkt."}</p>
     ${rows ? `<div class="hid-list">${rows}</div>` : ""}
     ${sugg ? `<p class="hid-sub">Gefunden</p><div class="hid-list">${sugg}</div>` : ""}
     <div class="hid-list">
@@ -1667,7 +1667,7 @@ function showRestaurantPicker(linked, suggestions) {
       <button class="hid-row" id="hid-new"><span class="hid-ri">${ICON(HID_ICONS.plus)}</span><span class="hid-rt"><b>Neues Restaurant anlegen</b><em>Kostenlos starten</em></span>${ICON(HID_ICONS.arrow, 18)}</button>
     </div>
     <p class="hid-error hidden" id="hid-err" role="alert"></p>
-    <div class="hid-foot"><a href="${ACCOUNT_URL}">Zu HAVIKO Studio</a><a href="${LOGIN_URL}?kennung=1">Als Mitarbeiter anmelden</a></div>`);
+    <div class="hid-foot"><a href="${ACCOUNT_URL}">Zu haviko. Studio</a><a href="${LOGIN_URL}?kennung=1">Als Mitarbeiter anmelden</a></div>`);
   document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => openLinkedRestaurant(linked[Number(b.dataset.open)])));
   document.querySelectorAll("[data-suggest]").forEach((b) => b.addEventListener("click", async () => {
     b.disabled = true;
@@ -1682,12 +1682,12 @@ function showRestaurantPicker(linked, suggestions) {
   $("hid-link").addEventListener("click", () => {
     sessionStorage.setItem("haviko-link-mode", "1");
     closeHidOverlay(); switchAuth("login"); showAuth();
-    hidBanner(`${ICON(HID_ICONS.link, 18)}<span>Melde dich einmal mit dem Restaurant-Zugang an. Danach ist dein Restaurant mit deiner HAVIKO ID verbunden.</span>`);
+    hidBanner(`${ICON(HID_ICONS.link, 18)}<span>Melde dich einmal mit dem Restaurant-Zugang an. Danach ist dein Restaurant mit deiner haviko. ID verbunden.</span>`);
   });
   $("hid-new").addEventListener("click", () => { window.location.href = `${LOGIN_URL}?mode=register`; });
 }
 async function openLinkedRestaurant(r) {
-  hidOverlay(`<div class="hid-wait"><span class="hid-spin"></span><h2>${escapeHTML(r.name)}</h2><p class="hid-muted">Haviko Business wird geöffnet …</p></div>`);
+  hidOverlay(`<div class="hid-wait"><span class="hid-spin"></span><h2>${escapeHTML(r.name)}</h2><p class="hid-muted">haviko. Business wird geöffnet …</p></div>`);
   if (r.password_needed) { closeHidOverlay(); prefillLogin(r.code, r.username); hidBanner(`${ICON(HID_ICONS.key, 18)}<span>${friendlyHid("password_required")}</span>`); return true; }
   try {
     const ticket = await idRpc("create_business_handoff", { p_restaurant_id: r.restaurant_id });
@@ -1727,14 +1727,14 @@ async function offerHavikoIdLink() {
     finishLoginRedirect();
     return true;
   }
-  hidOverlay(`<span class="hid-badge">${ICON(HID_ICONS.link, 26)}</span><h2>Mit deiner HAVIKO ID verbinden?</h2>
-    <p class="hid-muted"><b>${escapeHTML(name)}</b> wird mit der HAVIKO ID <b>${escapeHTML(profile?.display_name || profile?.email || "")}</b>${profile?.display_name && profile?.email ? ` (${escapeHTML(profile.email)})` : ""} verbunden. Danach öffnest du Haviko Business, Website Builder und alle anderen Apps mit einer Anmeldung.</p>
-    <ul class="hid-points"><li>${ICON(HID_ICONS.check, 16)}Kennung, Benutzername und Passwort bleiben gültig</li><li>${ICON(HID_ICONS.check, 16)}Authenticator und App-Bestätigung bleiben aktiv</li><li>${ICON(HID_ICONS.check, 16)}Jederzeit in der HAVIKO ID wieder trennbar</li></ul>
+  hidOverlay(`<span class="hid-badge">${ICON(HID_ICONS.link, 26)}</span><h2>Mit deiner haviko. ID verbinden?</h2>
+    <p class="hid-muted"><b>${escapeHTML(name)}</b> wird mit der haviko. ID <b>${escapeHTML(profile?.display_name || profile?.email || "")}</b>${profile?.display_name && profile?.email ? ` (${escapeHTML(profile.email)})` : ""} verbunden. Danach öffnest du haviko. Business, Website Builder und alle anderen Apps mit einer Anmeldung.</p>
+    <ul class="hid-points"><li>${ICON(HID_ICONS.check, 16)}Kennung, Benutzername und Passwort bleiben gültig</li><li>${ICON(HID_ICONS.check, 16)}Authenticator und App-Bestätigung bleiben aktiv</li><li>${ICON(HID_ICONS.check, 16)}Jederzeit in der haviko. ID wieder trennbar</li></ul>
     <p class="hid-error hidden" id="hid-err" role="alert"></p>
     <button class="primary full" id="hid-yes">Verbinden</button><button class="quiet full" id="hid-no">Nicht jetzt</button>`);
   $("hid-yes").addEventListener("click", async () => {
     $("hid-yes").disabled = true; $("hid-yes").textContent = "Verbinde …";
-    try { await connect(); toast("Verbunden", `${name} ist jetzt mit deiner HAVIKO ID verbunden.`); setTimeout(finishLoginRedirect, 700); }
+    try { await connect(); toast("Verbunden", `${name} ist jetzt mit deiner haviko. ID verbunden.`); setTimeout(finishLoginRedirect, 700); }
     catch (e) { $("hid-err").textContent = friendlyHid(e); $("hid-err").classList.remove("hidden"); $("hid-yes").disabled = false; $("hid-yes").textContent = "Verbinden"; }
   });
   $("hid-no").addEventListener("click", () => { localStorage.setItem(`haviko-link-dismissed:${rid}`, "1"); finishLoginRedirect(); });
@@ -1792,7 +1792,7 @@ async function savePatch(patch, message = "Gespeichert") {
       await loadWorkspace(app.workspace.restaurantId);
       toast(
         "Daten wurden aktualisiert",
-        "Eine andere Haviko-Instanz war schneller. Der aktuelle Stand wurde neu geladen.",
+        "Eine andere haviko.-Instanz war schneller. Der aktuelle Stand wurde neu geladen.",
         "error"
       );
     } else {
@@ -1807,9 +1807,9 @@ function friendlyError(error) {
   const message = String(error?.message || "Unbekannter Fehler");
   if (message.includes("approval_required")) {
     if (String(error?.details || "").includes("second_factor")) {
-      return "Für dieses Konto ist eine zusätzliche Bestätigung aktiv. Melde dich auf login.haviko.de an und bestätige dort mit Code, Authenticator oder in der Haviko-App.";
+      return "Für dieses Konto ist eine zusätzliche Bestätigung aktiv. Melde dich auf login.haviko.de an und bestätige dort mit Code, Authenticator oder in der haviko.-App.";
     }
-    return "Dieses Konto ist auf einem anderen Gerät angemeldet. Melde dich auf login.haviko.de an und bestätige den Wechsel in der Haviko-App.";
+    return "Dieses Konto ist auf einem anderen Gerät angemeldet. Melde dich auf login.haviko.de an und bestätige den Wechsel in der haviko.-App.";
   }
   if (message.includes("Invalid restaurant credentials")) {
     return "Restaurantkennung, Name oder Passwort stimmen nicht.";
@@ -1818,7 +1818,7 @@ function friendlyError(error) {
     return "Anonyme Supabase-Anmeldung ist noch nicht aktiviert.";
   }
   if (message.includes("Failed to fetch")) {
-    return "Haviko konnte den Server nicht erreichen.";
+    return "haviko. konnte den Server nicht erreichen.";
   }
   if (message.includes("Access denied")) {
     return "Deine Rolle darf diese Aktion nicht ausführen.";
@@ -1842,7 +1842,7 @@ function friendlyError(error) {
     /is not an object|undefined is not a function|cannot read propert|failed to execute|unexpected token/i.test(message);
   if (looksLikeRawTechnicalError) {
     console.error("Unerwarteter Fehler:", error);
-    return "Etwas ist schiefgelaufen. Bitte lade die Seite neu und versuche es erneut. Falls es weiterhin nicht klappt, wende dich an den Haviko-Support.";
+    return "Etwas ist schiefgelaufen. Bitte lade die Seite neu und versuche es erneut. Falls es weiterhin nicht klappt, wende dich an den haviko.-Support.";
   }
   return message;
 }
@@ -1858,7 +1858,7 @@ function setSyncState(kind, text) {
 function blockOperationalAction() {
   toast(
     "Nur in der App",
-    "Bestellen, Platzieren, Bezahlen und Abschließen sind ausschließlich in der Haviko-App möglich. Das Web-Dashboard ist zur Ansicht und Verwaltung gedacht.",
+    "Bestellen, Platzieren, Bezahlen und Abschließen sind ausschließlich in der haviko.-App möglich. Das Web-Dashboard ist zur Ansicht und Verwaltung gedacht.",
     "error"
   );
   return true;
@@ -1877,7 +1877,7 @@ function toast(title, message, type = "success") {
 }
 
 function showAuth() {
-  document.title = "Anmelden | Haviko";
+  document.title = "Anmelden | haviko.";
   document.body.classList.remove("is-booting");
   $("boot-shell")?.classList.add("hidden");
   $("verify-shell")?.classList.add("hidden");
@@ -1888,7 +1888,7 @@ function showAuth() {
 }
 
 function showWorkspace() {
-  document.title = "Dashboard | Haviko";
+  document.title = "Dashboard | haviko.";
   document.body.classList.remove("is-booting");
   $("boot-shell")?.classList.add("hidden");
   $("verify-shell")?.classList.add("hidden");
@@ -1977,7 +1977,7 @@ function navigate(routeID) {
 
 function render() {
   const route = routes.find((item) => item.id === app.route);
-  $("page-title").textContent = route?.title || "Haviko";
+  $("page-title").textContent = route?.title || "haviko.";
   switch (app.route) {
     case "tables": renderTables(); break;
     case "orders": renderOrders(); break;
@@ -2037,7 +2037,7 @@ function renderOverview() {
     </div>
     <div class="split-layout">
       <section class="section">
-        <header class="section-header"><div><h2>Heute im Betrieb</h2><span>Live aus Haviko</span></div></header>
+        <header class="section-header"><div><h2>Heute im Betrieb</h2><span>Live aus haviko.</span></div></header>
         <div class="section-body">
           ${activities.length ? `
             <div class="activity-list">${activities.map((item) => `
@@ -2608,7 +2608,7 @@ function renderAnalytics() {
   });
   const topProducts = Object.entries(productSales).sort((a, b) => b[1] - a[1]).slice(0, 8);
   $("view").innerHTML = `
-    <div class="page-tools"><div><h2>Betriebsstatistik</h2><p>Aus den synchronisierten Haviko-Vorgängen.</p></div></div>
+    <div class="page-tools"><div><h2>Betriebsstatistik</h2><p>Aus den synchronisierten haviko.-Vorgängen.</p></div></div>
     <div class="metric-grid">
       ${metric("Erfasster Umsatz", formatCurrency(revenue || tableRevenue), `${payments.length} Zahlungen`)}
       ${metric("Reservierungsgäste", String(reservationGuests), `${app.data.reservations.length} Buchungen`)}
@@ -2806,7 +2806,7 @@ function renderSettings() {
       <section class="section">
         <header class="section-header"><h2>Geräte, Stationen & Drucker</h2></header>
         <div class="section-body">
-          <p>Gerätezugänge werden im Team-Bereich verwaltet und ausschließlich in der Haviko-App angemeldet.</p>
+          <p>Gerätezugänge werden im Team-Bereich verwaltet und ausschließlich in der haviko.-App angemeldet.</p>
           <p class="field-hint">Kassen öffnen Tische und Theke. Digitale Stationsdisplays zeigen nur die Aufträge ihrer zugewiesenen Station. Klassische Bondrucker besitzen keinen Mitarbeiterzugang.</p>
         </div>
       </section>
@@ -2985,7 +2985,7 @@ function useCurrentBusinessLocation() {
   );
 }
 
-function openModal({ eyebrow = "Haviko", title, body, footer = "" }) {
+function openModal({ eyebrow = "haviko.", title, body, footer = "" }) {
   $("modal-eyebrow").textContent = eyebrow;
   $("modal-title").textContent = title;
   $("modal-body").innerHTML = body;
@@ -3038,7 +3038,7 @@ function openTable(tableID) {
     ${table.status === "besetzt" ? `
       <div class="review-block"><strong>Laufender Umsatz: ${formatCurrency(total)}</strong></div>
     ` : ""}
-    <p class="modal-note">Platzieren, Bestellen, Bezahlen und Abschließen sind ausschließlich in der Haviko-App möglich. Das Web-Dashboard zeigt den Status nur an.</p>
+    <p class="modal-note">Platzieren, Bestellen, Bezahlen und Abschließen sind ausschließlich in der haviko.-App möglich. Das Web-Dashboard zeigt den Status nur an.</p>
   `;
   openModal({ eyebrow: table.area, title: table.number ? `${table.name} · ${table.number}` : table.name, body });
 }
@@ -3593,7 +3593,7 @@ function openMemberEditor(memberID = null) {
         ${member
           ? `<label class="field"><span>Neues Passwort (optional)</span><input id="member-password" type="password" minlength="8" autocomplete="new-password"></label>`
           : `<label class="field"><span>E-Mail</span><input id="member-email" type="email" inputmode="email" autocomplete="off" maxlength="254" required placeholder="name@beispiel.de"></label>
-             <p class="field-hint">Das Teammitglied bekommt einen Einladungscode per E-Mail und legt sein Passwort selbst fest. Dabei entsteht seine HAVIKO ID oder sein bestehendes Konto wird verbunden.</p>`}
+             <p class="field-hint">Das Teammitglied bekommt einen Einladungscode per E-Mail und legt sein Passwort selbst fest. Dabei entsteht seine haviko. ID oder sein bestehendes Konto wird verbunden.</p>`}
         <label class="field"><span>Telefon</span><input id="member-phone" type="tel" value="${escapeHTML(member?.phone || "")}"></label>
         <p class="field-hint">Der Name ist gleichzeitig der eindeutige Anmeldename. Groß- und Kleinschreibung werden nicht unterschieden. Passwörter werden ausschließlich als sicherer Hash gespeichert.</p>
         <div id="member-permission-editor">${permissionEditorHTML(member, role)}</div>
@@ -3956,7 +3956,7 @@ function openStationEditor(stationID = null) {
 
 function openAccountMenu() {
   openModal({
-    eyebrow: roleTitles[app.workspace.role] || "Haviko",
+    eyebrow: roleTitles[app.workspace.role] || "haviko.",
     title: app.data.restaurantName,
     body: `
       <div class="detail-list">
@@ -3964,7 +3964,7 @@ function openAccountMenu() {
         <div><span>Angemeldet als</span><strong>${escapeHTML(app.workspace.displayName || app.workspace.username)}</strong></div>
         <div><span>Anmeldename</span><strong>${escapeHTML(app.workspace.username)}</strong></div>
       </div>
-      <p class="modal-note">Geräte- und Druckerzugänge werden aus Sicherheitsgründen ausschließlich in der Haviko App verwendet.</p>`,
+      <p class="modal-note">Geräte- und Druckerzugänge werden aus Sicherheitsgründen ausschließlich in der haviko.-App verwendet.</p>`,
     footer: `
       <button class="secondary" type="button" data-modal-action="copy-code">Kennung kopieren</button>
       <button class="danger" type="button" data-modal-action="logout">Abmelden</button>`
@@ -4187,7 +4187,7 @@ function showInvitationShell() {
   $("invite-error").classList.add("hidden");
   $("invite-form").reset();
   $("invite-shell").classList.remove("hidden");
-  document.title = "Einladung annehmen | Haviko";
+  document.title = "Einladung annehmen | haviko.";
   setTimeout(() => $("invite-code")?.focus(), 50);
 }
 
@@ -4199,11 +4199,11 @@ function hideInvitationShell() {
 
 function invitationHavikoText(status) {
   switch (status) {
-    case "created": return "Deine HAVIKO ID wurde mit deiner E-Mail-Adresse angelegt und mit dem Restaurant verbunden. Damit meldest du dich künftig per E-Mail-Code an.";
+    case "created": return "Deine haviko. ID wurde mit deiner E-Mail-Adresse angelegt und mit dem Restaurant verbunden. Damit meldest du dich künftig per E-Mail-Code an.";
     case "linked":
-    case "already_linked": return "Das Restaurant ist jetzt mit deiner HAVIKO ID verbunden. Du kannst dich mit „Mit HAVIKO ID anmelden“ anmelden.";
-    case "unconfirmed": return "Zu deiner E-Mail-Adresse gibt es eine HAVIKO ID, die noch nicht bestätigt ist. Melde dich einmal mit E-Mail-Code an, dann wird das Restaurant automatisch verbunden.";
-    case "conflict": return "Deine HAVIKO ID ist in diesem Restaurant schon mit einem anderen Zugang verbunden. Melde dich mit Restaurant-Kennung, Benutzername und Passwort an.";
+    case "already_linked": return "Das Restaurant ist jetzt mit deiner haviko. ID verbunden. Du kannst dich mit „Mit haviko. ID anmelden“ anmelden.";
+    case "unconfirmed": return "Zu deiner E-Mail-Adresse gibt es eine haviko. ID, die noch nicht bestätigt ist. Melde dich einmal mit E-Mail-Code an, dann wird das Restaurant automatisch verbunden.";
+    case "conflict": return "Deine haviko. ID ist in diesem Restaurant schon mit einem anderen Zugang verbunden. Melde dich mit Restaurant-Kennung, Benutzername und Passwort an.";
     default: return "";
   }
 }
@@ -4240,7 +4240,7 @@ async function submitInvitation(event) {
     $("invite-done-username").textContent = body.username || "–";
     const courier = body.role === "delivery";
     $("invite-done-message").textContent = courier
-      ? `Dein Passwort ist gespeichert. Melde dich jetzt in der App HAVIKO Kurier bei ${body.restaurantName || "deinem Restaurant"} an.`
+      ? `Dein Passwort ist gespeichert. Melde dich jetzt in der App haviko. Kurier bei ${body.restaurantName || "deinem Restaurant"} an.`
       : `Dein Passwort ist gespeichert. Du gehörst jetzt zum Team von ${body.restaurantName || "deinem Restaurant"}.`;
     $("invite-done-haviko").textContent = invitationHavikoText(body.havikoId);
     $("invite-login").classList.toggle("hidden", courier);
@@ -4248,7 +4248,7 @@ async function submitInvitation(event) {
     $("invite-step-form").classList.add("hidden");
     $("invite-step-done").classList.remove("hidden");
   } catch (caught) {
-    fail(/fetch|network/i.test(String(caught?.message)) ? "Haviko konnte den Server nicht erreichen." : "Das hat nicht geklappt. Bitte versuche es erneut.");
+    fail(/fetch|network/i.test(String(caught?.message)) ? "haviko. konnte den Server nicht erreichen." : "Das hat nicht geklappt. Bitte versuche es erneut.");
   } finally {
     button.disabled = false;
     button.textContent = "Einladung annehmen";
@@ -4385,7 +4385,7 @@ async function login(event) {
         return;
       }
       if (accessStatus === "rejected") {
-        throw new Error("Dieses Restaurant konnte nicht freigeschaltet werden. Bitte kontaktiere den Haviko-Support.");
+        throw new Error("Dieses Restaurant konnte nicht freigeschaltet werden. Bitte kontaktiere den haviko.-Support.");
       }
     } catch (statusError) {
       if (statusError instanceof Error && statusError.message.includes("Support")) throw statusError;
@@ -4442,7 +4442,7 @@ async function login(event) {
     );
     if (isDeviceAccess) {
       await logout();
-      throw new Error("Gerätezugänge können sich nur in der Haviko-App anmelden.");
+      throw new Error("Gerätezugänge können sich nur in der haviko.-App anmelden.");
     }
   } catch (caught) {
     error.textContent = friendlyError(caught);
@@ -4491,7 +4491,7 @@ async function register(event) {
       emailAvailable = await rpc("is_email_available", { p_email: setup.email });
     }
     if (!emailAvailable) {
-      throw new Error("Mit dieser E-Mail-Adresse ist bereits ein Restaurant registriert. Melde dich mit deiner HAVIKO ID an oder nutze eine andere Adresse.");
+      throw new Error("Mit dieser E-Mail-Adresse ist bereits ein Restaurant registriert. Melde dich mit deiner haviko. ID an oder nutze eine andere Adresse.");
     }
     const legalBundle = await fetchLegalBundle();
     const rows = await rpc("create_restaurant_account", {
@@ -4679,7 +4679,7 @@ async function logout() {
 
 function switchAuth(mode) {
   const loginMode = mode === "login";
-  document.title = loginMode ? "Anmelden | Haviko" : "Restaurant erstellen | Haviko";
+  document.title = loginMode ? "Anmelden | haviko." : "Restaurant erstellen | haviko.";
   $("login-form").classList.toggle("hidden", !loginMode);
   $("register-form").classList.toggle("hidden", loginMode);
   $("login-tab").classList.toggle("selected", loginMode);

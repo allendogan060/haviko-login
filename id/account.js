@@ -28,63 +28,63 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 /* ---------- Herkunft ---------- */
 const CONTEXTS = {
   builder: {
-    product: "Website Builder", eyebrow: "HAVIKO Websites",
+    product: "Website Builder", eyebrow: "haviko. Websites",
     title: "Deine Website, in Minuten online",
-    text: "Melde dich mit deiner HAVIKO ID an, um Websites zu erstellen und zu verwalten.",
+    text: "Melde dich mit deiner haviko. ID an, um Websites zu erstellen und zu verwalten.",
     next: "https://builder.haviko.de/", register: "personal", app: "builder"
   },
   websites: {
-    product: "HAVIKO", eyebrow: "HAVIKO",
+    product: "haviko.", eyebrow: "haviko.",
     title: "Ein Konto für alles",
-    text: "Mit deiner HAVIKO ID nutzt du Websites, Domains und alle Haviko-Apps.",
+    text: "Mit deiner haviko. ID nutzt du Websites, Domains und alle haviko.-Apps.",
     next: "https://haviko.de/", register: "personal", app: "websites"
   },
   business: {
-    product: "Haviko Business", eyebrow: "Gastronomie",
+    product: "haviko. Business", eyebrow: "Gastronomie",
     title: "Dein Restaurant. In einer App.",
-    text: "Melde dich mit deiner HAVIKO ID an. Danach öffnest du Haviko Business, deine Website und alle weiteren Apps ohne neue Anmeldung.",
+    text: "Melde dich mit deiner haviko. ID an. Danach öffnest du haviko. Business, deine Website und alle weiteren Apps ohne neue Anmeldung.",
     next: "https://login.haviko.de/", register: "personal", app: "business", kennung: true
   },
   gastportal: {
-    product: "Haviko Gastportal", eyebrow: "Für Gäste",
+    product: "haviko. Gastportal", eyebrow: "Für Gäste",
     title: "Bestellen, reservieren, Punkte sammeln",
-    text: "Mit deiner HAVIKO ID bestellst und reservierst du bei allen Haviko-Restaurants.",
+    text: "Mit deiner haviko. ID bestellst und reservierst du bei allen haviko.-Restaurants.",
     next: "https://gastportal.haviko.de/", register: "personal", app: "gastportal"
   },
   haviki: {
-    product: "HAVIKO Haviki", eyebrow: "HAVIKO Haviki",
+    product: "haviko. Haviki", eyebrow: "haviko. Haviki",
     title: "Dein KI-Assistent",
-    text: "Melde dich mit deiner HAVIKO ID an. Deine Chats, Ideen und Ziele sind dann in allen HAVIKO Apps für dich da.",
+    text: "Melde dich mit deiner haviko. ID an. Deine Chats, Ideen und Ziele sind dann in allen haviko.-Apps für dich da.",
     next: "https://ai.haviko.de/", register: "personal", app: "account"
   },
   domains: {
-    product: "HAVIKO Domains", eyebrow: "HAVIKO Domains",
+    product: "haviko. Domains", eyebrow: "haviko. Domains",
     title: "Deine eigene Adresse im Netz",
     text: "Melde dich an, um Domains zu verbinden und zu verwalten.",
     next: "https://builder.haviko.de/", register: "personal", app: "domains"
   },
   team: {
-    product: "Haviko Team", eyebrow: "HAVIKO for Business",
+    product: "haviko. Team", eyebrow: "haviko. Business",
     title: "Dein Arbeitsplatz. In einer App.",
-    text: "Melde dich mit deiner HAVIKO ID an. Danach öffnet sich Haviko Team mit deinem Restaurant.",
+    text: "Melde dich mit deiner haviko. ID an. Danach öffnet sich haviko. Team mit deinem Restaurant.",
     next: null, register: "personal", app: "team"
   },
   kurier: {
-    product: "Haviko Kurier", eyebrow: "HAVIKO for Business",
+    product: "haviko. Kurier", eyebrow: "haviko. Business",
     title: "Deine Touren. In einer App.",
-    text: "Melde dich mit deiner HAVIKO ID an. Danach öffnet sich Haviko Kurier mit deinem Restaurant.",
+    text: "Melde dich mit deiner haviko. ID an. Danach öffnet sich haviko. Kurier mit deinem Restaurant.",
     next: null, register: "personal", app: "kurier"
   },
   account: {
-    product: "HAVIKO ID", eyebrow: "HAVIKO ID",
+    product: "haviko. ID", eyebrow: "haviko. ID",
     title: "Ein Konto. Alle Apps.",
-    text: "Verwalte deine HAVIKO ID, deine Apps und deine Sicherheit an einem Ort.",
+    text: "Verwalte deine haviko. ID, deine Apps und deine Sicherheit an einem Ort.",
     next: null, register: "personal", app: "account"
   },
   studio: {
-    product: "HAVIKO Studio", eyebrow: "HAVIKO Studio",
+    product: "haviko. Studio", eyebrow: "haviko. Studio",
     title: "Alle Apps. Ein Konto.",
-    text: "Melde dich mit deiner HAVIKO ID an. In HAVIKO Studio findest du alle Apps, Pakete und dein Konto.",
+    text: "Melde dich mit deiner haviko. ID an. In haviko. Studio findest du alle Apps, Pakete und dein Konto.",
     next: STUDIO_URL, register: "personal", app: "account"
   }
 };
@@ -95,7 +95,7 @@ const params = new URLSearchParams(location.search);
    Nach der Anmeldung gibt es einen Einmal-Code (create_haviko_app_handoff) und es geht zurück in die App:
    haviko://haviko-id?code=..&state=.. Ohne den geheimen verifier der App ist der Code wertlos. */
 const HANDOFF_KEY = "haviko-id-handoff";
-const HANDOFF_APPS = { business: "Haviko Business", team: "Haviko Team", kurier: "Haviko Kurier", studio: "HAVIKO Studio", gastportal: "Haviko Gastportal", haviki: "HAVIKO Haviki" };
+const HANDOFF_APPS = { business: "haviko. Business", team: "haviko. Team", kurier: "haviko. Kurier", studio: "haviko. Studio", gastportal: "haviko. Gastportal", haviki: "haviko. Haviki" };
 const handoff = (() => {
   const app = params.get("app"), challenge = params.get("handoff"), st = params.get("state");
   if (app && challenge && st) {
@@ -305,16 +305,16 @@ const P = {
 for (const [k, v] of Object.entries(PRODUCT_ICONS)) if (!P[k]) P[k] = v;
 const icon = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 const APPS = {
-  business: ["Haviko Business", "fork", "https://login.haviko.de/"],
-  team: ["Haviko Team", "team", "https://team.haviko.de/"],
-  kurier: ["Haviko Kurier", "bike", "https://kurier.haviko.de/"],
-  kiosk: ["Haviko Kiosk", "tablet", null],
-  gastportal: ["Haviko Gastportal", "bag", "https://gastportal.haviko.de/"],
-  direkt: ["Haviko Direkt", "monitor", "https://direkt.haviko.de/"],
+  business: ["haviko. Business", "fork", "https://login.haviko.de/"],
+  team: ["haviko. Team", "team", "https://team.haviko.de/"],
+  kurier: ["haviko. Kurier", "bike", "https://kurier.haviko.de/"],
+  kiosk: ["haviko. Kiosk", "tablet", null],
+  gastportal: ["haviko. Gastportal", "bag", "https://gastportal.haviko.de/"],
+  direkt: ["haviko. Direkt", "monitor", "https://direkt.haviko.de/"],
   builder: ["Website Builder", "layout", "https://builder.haviko.de/"],
-  websites: ["HAVIKO Websites", "globe", "https://websites.haviko.de/"],
-  domains: ["HAVIKO Domains", "at", "https://domains.haviko.de/"],
-  account: ["HAVIKO Studio", "user", null]
+  websites: ["haviko. Websites", "globe", "https://websites.haviko.de/"],
+  domains: ["haviko. Domains", "at", "https://domains.haviko.de/"],
+  account: ["haviko. Studio", "user", null]
 };
 // Echte App-Icons der Gastro-Apps (aus den iOS-Apps). Pfad relativ zu dieser Datei, damit studio.haviko.de
 // und login.haviko.de/id/ dieselben Bilder laden.
@@ -335,7 +335,7 @@ const friendly = (e) => {
   const m = String(e?.message || e);
   if (/rate|seconds|security purposes/i.test(m)) return "Bitte warte kurz, bevor du einen neuen Code anforderst.";
   if (/expired|invalid|otp/i.test(m)) return "Der Code ist falsch oder abgelaufen.";
-  if (/signups not allowed|not found|user not/i.test(m)) return "Zu dieser E-Mail gibt es noch keine HAVIKO ID. Erstelle ein Konto.";
+  if (/signups not allowed|not found|user not/i.test(m)) return "Zu dieser E-Mail gibt es noch keine haviko. ID. Erstelle ein Konto.";
   if (/email/i.test(m) && /valid/i.test(m)) return "Bitte gib eine gültige E-Mail-Adresse ein.";
   return m;
 };
@@ -499,7 +499,7 @@ async function finishGoogle() {
   if (saved.mode === "link") {
     if (error) return { link: "google", error: /access_denied|cancel/i.test(error) ? "Das Verbinden wurde abgebrochen." : "Google konnte nicht verbunden werden. Bitte versuche es noch einmal." };
     if (Date.now() - saved.t > 15 * 60 * 1000) return { link: "google", error: "Das Verbinden ist abgelaufen. Bitte versuche es noch einmal." };
-    if (!(await ensureSession())) return { link: "google", error: "Bitte melde dich zuerst mit deiner HAVIKO ID an." };
+    if (!(await ensureSession())) return { link: "google", error: "Bitte melde dich zuerst mit deiner haviko. ID an." };
     try {
       // Direkt mit der bestehenden Sitzung verbinden (geht ohne "Manual linking"); die dabei neu angelegte Sitzung endet sofort
       const extra = await authReq("POST", "token?grant_type=id_token", { provider: "google", id_token: token, nonce: saved.nonce, link_identity: true }, state.session.access_token);
@@ -521,12 +521,12 @@ async function finishGoogle() {
 
 /* ---------- Anmelden / Konto erstellen ---------- */
 function shell(panel) {
-  document.title = state.mode === "register" ? "Konto erstellen · HAVIKO" : "Anmelden · HAVIKO";
+  document.title = state.mode === "register" ? "Konto erstellen · haviko." : "Anmelden · haviko.";
   app().innerHTML = `<main class="auth">
     <section class="brand">
-      <a class="logo" href="https://haviko.de/" aria-label="haviko"><img class="wm" src="./haviko-wordmark-white.svg?v=1" alt="haviko" width="111" height="28"><span><span class="capsule">${esc(ctx.product === "HAVIKO" ? "ID" : ctx.product.replace(/^Haviko |^HAVIKO /, ""))}</span></span></a>
+      <a class="logo" href="https://haviko.de/" aria-label="haviko."><img class="wm" src="./haviko-wordmark-white.svg?v=3" alt="haviko." width="120" height="28"><span><span class="capsule">${esc(ctx.product === "haviko." ? "ID" : ctx.product.replace(/^(?:haviko\.|Haviko|HAVIKO) /, ""))}</span></span></a>
       <div><p class="eyebrow">${esc(ctx.eyebrow)}</p><h1>${esc(ctx.title)}</h1><p class="lead">${esc(ctx.text)}</p></div>
-      <ul class="points"><li>${icon("shield", 16)}Anmelden mit Code oder Passwort</li><li>${icon("user", 16)}Eine HAVIKO ID für alle Apps</li></ul>
+      <ul class="points"><li>${icon("shield", 16)}Anmelden mit Code oder Passwort</li><li>${icon("user", 16)}Eine haviko. ID für alle Apps</li></ul>
     </section>
     <section class="panel"><div class="card">${panel}</div></section>
   </main>`;
@@ -536,7 +536,7 @@ function renderLogin() {
   state.mode = "login";
   shell(`
     <p class="eyebrow dark">${esc(ctx.product)}</p>
-    <h2>Mit HAVIKO ID anmelden</h2>
+    <h2>Mit haviko. ID anmelden</h2>
     <div id="oauth" class="oauth-slot"></div>
     <form id="f" novalidate>
       <label class="field">E-Mail-Adresse<input id="email" type="email" autocomplete="email" inputmode="email" required value="${esc(state.email)}"></label>
@@ -545,7 +545,7 @@ function renderLogin() {
     </form>
     <button class="secondary block pw-alt" id="toPassword" type="button">${icon("lock", 18)}Mit Passwort anmelden</button>
     ${ctx.kennung && !handoff ? `<div class="divider"><span>oder</span></div><a class="secondary block" href="${LOGIN_URL}?kennung=1">${icon("key", 18)}Als Mitarbeiter mit Restaurantkennung anmelden</a>` : ""}
-    <div class="switch">Noch keine HAVIKO ID? <button class="link" id="toRegister" type="button">Konto erstellen</button></div>`);
+    <div class="switch">Noch keine haviko. ID? <button class="link" id="toRegister" type="button">Konto erstellen</button></div>`);
   $("f").onsubmit = (e) => { e.preventDefault(); requestCode(false); };
   $("toRegister").onclick = renderRegister;
   $("toPassword").onclick = () => { state.email = $("email").value.trim().toLowerCase(); renderPassword(); };
@@ -559,8 +559,8 @@ function renderRegister() {
   shell(`
     <button class="back" id="back" type="button">${icon("back", 18)}Zurück</button>
     <p class="eyebrow dark">${esc(ctx.product)}</p>
-    <h2>HAVIKO ID erstellen</h2>
-    <p class="muted">${ctxKey === "business" ? "Zuerst dein persönliches Konto, danach legst du dein Restaurant an. Mit einer Anmeldung nutzt du dann Haviko Business, Websites und alle weiteren Apps." : "Ein persönliches Konto für Websites, Domains, das Gastportal und alle weiteren Haviko-Dienste. Kostenlos."}</p>
+    <h2>haviko. ID erstellen</h2>
+    <p class="muted">${ctxKey === "business" ? "Zuerst dein persönliches Konto, danach legst du dein Restaurant an. Mit einer Anmeldung nutzt du dann haviko. Business, Websites und alle weiteren Apps." : "Ein persönliches Konto für Websites, Domains, das Gastportal und alle weiteren haviko.-Dienste. Kostenlos."}</p>
     <label class="check"><input id="terms" type="checkbox" required><span>Ich akzeptiere die <a href="https://haviko.de/nutzungsbedingungen/" target="_blank" rel="noopener">Nutzungsbedingungen</a> und habe die <a href="https://haviko.de/datenschutz/" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.</span></label>
     <div id="oauth" class="oauth-slot"></div>
     <form id="f" novalidate>
@@ -569,7 +569,7 @@ function renderRegister() {
       <button class="primary" id="go" type="submit">Konto erstellen</button>
       <p class="err" id="err" role="alert"></p>
     </form>
-    <div class="switch">Schon eine HAVIKO ID? <button class="link" id="toLogin" type="button">Anmelden</button></div>`);
+    <div class="switch">Schon eine haviko. ID? <button class="link" id="toLogin" type="button">Anmelden</button></div>`);
   $("back").onclick = renderLogin;
   $("toLogin").onclick = renderLogin;
   $("f").onsubmit = (e) => { e.preventDefault(); requestCode(true); };
@@ -699,11 +699,11 @@ function sfFallbacks() {
   return list;
 }
 function sfSub(m) {
-  if (m === "approval") return "Mit HAVIKO Studio auf einem deiner Geräte";
+  if (m === "approval") return "Mit haviko. Studio auf einem deiner Geräte";
   if (m === "totp") return "6-stelliger Code aus deiner App";
   if (m === "backup") return "Einer deiner gespeicherten Codes";
   if (m === "email_code") return `Wir schicken dir einen Code an ${sf.fb?.email_hint || "deine E-Mail-Adresse"}`;
-  return "Das Passwort deiner HAVIKO ID";
+  return "Das Passwort deiner haviko. ID";
 }
 async function sfChooser() {
   sfStop();
@@ -724,7 +724,7 @@ async function sfChooser() {
     box.className = "sf-none";
     box.innerHTML = `<div class="sf-none-ic">${icon("help", 22)}</div>
       <p class="sf-none-t">Keine weitere Möglichkeit eingerichtet</p>
-      <p class="muted">Unser Support hilft dir gern weiter: <a class="link" href="mailto:support@haviko.de?subject=${encodeURIComponent("Anmeldung bei meiner HAVIKO ID")}">support@haviko.de</a></p>
+      <p class="muted">Unser Support hilft dir gern weiter: <a class="link" href="mailto:support@haviko.de?subject=${encodeURIComponent("Anmeldung bei meiner haviko. ID")}">support@haviko.de</a></p>
       <p class="muted small">Tipp für später: Richte unter Anmeldung und Sicherheit eine Authenticator-App ein und bewahre deine Backup-Codes an einem sicheren Ort auf. Dann kommst du auch ohne dein anderes Gerät jederzeit an dein Konto.</p>`;
     return;
   }
@@ -735,7 +735,7 @@ function sfShow(method) {
   sfStop();
   if (sf.req && sf.s && method !== "approval") { rpcWith(sf.s.access_token, "cancel_my_haviko_login_request", { p_id: sf.req.id }).catch(() => {}); sf.req = null; }
   sf.method = method;
-  const lead = sf.extra.recovery ? "Bevor du ein neues Passwort festlegst, bestätige bitte, dass du es bist." : "Deine HAVIKO ID ist zusätzlich geschützt. Bestätige diese Anmeldung.";
+  const lead = sf.extra.recovery ? "Bevor du ein neues Passwort festlegst, bestätige bitte, dass du es bist." : "Deine haviko. ID ist zusätzlich geschützt. Bestätige diese Anmeldung.";
   shell(`
     <p class="eyebrow dark">${esc(ctx.product)}</p>
     <h2>Anmeldung bestätigen</h2>
@@ -762,7 +762,7 @@ async function sfApproval() {
     const many = Number(r.approvers) > 1;
     box.innerHTML = `
       <div class="sf-number" role="img" aria-label="Zahl ${esc(r.number)}">${esc(r.number)}</div>
-      <p class="sf-text">Öffne HAVIKO Studio auf ${many ? "einem deiner anderen Geräte" : "deinem anderen Gerät"} und tippe dort auf diese Zahl.</p>
+      <p class="sf-text">Öffne haviko. Studio auf ${many ? "einem deiner anderen Geräte" : "deinem anderen Gerät"} und tippe dort auf diese Zahl.</p>
       <p class="sf-status"><span class="sf-dot" aria-hidden="true"></span><span>Warte auf Bestätigung</span><span class="sf-time" id="sftime"></span></p>
       <p class="err" id="err" role="alert"></p>`;
     sfCountdown();
@@ -929,7 +929,7 @@ function sfPassword() {
   $("sfbody").innerHTML = `
     <form id="sff" novalidate>
       <input type="email" autocomplete="username" value="${esc(state.email || sf.s?.user?.email || "")}" hidden>
-      <label class="field">Passwort deiner HAVIKO ID<span class="pw"><input id="sfpw" type="password" autocomplete="current-password" maxlength="${PW_MAX}" required>${eyeBtn("sfeye")}</span></label>
+      <label class="field">Passwort deiner haviko. ID<span class="pw"><input id="sfpw" type="password" autocomplete="current-password" maxlength="${PW_MAX}" required>${eyeBtn("sfeye")}</span></label>
       <button class="primary" id="sfgo" type="submit">Bestätigen</button>
       <p class="err" id="err" role="alert"></p>
     </form>`;
@@ -1005,7 +1005,7 @@ function renderPassword() {
       <p class="err" id="err" role="alert"></p>
     </form>
     <div class="pw-links"><button class="link" id="forgot" type="button">Passwort vergessen?</button><button class="link" id="toCode" type="button">Code per E-Mail</button></div>
-    <div class="switch">Noch keine HAVIKO ID? <button class="link" id="toRegister" type="button">Konto erstellen</button></div>`);
+    <div class="switch">Noch keine haviko. ID? <button class="link" id="toRegister" type="button">Konto erstellen</button></div>`);
   bindEye("eye", ["pw"]);
   $("back").onclick = renderLogin;
   $("toCode").onclick = () => { state.email = $("email").value.trim().toLowerCase(); renderLogin(); };
@@ -1043,7 +1043,7 @@ function renderForgot(msg = "") {
     <button class="back" id="back" type="button">${icon("back", 18)}Zurück</button>
     <p class="eyebrow dark">${esc(ctx.product)}</p>
     <h2>Passwort zurücksetzen</h2>
-    <p class="muted">Gib die E-Mail-Adresse deiner HAVIKO ID ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.</p>
+    <p class="muted">Gib die E-Mail-Adresse deiner haviko. ID ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.</p>
     <form id="f" novalidate>
       <label class="field">E-Mail-Adresse<input id="email" type="email" autocomplete="email" inputmode="email" required value="${esc(state.email)}"></label>
       <button class="primary" id="go" type="submit">Link senden</button>
@@ -1078,7 +1078,7 @@ function renderForgotSent() {
   shell(`
     <div class="sent-ic">${icon("sfMail", 26)}</div>
     <h2>Schau in dein Postfach</h2>
-    <p class="muted">Wenn es zu <b>${esc(state.email)}</b> eine HAVIKO ID gibt, bekommst du gleich eine E-Mail mit einem Link. Öffne ihn auf diesem Gerät in diesem Browser.</p>
+    <p class="muted">Wenn es zu <b>${esc(state.email)}</b> eine haviko. ID gibt, bekommst du gleich eine E-Mail mit einem Link. Öffne ihn auf diesem Gerät in diesem Browser.</p>
     <p class="muted small">Keine E-Mail da? Schau auch im Spam-Ordner nach.</p>
     <div class="switch"><button class="link" id="again" type="button">Neuen Link senden</button></div>`);
   $("again").onclick = () => renderForgot();
@@ -1141,7 +1141,7 @@ function passwordUpdateError(e) {
 }
 function renderNewPassword() {
   shell(`
-    <p class="eyebrow dark">HAVIKO ID</p>
+    <p class="eyebrow dark">haviko. ID</p>
     <h2>Neues Passwort festlegen</h2>
     <p class="muted">Mindestens ${PW_MIN} Zeichen. Nach dem Speichern wirst du auf deinen anderen Geräten abgemeldet.</p>
     <form id="f" novalidate>
@@ -1194,9 +1194,9 @@ const LINK = LOGIN_HOST || DEMO ? params.get("link") : null;
 function linkErrorText(e, name) {
   const m = `${e?.code || ""} ${e?.message || ""}`;
   if (/manual_linking_disabled|manual linking/i.test(m)) return `${name} kann gerade nicht verbunden werden. Bitte versuche es später noch einmal.`;
-  if (/another user/i.test(m)) return `Dieses ${name}-Konto gehört schon zu einer anderen HAVIKO ID.`;
-  if (/identity_already_exists|already linked/i.test(m)) return `Dieses ${name}-Konto ist bereits mit deiner HAVIKO ID verbunden.`;
-  if (/email_exists|already registered/i.test(m)) return `Die E-Mail-Adresse dieses ${name}-Kontos gehört schon zu einer anderen HAVIKO ID.`;
+  if (/another user/i.test(m)) return `Dieses ${name}-Konto gehört schon zu einer anderen haviko. ID.`;
+  if (/identity_already_exists|already linked/i.test(m)) return `Dieses ${name}-Konto ist bereits mit deiner haviko. ID verbunden.`;
+  if (/email_exists|already registered/i.test(m)) return `Die E-Mail-Adresse dieses ${name}-Kontos gehört schon zu einer anderen haviko. ID.`;
   if (/not enabled|unsupported provider|provider_disabled/i.test(m)) return `${name} ist für die Anmeldung noch nicht verfügbar.`;
   return `${name} konnte nicht verbunden werden. Bitte versuche es noch einmal.`;
 }
@@ -1205,9 +1205,9 @@ async function startLink(provider) {
   const name = providerName(provider);
   nextURL(); // Ziel merken (zurück zu Verknüpfte Konten)
   shell(`
-    <p class="eyebrow dark">HAVIKO ID</p>
+    <p class="eyebrow dark">haviko. ID</p>
     <h2>${esc(name)} verbinden</h2>
-    <p class="muted">Du wirst zu ${esc(name)} weitergeleitet. Danach kannst du dich auch mit ${esc(name)} bei deiner HAVIKO ID anmelden.</p>
+    <p class="muted">Du wirst zu ${esc(name)} weitergeleitet. Danach kannst du dich auch mit ${esc(name)} bei deiner haviko. ID anmelden.</p>
     <div class="handoff-wait"><span class="spin" aria-hidden="true"></span></div>`);
   if (DEMO) return;
   if (provider === "google" && googleDirect) { state.mode = "link"; return startGoogle(); }
@@ -1233,7 +1233,7 @@ function renderLinkResult(provider, errorText = "") {
   shell(`
     <div class="sf-ended-ic ${errorText ? "bad" : "ok"}">${icon(errorText ? "close" : "check", 26)}</div>
     <h2>${errorText ? `${esc(name)} nicht verbunden` : `${esc(name)} ist verbunden`}</h2>
-    <p class="muted">${errorText ? esc(errorText) : `Du kannst dich jetzt auch mit ${esc(name)} bei deiner HAVIKO ID anmelden.`}</p>
+    <p class="muted">${errorText ? esc(errorText) : `Du kannst dich jetzt auch mit ${esc(name)} bei deiner haviko. ID anmelden.`}</p>
     <a class="primary block" href="${esc(back)}">Zurück zu deinem Konto</a>`);
   if (!errorText && !DEMO) setTimeout(() => location.replace(back), 1600);
 }
@@ -1245,7 +1245,7 @@ async function renderHandoffConfirm() {
   shell(`
     <p class="eyebrow dark">${esc(ctx.product)}</p>
     <h2>Weiter zu ${esc(handoffApp())}</h2>
-    <p class="muted">Du bist mit deiner HAVIKO ID angemeldet${prof?.email ? ` als <b>${esc(prof.display_name || prof.email)}</b>${prof.display_name ? ` (${esc(prof.email)})` : ""}` : ""}.</p>
+    <p class="muted">Du bist mit deiner haviko. ID angemeldet${prof?.email ? ` als <b>${esc(prof.display_name || prof.email)}</b>${prof.display_name ? ` (${esc(prof.email)})` : ""}` : ""}.</p>
     <button class="primary" id="go" type="button">Weiter</button>
     <p class="err" id="err" role="alert"></p>
     <div class="switch">Nicht du? <button class="link" id="other" type="button">Anderes Konto verwenden</button></div>`);
@@ -1311,7 +1311,7 @@ const APP_INFO = {
   direkt: "Bestellungen am Tresen",
   kiosk: "Selbstbedienung am Tablet im Restaurant",
   websites: "Websites ohne Programmieren",
-  account: "Dein Konto für alle Haviko-Apps"
+  account: "Dein Konto für alle haviko.-Apps"
 };
 // Farbton je App und Kategorie (Verlauf in account.css, Klassen t-*)
 const APP_TONE = { business: "forest", builder: "web", websites: "web", domains: "office", gastportal: "learn", team: "tools", kurier: "creative", direkt: "ai", kiosk: "tools", store: "forest" };
@@ -1347,7 +1347,7 @@ const skeleton = (n = 2) => `<div class="rows">${Array.from({ length: n }, () =>
 const catLabel = (key) => CATEGORIES.find(([k]) => k === key)?.[1] || "";
 const productLink = (p) => (p.status !== "soon" && p.url ? p.url : `https://${p.host}/`);
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
-const shortName = (t) => t.replace(/^Haviko |^HAVIKO /, "");
+const shortName = (t) => t.replace(/^(?:haviko\.|Haviko|HAVIKO) /, "");
 function shuffle(list) {
   const r = [...list];
   for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
@@ -1398,17 +1398,17 @@ function renderShell() {
   const p = state.profile;
   app().innerHTML = `<div class="studio">
     <header class="bar"><div class="bar-in">
-      <a class="slogo" href="#start" aria-label="HAVIKO Studio, Startseite"><img class="wm" src="./haviko-wordmark-forest.svg?v=1" alt="haviko" width="95" height="24"><span class="capsule soft">${ID_HOST ? "ID" : "Studio"}</span></a>
+      <a class="slogo" href="#start" aria-label="haviko. Studio, Startseite"><img class="wm" src="./haviko-wordmark-forest.svg?v=3" alt="haviko." width="102" height="24"><span class="capsule soft">${ID_HOST ? "ID" : "Studio"}</span></a>
       <nav class="tabs" aria-label="Studio">${MAIN_NAV.map(([k, t]) => `<a href="#${k}" data-v="${k}">${esc(t)}</a>`).join("")}</nav>
       <div class="bar-r">
         <a class="ibtn" href="#store" id="searchBtn" aria-label="Apps suchen" title="Apps suchen">${icon("search", 20)}</a>
         <button class="ibtn" id="gridBtn" type="button" aria-haspopup="menu" aria-label="Apps schnell öffnen" title="Apps schnell öffnen">${icon("grid", 19)}</button>
-        <button class="me" id="avBtn" type="button" aria-haspopup="menu" aria-label="Profil und Konto" title="${esc(p.display_name || "HAVIKO ID")}"><span class="av">${avatarHtml(p)}</span></button>
+        <button class="me" id="avBtn" type="button" aria-haspopup="menu" aria-label="Profil und Konto" title="${esc(p.display_name || "haviko. ID")}"><span class="av">${avatarHtml(p)}</span></button>
       </div>
     </div></header>
     <main class="page" id="view" tabindex="-1"></main>
     <footer class="sfoot"><div class="sfoot-in">
-      <span class="sfoot-brand"><img class="wm" src="./haviko-wordmark-forest.svg?v=1" alt="haviko" width="63" height="16">Eine HAVIKO ID für alle Apps</span>
+      <span class="sfoot-brand"><img class="wm" src="./haviko-wordmark-forest.svg?v=3" alt="haviko." width="68" height="16">Eine haviko. ID für alle Apps</span>
       <nav aria-label="Rechtliches"><a href="https://haviko.de/support/">Hilfe</a><a href="https://haviko.de/datenschutz/">Datenschutz</a><a href="https://haviko.de/nutzungsbedingungen/">Nutzungsbedingungen</a><a href="https://haviko.de/impressum/">Impressum</a></nav>
     </div></footer>
     <nav class="tabbar" aria-label="Studio">${[...MAIN_NAV.filter(([k]) => k !== "pakete"), ["daten", "Konto", "user"]].map(([k, t, ic]) => `<a href="#${k}" data-v="${k}">${icon(ic, 22)}<span>${esc(t)}</span></a>`).join("")}</nav>
@@ -1421,7 +1421,7 @@ function renderShell() {
     if (currentView() === "store") { e.preventDefault(); const q = $("storeQ"); q?.focus(); storeState.focus = false; }
   };
 }
-function copyId() { navigator.clipboard?.writeText(state.profile.haviko_id).then(() => toast("HAVIKO ID kopiert")); }
+function copyId() { navigator.clipboard?.writeText(state.profile.haviko_id).then(() => toast("haviko. ID kopiert")); }
 function closePops() { document.querySelectorAll(".pop").forEach((m) => m.remove()); }
 function openPop(id, html, bind) {
   const open = document.querySelector(`.pop[data-pop="${id}"]`);
@@ -1441,9 +1441,9 @@ function openPop(id, html, bind) {
 }
 function toggleMenu() {
   const p = state.profile;
-  openPop("me", `<div class="me-head"><span class="av">${avatarHtml(p)}</span><b>${esc(p.display_name || "Deine HAVIKO ID")}</b><em>${esc(p.email)}</em>
-      <button class="idpill" type="button" data-pop-copy title="HAVIKO ID kopieren">${esc(p.haviko_id)}${icon("copy", 14)}</button>
-      <a class="primary" role="menuitem" href="#daten">HAVIKO ID verwalten</a></div>
+  openPop("me", `<div class="me-head"><span class="av">${avatarHtml(p)}</span><b>${esc(p.display_name || "Deine haviko. ID")}</b><em>${esc(p.email)}</em>
+      <button class="idpill" type="button" data-pop-copy title="haviko. ID kopieren">${esc(p.haviko_id)}${icon("copy", 14)}</button>
+      <a class="primary" role="menuitem" href="#daten">haviko. ID verwalten</a></div>
     <div class="pop-list">
       <a role="menuitem" href="#apps">${icon("apps", 18)}Meine Apps</a>
       <a role="menuitem" href="#business">${icon("fork", 18)}Restaurants</a>
@@ -1493,7 +1493,7 @@ function renderView() {
   if (!onRightHost(v)) { location.replace(viewHref(v)); return; }
   clearInterval(spotTimer); spotTimer = null;
   closePops();
-  document.title = v === "start" ? "HAVIKO Studio" : `${TITLES[v]} · ${ID_HOST ? "HAVIKO ID" : "HAVIKO Studio"}`;
+  document.title = v === "start" ? "haviko. Studio" : `${TITLES[v]} · ${ID_HOST ? "haviko. ID" : "haviko. Studio"}`;
   const account = ACCOUNT_VIEWS.has(v);
   document.querySelectorAll(".tabs a, .tabbar a").forEach((a) => {
     const on = a.dataset.v === v || (account && a.dataset.v === "daten");
@@ -1517,11 +1517,11 @@ window.addEventListener("hashchange", () => {
 const statusBadge = (st) => `<span class="sbadge ${st}">${icon(st === "soon" ? "clock" : "check", 13)}${esc(STATUS_TEXT[st])}</span>`;
 const storeTile = (p) => `<a class="stile" href="https://${p.host}/"><span class="app-ic t-${p.category} pi-${p.key}">${icon(p.icon, 24)}</span><span class="stile-t"><b>${esc(p.name)}</b><em>${esc(p.tagline)}</em>${statusBadge(p.status)}</span></a>`;
 const discoCard = (p) => `<a class="disco-card" href="https://${p.host}/"><span class="disco-top t-${p.category} pi-${p.key}${THUMBS.includes(p.key) ? " has-thumb" : ""}">${THUMBS.includes(p.key) ? `<img class="disco-img" src="./img/thumbs/${p.key}.webp" alt="" loading="lazy" decoding="async">` : ""}<span class="disco-ic">${icon(p.icon, 26)}</span>${statusBadge(p.status)}</span>
-  <span class="disco-t"><b>HAVIKO ${esc(p.name)}</b><em>${esc(p.tagline)}</em><small>${esc(catLabel(p.category))}</small></span></a>`;
+  <span class="disco-t"><b>haviko. ${esc(p.name)}</b><em>${esc(p.tagline)}</em><small>${esc(catLabel(p.category))}</small></span></a>`;
 const packCard = (pk) => {
   const apps = pk.apps.map(productByKey).filter(Boolean);
   return `<a class="pk" href="https://${pk.host}/"><span class="pk-ic">${icon(pk.icon, 26)}</span><b>${esc(shortName(pk.name))}</b><em>${esc(pk.tagline)}</em>
-    <span class="pk-apps">${apps.slice(0, 5).map((a) => `<i class="t-${a.category} pi-${a.key}" title="HAVIKO ${esc(a.name)}">${icon(a.icon, 14)}</i>`).join("")}${apps.length > 5 ? `<i class="more">+${apps.length - 5}</i>` : ""}</span></a>`;
+    <span class="pk-apps">${apps.slice(0, 5).map((a) => `<i class="t-${a.category} pi-${a.key}" title="haviko. ${esc(a.name)}">${icon(a.icon, 14)}</i>`).join("")}${apps.length > 5 ? `<i class="more">+${apps.length - 5}</i>` : ""}</span></a>`;
 };
 function dockKeys() {
   const used = usedApps().map((a) => a.app);
@@ -1535,11 +1535,11 @@ function spotlight(list) {
   return `<section class="spot" aria-roledescription="Karussell" aria-label="Vorgestellte Apps">
     <div class="spot-stage">${list.map((p, i) => {
       const open = p.status !== "soon" && p.url;
-      return `<article class="slide t-${p.category} pi-${p.key}${i ? "" : " on"}" aria-roledescription="Folie" aria-label="${i + 1} von ${list.length}: HAVIKO ${esc(p.name)}"${i ? " inert" : ""}>
+      return `<article class="slide t-${p.category} pi-${p.key}${i ? "" : " on"}" aria-roledescription="Folie" aria-label="${i + 1} von ${list.length}: haviko. ${esc(p.name)}"${i ? " inert" : ""}>
         <div class="slide-t">
           <span class="slide-mic" aria-hidden="true">${icon(p.icon, 26)}</span>
           <p class="kicker">${icon("sparkle", 14)}Vorgestellt · ${esc(catLabel(p.category))}</p>
-          <h2>HAVIKO ${esc(p.name)}</h2>
+          <h2>haviko. ${esc(p.name)}</h2>
           <p class="slide-tag">${esc(p.tagline)}</p>
           <p class="slide-txt">${esc(p.text)}</p>
           <div class="slide-cta"><a class="wbtn" href="${esc(productLink(p))}">${esc(open ? (p.cta || "Öffnen") : "Mehr erfahren")}${icon("arrow", 16)}</a><span class="gpill">${icon(p.status === "soon" ? "clock" : "check", 13)}${esc(STATUS_TEXT[p.status])}</span></div>
@@ -1550,7 +1550,7 @@ function spotlight(list) {
       </article>`;
     }).join("")}</div>
     <div class="spot-ctl"><button class="sbtn" type="button" data-step="-1" aria-label="Vorherige App">${icon("chevL", 18)}</button>
-      <div class="dots">${list.map((p, i) => `<button type="button" class="dot${i ? "" : " on"}" data-go="${i}" aria-label="HAVIKO ${esc(p.name)} zeigen"></button>`).join("")}</div>
+      <div class="dots">${list.map((p, i) => `<button type="button" class="dot${i ? "" : " on"}" data-go="${i}" aria-label="haviko. ${esc(p.name)} zeigen"></button>`).join("")}</div>
       <button class="sbtn" type="button" data-step="1" aria-label="Nächste App">${icon("chevR", 18)}</button></div>
   </section>`;
 }
@@ -1559,8 +1559,8 @@ function hintsHtml() {
   const sugg = state.rest?.suggestions || [];
   const sites = (state.ov?.workspaces || []).reduce((a, w) => a + Number(w.sites || 0), 0);
   const tips = [];
-  if (sugg.length) tips.push(["fork", `${sugg[0].name} gefunden`, "Ein Restaurant mit deiner bestätigten E-Mail-Adresse. Verbinde es mit deiner HAVIKO ID.", "Verbinden", "#business"]);
-  if (!p.avatar_url) tips.push(["camera", "Profilbild hinzufügen", "Dann erkennen dich alle HAVIKO Apps auf einen Blick.", "Hinzufügen", "edit"]);
+  if (sugg.length) tips.push(["fork", `${sugg[0].name} gefunden`, "Ein Restaurant mit deiner bestätigten E-Mail-Adresse. Verbinde es mit deiner haviko. ID.", "Verbinden", "#business"]);
+  if (!p.avatar_url) tips.push(["camera", "Profilbild hinzufügen", "Dann erkennen dich alle haviko.-Apps auf einen Blick.", "Hinzufügen", "edit"]);
   if (ready && !sites) tips.push(["layout", "Erste Website erstellen", "Aus über 20 Vorlagen, in wenigen Minuten online.", "Loslegen", APPS.builder[2]]);
   if (!tips.length) return "";
   return `<div class="hints">${tips.slice(0, 2).map(([ic, t, d, a, href]) => `<div class="hint"><span class="si">${icon(ic)}</span><div><b>${esc(t)}</b><em>${esc(d)}</em></div>${href === "edit" ? `<button class="secondary small" data-edit type="button">${esc(a)}</button>` : `<a class="secondary small" href="${href}">${esc(a)}</a>`}</div>`).join("")}</div>`;
@@ -1584,7 +1584,7 @@ function storeResults() {
   return `${q ? `<p class="result-n">${n} Treffer für „${esc(storeState.q.trim())}“</p>` : ""}
     ${groups.map(([label, list]) => `<section class="group"><h3>${esc(label)}</h3><div class="sgrid">${list.map(storeTile).join("")}</div></section>`).join("")}
     ${gastro.length ? `<section class="group"><h3>Für die Gastronomie</h3><div class="sgrid">${gastro.map((g) => `<${g.url ? `a href="${g.url}"` : "div"} class="stile"><span class="app-ic t-${APP_TONE[g.key] || "forest"}${imgCls(g.key)}">${appGlyph(g.key, g.icon, 24)}</span><span class="stile-t"><b>${esc(g.name)}</b><em>${esc(g.text)}</em>${statusBadge("live")}</span></${g.url ? "a" : "div"}>`).join("")}</div>
-      <p class="foot">Haviko Business ist eine eigene Plattform für Restaurants und gehört zu keinem Paket.</p></section>` : ""}`;
+      <p class="foot">haviko. Business ist eine eigene Plattform für Restaurants und gehört zu keinem Paket.</p></section>` : ""}`;
 }
 function goSearch(q) {
   storeState.q = q; storeState.filter = "alle"; storeState.focus = true;
@@ -1597,12 +1597,12 @@ function accountLayout(v, body) {
   return `<div class="acc">
     <aside class="acc-side">
       <div class="acc-me"><button class="acc-av" data-edit type="button" aria-label="Name und Profilbild ändern"><span class="av">${avatarHtml(p)}</span><span class="cam">${icon("camera", 15)}</span></button>
-        <b>${esc(p.display_name || "Deine HAVIKO ID")}</b><em>${esc(p.email)}</em>
-        <button class="idpill" data-copy-id type="button" title="HAVIKO ID kopieren">${esc(p.haviko_id)}${icon("copy", 14)}</button></div>
+        <b>${esc(p.display_name || "Deine haviko. ID")}</b><em>${esc(p.email)}</em>
+        <button class="idpill" data-copy-id type="button" title="haviko. ID kopieren">${esc(p.haviko_id)}${icon("copy", 14)}</button></div>
       <nav class="acc-nav" aria-label="Konto">${ACCOUNT_NAV.map(([k, t, ic]) => `<a href="#${k}"${k === v ? ' class="on" aria-current="page"' : ""}>${icon(ic, 18)}<span>${esc(t)}</span>${count[k] ? `<i>${count[k]}</i>` : ""}${k === "business" && dot ? '<i class="dot"></i>' : ""}</a>`).join("")}
         <button type="button" class="acc-out" data-signout>${icon("logout", 18)}<span>Abmelden</span></button></nav>
     </aside>
-    <div class="acc-main"><p class="eyebrow dark">Konto · HAVIKO ID</p><h1>${esc(TITLES[v])}</h1>${body}</div>
+    <div class="acc-main"><p class="eyebrow dark">Konto · haviko. ID</p><h1>${esc(TITLES[v])}</h1>${body}</div>
   </div>`;
 }
 
@@ -1611,7 +1611,7 @@ const libState = { app: "alle", q: "" };
 const fmtSize = (b) => (b < 1024 ? `${b} B` : b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1).replace(".", ",")} MB`);
 const fileLink = (f) => `https://${f.app}.haviko.de/#${encodeURIComponent(f.local_id)}`;
 const fileIc = (f, size = 20) => { const p = productByKey(f.app); return `<span class="app-ic sm t-${p?.category || "office"} pi-${esc(f.app)}">${icon(p?.icon || "docs", size)}</span>`; };
-const fileMeta = (f) => `HAVIKO ${esc(productByKey(f.app)?.name || f.app)} · ${esc(relative(f.updated))}`;
+const fileMeta = (f) => `haviko. ${esc(productByKey(f.app)?.name || f.app)} · ${esc(relative(f.updated))}`;
 const fileCard = (f) => `<a class="rfile" href="${esc(fileLink(f))}">${fileIc(f)}<span class="rfile-t"><b>${esc(f.title || "Ohne Titel")}</b><em>${fileMeta(f)}</em></span></a>`;
 function recentHtml() {
   const list = (state.files || []).slice(0, 4);
@@ -1654,13 +1654,13 @@ const VIEWS = {
       <section class="sect"><div class="shead"><h2>Pakete</h2><a href="#pakete">Alle Pakete</a></div>
         <div class="pks">${PACKAGES.map(packCard).join("")}</div></section>
       <section class="sect"><div class="gastro">
-        <div><p class="eyebrow">Für die Gastronomie</p><h2>Haviko Business</h2><p>Restaurant, Bestellungen, Team und Statistiken. Eine eigene Plattform für Restaurants, getrennt von den Studio-Paketen.</p>
-          <a class="wbtn" href="${APPS.business[2]}">Haviko Business öffnen${icon("arrow", 16)}</a></div>
+        <div><p class="eyebrow">Für die Gastronomie</p><h2>haviko. Business</h2><p>Restaurant, Bestellungen, Team und Statistiken. Eine eigene Plattform für Restaurants, getrennt von den Studio-Paketen.</p>
+          <a class="wbtn" href="${APPS.business[2]}">haviko. Business öffnen${icon("arrow", 16)}</a></div>
         <div class="gastro-apps">${GASTRO.map((g) => g.url ? `<a class="gapp" href="${g.url}"><span class="${imgCls(g.key).trim()}">${appGlyph(g.key, g.icon, 22)}</span>${esc(shortName(g.name))}</a>` : `<div class="gapp"><span class="${imgCls(g.key).trim()}">${appGlyph(g.key, g.icon, 22)}</span>${esc(shortName(g.name))}</div>`).join("")}</div>
       </div></section>`;
   },
   store() {
-    return `<p class="intro">Alle HAVIKO Apps an einem Ort. Mit deiner HAVIKO ID öffnest du jede App ohne neue Anmeldung.</p>
+    return `<p class="intro">Alle haviko.-Apps an einem Ort. Mit deiner haviko. ID öffnest du jede App ohne neue Anmeldung.</p>
       <form class="search store-search" role="search" id="storeSearch"><span>${icon("search", 19)}</span><input id="storeQ" type="search" placeholder="Apps suchen" autocomplete="off" aria-label="Apps suchen" value="${esc(storeState.q)}"></form>
       <div class="filters" role="group" aria-label="Filter">${STORE_FILTERS.map(([k, t]) => `<button class="fchip${k === storeState.filter ? " on" : ""}" type="button" aria-pressed="${k === storeState.filter}" data-filter="${k}">${esc(t)}</button>`).join("")}</div>
       <div id="storeResults">${storeResults()}</div>`;
@@ -1673,7 +1673,7 @@ const VIEWS = {
         return `<section class="packcard">
           <div class="packcard-h"><span class="pack-ic">${icon(pk.icon, 28)}</span><div><h2>${esc(pk.name)}</h2><p>${esc(pk.tagline)}</p></div></div>
           <p class="muted">${esc(pk.text)}</p>
-          <div class="packapps">${apps.map((a) => `<a class="mini" href="https://${a.host}/" title="HAVIKO ${esc(a.name)}">${icon(a.icon, 18)}<span>${esc(a.name)}</span></a>`).join("")}</div>
+          <div class="packapps">${apps.map((a) => `<a class="mini" href="https://${a.host}/" title="haviko. ${esc(a.name)}">${icon(a.icon, 18)}<span>${esc(a.name)}</span></a>`).join("")}</div>
           <div class="packcard-f"><span class="sbadge ${live ? "beta" : "soon"}">${icon(live ? "check" : "clock", 13)}${live ? `${apps.length} Apps` : "Demnächst"}</span><a class="secondary small" href="https://${pk.host}/">Paket ansehen${icon("arrow", 15)}</a></div>
         </section>`;
       }).join("")}</div>`;
@@ -1687,15 +1687,15 @@ const VIEWS = {
     const shown = files.filter((f) => (libState.app === "alle" || f.app === libState.app) && (!q || norm(f.title).includes(q)));
     const quick = `<div class="lib-quick">${QUICK.map(productByKey).filter(Boolean).map((p) => `<a class="lib-new" href="https://${p.host}/"><span class="app-ic sm t-${p.category} pi-${p.key}">${icon(p.icon, 20)}</span><span><b>${esc(p.name)}</b><em>Neu erstellen</em></span></a>`).join("")}</div>`;
     if (!files.length) {
-      return `<p class="intro">Alles, was du in Docs, Sheets, Slides und den anderen Apps erstellst, wird hier automatisch gesichert. So hast du deine Dateien auf jedem Gerät, auf dem du mit deiner HAVIKO ID angemeldet bist.</p>
+      return `<p class="intro">Alles, was du in Docs, Sheets, Slides und den anderen Apps erstellst, wird hier automatisch gesichert. So hast du deine Dateien auf jedem Gerät, auf dem du mit deiner haviko. ID angemeldet bist.</p>
         <section class="lib-empty"><span class="lib-empty-ic">${icon("cloud", 30)}</span><h2>Noch keine Dateien</h2><p>Erstelle etwas in einer App. Es erscheint hier automatisch.</p>${quick}</section>`;
     }
-    return `<p class="intro">Alles, was du in Docs, Sheets, Slides und den anderen Apps erstellst, wird hier automatisch gesichert. So hast du deine Dateien auf jedem Gerät, auf dem du mit deiner HAVIKO ID angemeldet bist.</p>
+    return `<p class="intro">Alles, was du in Docs, Sheets, Slides und den anderen Apps erstellst, wird hier automatisch gesichert. So hast du deine Dateien auf jedem Gerät, auf dem du mit deiner haviko. ID angemeldet bist.</p>
       ${u ? `<div class="lib-usage"><div class="lib-usage-t"><b>${fmtSize(Number(u.used) || 0)} von ${fmtSize(Number(u.quota) || 0)} belegt</b><em>${u.files} ${u.files === 1 ? "Datei" : "Dateien"}</em></div><div class="lib-bar" role="progressbar" aria-label="Belegter Speicher" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, Math.round((Number(u.used) / Number(u.quota)) * 100) || 0)}"><span class="lib-bar-in" id="libBar"></span></div></div>` : ""}
       <div class="lib-tools"><form class="search store-search" role="search" id="libSearch"><span>${icon("search", 19)}</span><input id="libQ" type="search" placeholder="Dateien suchen" autocomplete="off" aria-label="Dateien suchen" value="${esc(libState.q)}"></form>
         <div class="filters" role="group" aria-label="Nach App filtern">${[["alle", "Alle"], ...apps.map((a) => [a, productByKey(a)?.name || a])].map(([k, t]) => `<button class="fchip${k === libState.app ? " on" : ""}" type="button" aria-pressed="${k === libState.app}" data-lib="${esc(k)}">${esc(t)}</button>`).join("")}</div></div>
       <div class="lib-list" id="libList">${shown.length ? shown.map((f) => `<div class="lib-row"><a class="lib-open" href="${esc(fileLink(f))}">${fileIc(f)}<span class="lib-t"><b>${esc(f.title || "Ohne Titel")}</b><em>${fileMeta(f)} · ${fmtSize(Number(f.size) || 0)}</em></span></a>
-          <button class="lib-del" type="button" data-del="${esc(f.app)}|${esc(f.local_id)}" aria-label="${esc(f.title || "Datei")} aus der HAVIKO ID löschen" title="Aus der HAVIKO ID löschen">${icon("trash", 18)}</button></div>`).join("")
+          <button class="lib-del" type="button" data-del="${esc(f.app)}|${esc(f.local_id)}" aria-label="${esc(f.title || "Datei")} aus der haviko. ID löschen" title="Aus der haviko. ID löschen">${icon("trash", 18)}</button></div>`).join("")
         : `<p class="muted lib-none">Nichts gefunden.</p>`}</div>
       <section class="sect"><div class="shead"><h2>Neu erstellen</h2></div>${quick}</section>`;
   },
@@ -1706,28 +1706,28 @@ const VIEWS = {
         <span class="appstate ${used ? "on" : ""}">${used ? `${icon("check", 13)}Zuletzt ${esc(relative(used))}` : team ? "Anmeldung mit Restaurantkennung" : "Noch nicht genutzt"}</span></div>
         ${url ? `<a class="secondary small" href="${url}">Öffnen</a>` : `<span class="muted small">Im Restaurant</span>`}</div>`;
     };
-    return `<p class="intro">Mit deiner HAVIKO ID meldest du dich bei diesen Apps an. Einmal angemeldet, öffnen sie sich ohne neue Anmeldung.</p>
-      <section class="group"><h3>Mit HAVIKO ID</h3><div class="appgrid">${["business", "builder", "gastportal", "domains"].map((k) => card(k)).join("")}</div></section>
+    return `<p class="intro">Mit deiner haviko. ID meldest du dich bei diesen Apps an. Einmal angemeldet, öffnen sie sich ohne neue Anmeldung.</p>
+      <section class="group"><h3>Mit haviko. ID</h3><div class="appgrid">${["business", "builder", "gastportal", "domains"].map((k) => card(k)).join("")}</div></section>
       <section class="group"><h3>Für Mitarbeiter</h3><div class="appgrid">${["team", "kurier", "direkt", "kiosk"].map((k) => card(k, true)).join("")}</div>
-        <p class="foot">Mitarbeiter melden sich hier mit Restaurantkennung, Benutzername und Passwort an. Zugänge vergibst du in Haviko Business.</p></section>
+        <p class="foot">Mitarbeiter melden sich hier mit Restaurantkennung, Benutzername und Passwort an. Zugänge vergibst du in haviko. Business.</p></section>
       <section class="group"><div class="ghead"><h3>Mehr aus dem Studio</h3><a href="#store">Alle Apps</a></div><div class="sgrid">${PRODUCTS.filter((x) => x.status !== "soon").map(storeTile).join("")}</div></section>`;
   },
   daten() {
     const p = state.profile;
-    return `<p class="intro">Diese Angaben sehen die Haviko-Apps, mit denen du dich anmeldest.</p>
+    return `<p class="intro">Diese Angaben sehen die haviko.-Apps, mit denen du dich anmeldest.</p>
       <section class="group"><h3>Profil</h3><div class="rows">
         <button class="row" data-edit type="button"><span class="ri">${icon("user")}</span><span class="rt"><b>Name</b><em>${esc(p.display_name || "Nicht festgelegt")}</em></span><span class="chev">${icon("arrow", 16)}</span></button>
         <button class="row" data-edit type="button"><span class="ri">${icon("camera")}</span><span class="rt"><b>Profilbild</b><em>${p.avatar_url ? "Hinterlegt, erscheint oben rechts und in allen Apps" : "Noch kein Profilbild"}</em></span><span class="chev">${icon("arrow", 16)}</span></button>
         <div class="row"><span class="ri">${icon("mail")}</span><span class="rt"><b>E-Mail-Adresse</b><em>${esc(p.email)} · für Anmeldung und Codes</em></span><span class="ok">${icon("check", 16)}</span></div>
       </div></section>
-      <section class="group"><h3>HAVIKO ID</h3><div class="rows">
-        <div class="row"><span class="ri">${icon("key")}</span><span class="rt"><b>HAVIKO-ID-Nummer</b><em>${esc(p.haviko_id)}</em></span><button class="quiet small" data-copy-id type="button">${icon("copy", 15)}Kopieren</button></div>
+      <section class="group"><h3>haviko. ID</h3><div class="rows">
+        <div class="row"><span class="ri">${icon("key")}</span><span class="rt"><b>haviko.-ID-Nummer</b><em>${esc(p.haviko_id)}</em></span><button class="quiet small" data-copy-id type="button">${icon("copy", 15)}Kopieren</button></div>
         <div class="row"><span class="ri">${icon("calendar")}</span><span class="rt"><b>Mitglied seit</b><em>${esc(dateText(p.created_at))}</em></span></div>
       </div><p class="foot">Die Nummer kannst du zum Beispiel dem Support nennen. Sie ist kein Passwort und reicht nicht zum Anmelden.</p></section>`;
   },
   sicherheit() {
     const p = state.profile;
-    return `<p class="intro">So meldest du dich mit deiner HAVIKO ID an und hier beendest du Anmeldungen.</p>
+    return `<p class="intro">So meldest du dich mit deiner haviko. ID an und hier beendest du Anmeldungen.</p>
       <section class="group"><h3>Anmeldung</h3><div class="rows">
         <div class="row"><span class="ri">${icon("mail")}</span><span class="rt"><b>Code per E-Mail</b><em>Bei jeder Anmeldung schicken wir einen Einmal-Code an ${esc(p.email)}. Ein Passwort gibt es nicht.</em></span><span class="badge ok">${icon("check", 14)}Aktiv</span></div>
         ${linkedProviders().map((o) => `<div class="row"><span class="ri ri-logo">${o.svg}</span><span class="rt"><b>Mit ${esc(o.name)}</b><em>Anmeldung über dein ${esc(o.name)}-Konto mit derselben E-Mail-Adresse</em></span><span class="badge ok">${icon("check", 14)}Verbunden</span></div>`).join("")}
@@ -1735,26 +1735,26 @@ const VIEWS = {
       <section class="group"><h3>Angemeldete Geräte</h3><div class="rows">
         <div class="row"><span class="ri">${icon("monitor")}</span><span class="rt"><b>${esc(deviceText())}</b><em>Dieses Gerät, gerade aktiv</em></span><span class="badge">Dieses Gerät</span></div>
         <button class="row" id="outHere" type="button"><span class="ri">${icon("logout")}</span><span class="rt"><b>Auf diesem Gerät abmelden</b><em>Andere Geräte und Apps bleiben angemeldet</em></span></button>
-        <button class="row danger" id="outAll" type="button"><span class="ri">${icon("logout")}</span><span class="rt"><b>Auf allen Geräten abmelden</b><em>Beendet die Anmeldung mit deiner HAVIKO ID überall, auch in Apps und auf anderen Computern</em></span></button>
+        <button class="row danger" id="outAll" type="button"><span class="ri">${icon("logout")}</span><span class="rt"><b>Auf allen Geräten abmelden</b><em>Beendet die Anmeldung mit deiner haviko. ID überall, auch in Apps und auf anderen Computern</em></span></button>
       </div></section>
       <section class="group"><h3>Restaurant-Zugänge</h3><div class="rows">
-        <a class="row" href="#business"><span class="ri">${icon("fork")}</span><span class="rt"><b>Zugänge in Haviko Business</b><em>Kennung, Benutzername, Passwort, Authenticator und App-Bestätigung gehören zum Restaurant, nicht zur HAVIKO ID</em></span><span class="chev">${icon("arrow", 16)}</span></a>
-      </div><p class="foot">Restaurant-Zugänge und ihre zusätzlichen Bestätigungen verwaltest du in Haviko Business unter Profil und Sicherheit.</p></section>`;
+        <a class="row" href="#business"><span class="ri">${icon("fork")}</span><span class="rt"><b>Zugänge in haviko. Business</b><em>Kennung, Benutzername, Passwort, Authenticator und App-Bestätigung gehören zum Restaurant, nicht zur haviko. ID</em></span><span class="chev">${icon("arrow", 16)}</span></a>
+      </div><p class="foot">Restaurant-Zugänge und ihre zusätzlichen Bestätigungen verwaltest du in haviko. Business unter Profil und Sicherheit.</p></section>`;
   },
   business() {
     if (!state.rest) return skeleton(3);
     const linked = state.rest.linked || [], sugg = state.rest.suggestions || [];
-    return `<p class="intro">Verbundene Restaurants öffnest du direkt aus deiner HAVIKO ID, ohne Kennung und Passwort.</p>
+    return `<p class="intro">Verbundene Restaurants öffnest du direkt aus deiner haviko. ID, ohne Kennung und Passwort.</p>
       <section class="group"><h3>Deine Restaurants</h3>
       <div class="rows">${linked.map((r, i) => `<div class="row rest"><span class="ri">${icon("fork")}</span><span class="rt"><b>${esc(r.name)}</b><em>${esc(r.code)} · ${esc(r.owner ? ROLE.owner : (ROLE[r.role] || r.role || ""))} · ${esc(PLAN_LABEL[r.plan] || r.plan || "")}${r.haviko_id ? ` · ${esc(r.haviko_id)}` : ""}</em></span>
-          <span class="acts"><button class="primary small" data-open="${i}" type="button">Öffnen</button><button class="quiet small" data-unlink="${i}" type="button" title="Verbindung zur HAVIKO ID trennen">Trennen</button></span></div>`).join("")}
+          <span class="acts"><button class="primary small" data-open="${i}" type="button">Öffnen</button><button class="quiet small" data-unlink="${i}" type="button" title="Verbindung zur haviko. ID trennen">Trennen</button></span></div>`).join("")}
         ${sugg.map((r, i) => `<div class="row rest suggest"><span class="ri">${icon("fork")}</span><span class="rt"><b>${esc(r.name)}</b><em>Gefunden über deine bestätigte E-Mail-Adresse</em></span><span class="acts"><button class="primary small" data-suggest="${i}" type="button">Verbinden</button></span></div>`).join("")}
         ${!linked.length && !sugg.length ? `<div class="row"><span class="ri">${icon("fork")}</span><span class="rt"><b>Noch kein Restaurant verbunden</b><em>Verbinde dein bestehendes Restaurant oder lege ein neues an.</em></span></div>` : ""}
       </div></section>
       <section class="group"><h3>Hinzufügen</h3><div class="rows">
         <a class="row" href="${LOGIN_URL}?link=1"><span class="ri">${icon("link")}</span><span class="rt"><b>Bestehendes Restaurant verbinden</b><em>Einmal mit Restaurantkennung, Benutzername und Passwort bestätigen</em></span><span class="chev">${icon("arrow", 16)}</span></a>
-        <a class="row" href="${LOGIN_URL}?mode=register"><span class="ri">${icon("plus")}</span><span class="rt"><b>Neues Restaurant anlegen</b><em>Wird automatisch mit deiner HAVIKO ID verbunden</em></span><span class="chev">${icon("arrow", 16)}</span></a>
-      </div><p class="foot">Ist für einen Zugang ein Authenticator oder die App-Bestätigung aktiv, fragt Haviko diese beim Öffnen weiterhin ab. Trennen löst nur die Verbindung, der Restaurant-Zugang bleibt bestehen.</p></section>`;
+        <a class="row" href="${LOGIN_URL}?mode=register"><span class="ri">${icon("plus")}</span><span class="rt"><b>Neues Restaurant anlegen</b><em>Wird automatisch mit deiner haviko. ID verbunden</em></span><span class="chev">${icon("arrow", 16)}</span></a>
+      </div><p class="foot">Ist für einen Zugang ein Authenticator oder die App-Bestätigung aktiv, fragt haviko. diese beim Öffnen weiterhin ab. Trennen löst nur die Verbindung, der Restaurant-Zugang bleibt bestehen.</p></section>`;
   },
   websites() {
     if (!state.ov) return skeleton(3);
@@ -1762,21 +1762,21 @@ const VIEWS = {
     const domains = ws.flatMap((w) => (w.domains || []).map((d) => ({ ...d, ws: w.name })));
     return `<div class="cta-row"><p class="intro">Deine Websites liegen in Bereichen: persönlich, geschäftlich oder bei einem Restaurant.</p><a class="primary small" href="${APPS.builder[2]}">${icon("layout", 16)}Website Builder öffnen</a></div>
       <section class="group"><h3>Bereiche</h3><div class="rows">${ws.length ? ws.map((w) => `<a class="row" href="${APPS.builder[2]}"><span class="ri">${icon(w.kind === "gastro" ? "fork" : "globe")}</span><span class="rt"><b>${esc(w.name)}</b><em>${esc(KIND_TEXT[w.kind] || w.kind)} · ${w.published} von ${w.sites} Website${w.sites === 1 ? "" : "s"} online</em></span><span class="chev">${icon("arrow", 16)}</span></a>`).join("") : `<div class="row"><span class="ri">${icon("globe")}</span><span class="rt"><b>Noch kein Bereich</b><em>Er entsteht automatisch, wenn du den Website Builder öffnest.</em></span></div>`}</div></section>
-      <section class="group"><h3>Domains</h3><div class="rows">${domains.length ? domains.map((d) => `<a class="row" href="${APPS.builder[2]}"><span class="ri">${icon("at")}</span><span class="rt"><b>${esc(d.hostname)}</b><em>${d.status === "verified" ? (d.routing_ok ? "Verbunden" : "Bestätigt, DNS zeigt noch nicht auf HAVIKO") : "Wartet auf Bestätigung"} · ${esc(d.site)}</em></span><span class="badge ${d.status === "verified" && d.routing_ok ? "ok" : "warn"}">${d.status === "verified" && d.routing_ok ? "Aktiv" : "Offen"}</span></a>`).join("") : `<div class="row"><span class="ri">${icon("at")}</span><span class="rt"><b>Keine eigene Domain</b><em>Eigene Domains verbindest du im Builder unter Domain.</em></span></div>`}</div></section>`;
+      <section class="group"><h3>Domains</h3><div class="rows">${domains.length ? domains.map((d) => `<a class="row" href="${APPS.builder[2]}"><span class="ri">${icon("at")}</span><span class="rt"><b>${esc(d.hostname)}</b><em>${d.status === "verified" ? (d.routing_ok ? "Verbunden" : "Bestätigt, DNS zeigt noch nicht auf haviko.") : "Wartet auf Bestätigung"} · ${esc(d.site)}</em></span><span class="badge ${d.status === "verified" && d.routing_ok ? "ok" : "warn"}">${d.status === "verified" && d.routing_ok ? "Aktiv" : "Offen"}</span></a>`).join("") : `<div class="row"><span class="ri">${icon("at")}</span><span class="rt"><b>Keine eigene Domain</b><em>Eigene Domains verbindest du im Builder unter Domain.</em></span></div>`}</div></section>`;
   },
   abos() {
     if (!state.ov) return skeleton(2);
     const ws = state.ov.workspaces || [], inv = state.ov.invoices || [];
-    return `<p class="intro">Jeder Bereich hat seinen eigenen Tarif. Gastro-Tarife verwaltest du in Haviko Business.</p>
+    return `<p class="intro">Jeder Bereich hat seinen eigenen Tarif. Gastro-Tarife verwaltest du in haviko. Business.</p>
       <section class="group"><h3>Tarife</h3><div class="rows">${ws.length ? ws.map((w) => `<div class="row"><span class="ri">${icon(w.kind === "gastro" ? "fork" : "globe")}</span><span class="rt"><b>${esc(w.name)}</b><em>${esc(KIND_TEXT[w.kind] || w.kind)}</em></span><span class="badge">${esc(PLAN_LABEL[w.plan] || w.plan || "Ohne Tarif")}</span></div>`).join("") : `<div class="row"><span class="rt"><em>Noch kein Bereich mit Tarif.</em></span></div>`}</div>
         <p class="foot">Website Free ist kostenlos.</p></section>
       <section class="group"><h3>Rechnungen</h3><div class="rows">${inv.length ? inv.map((i) => `<div class="row"><span class="ri">${icon("card")}</span><span class="rt"><b>${esc(i.number || "Rechnung")}</b><em>${esc(dateText(i.created_at))}</em></span></div>`).join("") : `<div class="row"><span class="ri">${icon("card")}</span><span class="rt"><b>Keine Rechnungen</b><em>Sobald du einen kostenpflichtigen Tarif nutzt, findest du die Rechnungen hier.</em></span></div>`}</div></section>`;
   },
   datenschutz() {
-    return `<p class="intro">Was zu deiner HAVIKO ID gehört und wo du die rechtlichen Informationen findest.</p>
+    return `<p class="intro">Was zu deiner haviko. ID gehört und wo du die rechtlichen Informationen findest.</p>
       <section class="group"><h3>Deine Daten</h3><div class="rows">
-        <a class="row" href="#daten"><span class="ri">${icon("user")}</span><span class="rt"><b>Profil</b><em>Name, Profilbild, E-Mail-Adresse und HAVIKO-ID-Nummer</em></span><span class="chev">${icon("arrow", 16)}</span></a>
-        <a class="row" href="#apps"><span class="ri">${icon("apps")}</span><span class="rt"><b>Genutzte Apps</b><em>Welche Haviko-App du wann zuletzt geöffnet hast</em></span><span class="chev">${icon("arrow", 16)}</span></a>
+        <a class="row" href="#daten"><span class="ri">${icon("user")}</span><span class="rt"><b>Profil</b><em>Name, Profilbild, E-Mail-Adresse und haviko.-ID-Nummer</em></span><span class="chev">${icon("arrow", 16)}</span></a>
+        <a class="row" href="#apps"><span class="ri">${icon("apps")}</span><span class="rt"><b>Genutzte Apps</b><em>Welche haviko.-App du wann zuletzt geöffnet hast</em></span><span class="chev">${icon("arrow", 16)}</span></a>
         <a class="row" href="#business"><span class="ri">${icon("link")}</span><span class="rt"><b>Verbindungen</b><em>Verbundene Restaurants, Websites und Domains</em></span><span class="chev">${icon("arrow", 16)}</span></a>
       </div><p class="foot">Bestellungen, Reservierungen und Punkte aus dem Gastportal gehören zum jeweiligen Restaurant und sind dort einsehbar.</p></section>
       <section class="group"><h3>Rechtliches</h3><div class="rows">
@@ -1785,7 +1785,7 @@ const VIEWS = {
         <a class="row" href="https://haviko.de/impressum/"><span class="ri">${icon("help")}</span><span class="rt"><b>Impressum</b></span><span class="chev">${icon("arrow", 16)}</span></a>
       </div></section>
       <section class="group"><h3>Konto</h3><div class="rows">
-        <a class="row danger" href="https://haviko.de/support/"><span class="ri">${icon("close")}</span><span class="rt"><b>HAVIKO ID löschen</b><em>Schreib uns über den Support, wir helfen dir beim Löschen</em></span><span class="chev">${icon("arrow", 16)}</span></a>
+        <a class="row danger" href="https://haviko.de/support/"><span class="ri">${icon("close")}</span><span class="rt"><b>haviko. ID löschen</b><em>Schreib uns über den Support, wir helfen dir beim Löschen</em></span><span class="chev">${icon("arrow", 16)}</span></a>
       </div></section>`;
   }
 };
@@ -1803,7 +1803,7 @@ const BIND = {
     $("view").querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
       const [app, id] = b.dataset.del.split("|");
       const f = state.files.find((x) => x.app === app && x.local_id === id);
-      if (!f || !confirm(`„${f.title || "Datei"}“ aus deiner HAVIKO ID löschen? Auf Geräten, auf denen die Datei schon geladen ist, bleibt sie, bis du sie dort löschst.`)) return;
+      if (!f || !confirm(`„${f.title || "Datei"}“ aus deiner haviko. ID löschen? Auf Geräten, auf denen die Datei schon geladen ist, bleibt sie, bis du sie dort löschst.`)) return;
       try {
         await rpc("delete_my_haviko_file", { p_app: app, p_local_id: id });
         state.files = state.files.filter((x) => x !== f);
@@ -1856,7 +1856,7 @@ const BIND = {
   },
   sicherheit() {
     $("outHere").onclick = () => signOut(false);
-    $("outAll").onclick = () => { if (confirm("Auf allen Geräten abmelden? Du musst dich danach überall neu mit deiner HAVIKO ID anmelden.")) signOut(true); };
+    $("outAll").onclick = () => { if (confirm("Auf allen Geräten abmelden? Du musst dich danach überall neu mit deiner haviko. ID anmelden.")) signOut(true); };
   },
   business() {
     const box = $("view"); if (!state.rest) return;
@@ -1869,7 +1869,7 @@ const BIND = {
     });
     box.querySelectorAll("[data-unlink]").forEach((b) => b.onclick = async () => {
       const r = linked[Number(b.dataset.unlink)];
-      if (!confirm(`${r.name} von deiner HAVIKO ID trennen? Der Restaurant-Zugang selbst bleibt bestehen. Du kannst es jederzeit wieder verbinden.`)) return;
+      if (!confirm(`${r.name} von deiner haviko. ID trennen? Der Restaurant-Zugang selbst bleibt bestehen. Du kannst es jederzeit wieder verbinden.`)) return;
       try { await rpc("unlink_restaurant_from_haviko_id", { p_restaurant_id: r.restaurant_id }); toast("Verbindung getrennt"); await loadExtras(); renderView(); }
       catch (e) { toast(friendly(e)); }
     });
@@ -1880,7 +1880,7 @@ const BIND = {
 function openRestaurant(rid) {
   // Welches Restaurant login.haviko.de öffnen soll (keine Zugangsdaten, nur die Auswahl, 2 Minuten)
   document.cookie = `haviko_open_restaurant=${encodeURIComponent(rid)}; Max-Age=120; Path=/${cookieDomain()}; Secure; SameSite=Lax`;
-  if (DEMO) { toast("Demo: Haviko Business würde sich jetzt öffnen"); return; }
+  if (DEMO) { toast("Demo: haviko. Business würde sich jetzt öffnen"); return; }
   location.href = LOGIN_URL;
 }
 
