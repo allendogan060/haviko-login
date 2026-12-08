@@ -89,7 +89,7 @@ const params = new URLSearchParams(location.search);
    Nach der Anmeldung gibt es einen Einmal-Code (create_haviko_app_handoff) und es geht zurück in die App:
    haviko://haviko-id?code=..&state=.. Ohne den geheimen verifier der App ist der Code wertlos. */
 const HANDOFF_KEY = "haviko-id-handoff";
-const HANDOFF_APPS = { business: "Haviko Business", team: "Haviko Team", kurier: "Haviko Kurier", studio: "HAVIKO Studio" };
+const HANDOFF_APPS = { business: "Haviko Business", team: "Haviko Team", kurier: "Haviko Kurier", studio: "HAVIKO Studio", gastportal: "Haviko Gastportal" };
 const handoff = (() => {
   const app = params.get("app"), challenge = params.get("handoff"), st = params.get("state");
   if (app && challenge && st) {
