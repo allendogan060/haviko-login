@@ -139,11 +139,26 @@ function readCookie(name) {
   return hit ? decodeURIComponent(hit.slice(name.length + 1)) : null;
 }
 function cookieDomain() { return location.hostname.endsWith("haviko.de") ? "; Domain=.haviko.de" : ""; }
+// Sitzungsdienst auf id.haviko.de (08.12.2026): erneuert serverseitig und hält den Refresh-Token in einem Cookie, das
+// Skripte nicht lesen können (HttpOnly). Einfache Anfrage (text/plain, keine eigenen Köpfe), also ohne CORS-Vorabfrage.
+// null = gerade nicht erreichbar; dann gilt der bisherige Weg.
+const SESSION_API = "https://id.haviko.de/session/";
+const SESSION_API_ON = !DEMO && location.protocol === "https:" && location.hostname.endsWith(".haviko.de");
+async function sessionApi(action, body = {}, keepalive = false) {
+  if (!SESSION_API_ON) return null;
+  try {
+    const r = await fetch(SESSION_API + action, { method: "POST", credentials: "include", keepalive, headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ kind: "id", ...body }) });
+    const v = await r.json().catch(() => null);
+    return v ? { status: r.status, v } : null;
+  } catch { return null; }
+}
 function saveSession(s) {
   const slim = { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at, token_type: "bearer" };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
   document.cookie = `${COOKIE}=${encodeURIComponent(JSON.stringify(slim))}; Max-Age=2592000; Path=/${cookieDomain()}; Secure; SameSite=Lax`;
   state.session = slim;
+  // Refresh-Token zusätzlich ins HttpOnly-Cookie (sonst übernimmt der Dienst ihn beim nächsten Erneuern)
+  sessionApi("set", { access_token: slim.access_token, refresh_token: slim.refresh_token, expires_at: slim.expires_at }, true);
 }
 function clearSession() {
   localStorage.removeItem(STORAGE_KEY);
@@ -190,11 +205,22 @@ async function ensureSession() {
   if (DEMO) return true;
   let s = state.session || storedSession();
   // Auch die Apps (docs.haviko.de usw.) erneuern die Sitzung im gemeinsamen Cookie: dann gilt das neuere Cookie.
-  const fromCookie = () => { try { const c = JSON.parse(readCookie(COOKIE) || "null"); return c?.refresh_token ? c : null; } catch { return null; } };
+  const fromCookie = () => { try { const c = JSON.parse(readCookie(COOKIE) || "null"); return c?.access_token || c?.refresh_token ? c : null; } catch { return null; } };
   const c0 = fromCookie();
   if (c0 && (!s || (c0.expires_at || 0) > (s.expires_at || 0))) { s = c0; state.session = c0; }
-  if (!s?.refresh_token) return false;
+  if (!s?.access_token && !s?.refresh_token) return false;
   if (!s.expires_at || s.expires_at * 1000 - Date.now() < 60000) {
+    // Erst der Sitzungsdienst (setzt beide Cookies neu), sonst wie bisher selbst erneuern
+    const api = await sessionApi("token");
+    if (api?.status === 401) { clearSession(); return false; }
+    if (api?.status === 200 && api.v?.access_token) {
+      const c = fromCookie();
+      s = c && c.access_token === api.v.access_token ? c : { ...s, access_token: api.v.access_token, expires_at: api.v.expires_at };
+      state.session = s;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      return true;
+    }
+    if (!s.refresh_token) return false;
     try {
       const fresh = await auth("token?grant_type=refresh_token", { refresh_token: s.refresh_token });
       fresh.expires_at = Math.floor(Date.now() / 1000) + Number(fresh.expires_in || 3600);
@@ -1466,7 +1492,12 @@ function toggleLauncher() {
 }
 async function signOut(everywhere) {
   try {
-    if (!DEMO && state.session) await fetch(`${SUPABASE_URL}/auth/v1/logout${everywhere ? "?scope=global" : ""}`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${state.session.access_token}` } });
+    if (!DEMO && state.session) {
+      if (everywhere) await fetch(`${SUPABASE_URL}/auth/v1/logout?scope=global`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${state.session.access_token}` } });
+      // Sitzungsdienst: beendet diese Sitzung und löscht auch das HttpOnly-Cookie. Nicht erreichbar: wie bisher direkt.
+      const api = await sessionApi("logout");
+      if (!api && !everywhere) await fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${state.session.access_token}` } });
+    }
   } catch {}
   closePops(); clearInterval(spotTimer);
   clearSession(); history.replaceState(null, "", location.pathname + location.search);
