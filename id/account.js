@@ -1,8 +1,8 @@
-// HAVIKO Studio (studio.haviko.de): HAVIKO ID, Konto, Store und Pakete an einem Ort.
+// HAVIKO Studio (studio.haviko.de): HAVIKO ID, Konto, Store und Suiten an einem Ort.
 // Dieselbe Datei läuft auf login.haviko.de/id/ als Anmeldeseite (nur Anmelden, danach zurück).
 // id.haviko.de und account.haviko.de leiten dauerhaft auf studio.haviko.de weiter.
 // Die Seite passt sich an, je nachdem woher man kommt (?from=...).
-import { PRODUCTS, PACKAGES, GASTRO, CATEGORIES, STATUS_TEXT, THUMBS, ICONS as PRODUCT_ICONS, productByKey, SUITES } from "./products.js?v=11";
+import { PRODUCTS, PACKAGES, GASTRO, CATEGORIES, STATUS_TEXT, THUMBS, ICONS as PRODUCT_ICONS, productByKey, SUITES } from "./products.js?v=13";
 
 const SUPABASE_URL = "https://dlapwemckfhxklytbqkk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VeeQLARNn-sULZ4snvp3HA_Hd78H5RN";
@@ -84,7 +84,7 @@ const CONTEXTS = {
   studio: {
     product: "haviko. Studio", eyebrow: "haviko. Studio",
     title: "Alle Apps. Ein Konto.",
-    text: "Melde dich mit deiner haviko. ID an. In haviko. Studio findest du alle Apps, Pakete und dein Konto.",
+    text: "Melde dich mit deiner haviko. ID an. In haviko. Studio findest du alle Apps und dein Konto.",
     next: STUDIO_URL, register: "personal", app: "account"
   }
 };
