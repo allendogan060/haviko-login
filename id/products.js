@@ -1,7 +1,9 @@
 // HAVIKO Produkt- und Paketregister: eine Quelle für die Produkt-Subdomains (HAVIKO Apps Worker)
 // und für den Store in HAVIKO Studio (Kopie in HavikoAccount/public/products.js, siehe sync-products.sh).
 // Status: "live" = nutzbar, "beta" = nutzbar mit Einschränkungen, "soon" = in Vorbereitung.
-// Keine Preise (Freigabe fehlt). Business ist bewusst in keinem Paket.
+// Sichtbar ist nur, was nutzbar ist (Allen, 08.12.2026): "live" und "beta" (ohne eigenes Kennzeichen, siehe isVisible).
+// "soon" bleibt im Register (Datenbank, Weiterleitungen), erscheint aber nirgends: keine "Bald"-Kacheln, kein "Demnächst".
+// Keine Preise (Freigabe fehlt). Business ist bewusst in keiner Suite.
 
 export const ICONS = {
   globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
@@ -83,7 +85,7 @@ export const PRODUCTS = [
     "Website mit Vorlagen gestalten, Texte und Bilder anpassen und mit einem Klick veröffentlichen. Ohne Programmieren.",
     [["Vorlagen", "Über 20 Vorlagen für Restaurants, Vereine, Selbstständige und Privates."], ["Bearbeiten wie im Dokument", "Texte, Bilder und Farben direkt auf der Seite ändern."], ["Sofort online", "Veröffentlichen unter einer eigenen Adresse, Statistiken inklusive."]],
     { url: "https://builder.haviko.de/", cta: "Website erstellen" }),
-  P("domains", "Domains", "at", "web", "beta", 3, "Deine eigene Adresse im Netz.",
+  P("domains", "Domains", "at", "web", "live", 3, "Deine eigene Adresse im Netz.",
     "Eigene Domain mit deiner haviko. Website verbinden und Einstellungen an einem Ort verwalten.",
     [["Domain verbinden", "Schritt-für-Schritt-Anleitung für deine vorhandene Domain."], ["Prüfung", "Wir prüfen die Einstellungen und zeigen, was noch fehlt."], ["Verschlüsselt", "Sichere Verbindung für jede verbundene Adresse."]],
     { url: "https://builder.haviko.de/", cta: "Domain verbinden" }),
@@ -94,7 +96,7 @@ export const PRODUCTS = [
     "Kunden buchen freie Termine selbst. Du legst Leistungen, Zeiten und Pausen fest.",
     [["Buchungsseite", "Eigene Seite oder eingebunden in deine Website."], ["Erinnerungen", "Automatische Bestätigungen und Erinnerungen per E-Mail."], ["Kalender", "Alle Termine in einer übersichtlichen Ansicht."]]),
   P("mail", "Mail", "mail", "office", "soon", 7, "Alle deine Postfächer an einem Ort.",
-    "Gmail, Outlook, GMX, WEB.DE, T-Online, iCloud und eigene Domains in einer Oberfläche. Lesen, schreiben und ordnen, privat und fürs Restaurant.",
+    "Gmail, GMX, WEB.DE, T-Online, iCloud und Postfächer mit eigener Domain in einer Oberfläche. Lesen, schreiben und ordnen, privat und fürs Restaurant.",
     [["Bis zu fünf Adressen", "Ein Posteingang für alle verbundenen Postfächer."], ["Anbieter-Erkennung", "Server werden automatisch erkannt, mit Hinweisen zu App-Passwörtern."], ["Bilder erst auf Klick", "Zählpixel in Newslettern sehen nicht, wann du liest."]]),
   P("links", "Links", "link", "web", "soon", 4, "Alle deine Links auf einer Seite.",
     "Eine schöne Linkseite für Social-Media-Profile, Visitenkarten und QR-Codes.",
@@ -109,8 +111,8 @@ export const PRODUCTS = [
     "Farbpaletten erstellen, Kontraste prüfen und Farbcodes kopieren.",
     [["Paletten", "Harmonische Farbkombinationen auf Knopfdruck."], ["Kontrast", "Prüfen, ob Texte gut lesbar sind."], ["Farbcodes", "HEX, RGB und HSL zum Kopieren."]]),
   P("cards", "Cards", "idcard", "creative", "soon", 4, "Digitale Visitenkarten und Grußkarten.",
-    "Visitenkarten zum Teilen per Link oder QR-Code und Karten für jeden Anlass.",
-    [["Digitale Visitenkarte", "Kontakt mit einem Fingertipp speichern."], ["Grußkarten", "Gestalten und per Link verschicken."], ["QR-Code", "Für Druck und Bildschirm."]]),
+    "Visitenkarten mit QR-Code und Kontaktdatei und Karten für jeden Anlass, zum Teilen, Herunterladen und Drucken.",
+    [["Digitale Visitenkarte", "Kontakt per QR-Code oder als Kontaktdatei weitergeben."], ["Grußkarten", "Gestalten, als Bild teilen oder drucken."], ["QR-Code", "Für Druck und Bildschirm."]]),
   P("resume", "Resume", "resume", "office", "soon", 5, "Lebenslauf in wenigen Minuten.",
     "Lebenslauf aus klaren Vorlagen erstellen, aktuell halten und als PDF speichern. Bleibt auf deinem Gerät.",
     [["Vorlagen", "Klassisch, modern, kompakt, kreativ und für die Ausbildung."], ["Immer aktuell", "Einmal pflegen, Vorlage jederzeit wechseln."], ["PDF", "Saubere A4-Seiten für jede Bewerbung."]]),
@@ -174,9 +176,9 @@ export const PRODUCTS = [
   P("sign", "Sign", "sign", "office", "soon", 7, "PDFs im Browser unterschreiben.",
     "Unterschrift, Initialen, Datum, Text und Häkchen in jede PDF setzen, ohne Ausdrucken und Einscannen.",
     [["Unterschreiben", "Zeichnen, tippen oder als Bild einfügen."], ["Felder", "Datum, Name, Text und Häkchen an jede Stelle."], ["Protokoll", "Auf Wunsch mit Protokollseite und Prüfsumme."]]),
-  P("ai", "AI", "ai", "ai", "soon", 6, "Dein Assistent in allen haviko.-Apps.",
-    "Texte schreiben, zusammenfassen und übersetzen, direkt dort, wo du gerade arbeitest.",
-    [["Schreiben", "Entwürfe für Texte, E-Mails und Beiträge."], ["Zusammenfassen", "Lange Texte auf den Punkt."], ["Überall", "In Docs, Mail, Websites und mehr."]]),
+  P("ai", "Haviki", "ai", "ai", "soon", 6, "Dein KI-Assistent für Texte, Pläne, Ideen und Ziele.",
+    "Frag Haviki alles. Antworten kommen als Text, Checkliste, Tabelle, Diagramm, Ablaufskizze oder Formular, und dein Verlauf ist in allen haviko.-Apps dabei.",
+    [["Chats", "Ein Verlauf mit deiner haviko. ID, in jeder App."], ["Ideen und Ziele", "Festhalten, weiterdenken, planen."], ["Bibliothek", "Gute Antworten, Skizzen und Pläne aufheben."]]),
   P("docs", "Docs", "docs", "office", "soon", 5, "Dokumente schreiben, schön und einfach.",
     "Briefe, Bewerbungen, Hausarbeiten und Berichte schreiben und formatieren. Bleibt auf deinem Gerät.",
     [["Schreiben", "Überschriften, Listen, Tabellen, Bilder und Inhaltsverzeichnis."], ["Vorlagen", "Brief nach DIN 5008, Bewerbung, Bericht, Protokoll und mehr."], ["Export", "Als PDF, Word-Datei, HTML oder Markdown, Word-Dateien öffnen."]]),
@@ -198,9 +200,11 @@ export const PRODUCTS = [
   P("portfolio", "Portfolio", "portfolio", "creative", "soon", 5, "Deine Arbeiten schön präsentiert.",
     "Projekte, Fotos und Referenzen als Portfolio-Seite zeigen, für Bewerbung und Kunden.",
     [["Galerien", "Bilder und Projekte übersichtlich zeigen."], ["Eigene Adresse", "Teilen mit einem Link."], ["Kontakt", "Anfragen direkt über die Seite."]]),
-  P("analytics", "Analytics", "analytics", "web", "soon", 5, "Verstehen, was auf deiner Website passiert.",
-    "Besucher, Seitenaufrufe und Herkunft auswerten, ohne Cookie-Banner-Chaos.",
-    [["Besucher", "Wie viele kommen und woher?"], ["Seiten", "Welche Inhalte werden gelesen?"], ["Datensparsam", "Auswertung ohne Werbe-Tracking."]]),
+  // Analytics ist kein eigenes Produkt mehr, sondern der Bereich Analytics in haviko. Studio (area: immer nutzbar, öffnet den Bereich).
+  P("analytics", "Analytics", "analytics", "web", "live", 5, "Aufrufe, Klicks und Antworten an einem Ort.",
+    "Sieh, wie oft deine Websites, Kurzlinks, Linkseiten, Events, Formulare und Abstimmungen genutzt werden, ohne Werbe-Tracking.",
+    [["Alles im Blick", "Websites, Links, Events, Formulare und Abstimmungen."], ["Zeiträume", "Heute, 7 Tage, 30 Tage und mehr, mit Diagramm."], ["Datensparsam", "Gezählt wird ohne Cookies und ohne IP-Adressen."]],
+    { url: "https://studio.haviko.de/#analytics", cta: "Analytics öffnen", area: "analytics" }),
   P("products", "Products", "box", "web", "soon", 7, "Deine Produkte an einem Ort.",
     "Artikel mit Bildern, Preisen und Varianten pflegen und in Shop und Website verwenden.",
     [["Artikel", "Bilder, Beschreibung, Preis und Varianten."], ["Kategorien", "Übersichtlich sortiert und schnell gefunden."], ["Überall nutzen", "Dieselben Produkte in Shop und Website."]]),
@@ -227,7 +231,8 @@ export const SUITES = [
   { key: "education", name: "haviko. Education", host: "education.haviko.de", icon: "education", status: "live",
     tagline: "Lernen, lehren und dranbleiben.",
     apps: ["classroom", "learn", "quiz", "rewards"], also: ["docs", "slides", "sheets", "notes", "tasks", "forms"] },
-  { key: "commerce", name: "haviko. Commerce", host: "commerce.haviko.de", icon: "bag", status: "live",
+  // Commerce ist ausgeblendet, bis Shop, Produkte, Bestellungen und Lager fertig sind (Allen, 08.12.2026). Die Adresse leitet ins Studio.
+  { key: "commerce", name: "haviko. Commerce", host: "commerce.haviko.de", icon: "bag", status: "soon",
     tagline: "Shop, Produkte, Bestellungen und Lager.",
     apps: ["shop", "products", "orders", "inventory"] },
   { key: "creator", name: "haviko. Creator", host: null, icon: "creative", status: "soon", apps: ["portfolio", "links"] },
@@ -252,53 +257,59 @@ export const legacyHost = (key) => PRODUCTS.find((x) => x.key === key)?.host || 
 
 // Phase 4: Werkzeuge, die direkt auf ihrer Subdomain im Browser laufen (kostenlos, ohne Server, ohne Konto).
 // Nur Keys eintragen, deren Werkzeug unter HavikoApps/public/tools/<key>.js fertig und geprüft ist.
-export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz", "sign", "design", "forms", "polls", "links", "short", "events", "mail"];
-// In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live weiter "Kommt bald". Fertige Werkzeuge wandern nach TOOLS.
+export const TOOLS = ["qr", "password", "text", "calc", "timer", "wheel", "colors", "code", "images", "convert", "signature", "cards", "pdf", "resume", "learn", "docs", "slides", "notes", "tasks", "sheets", "quiz", "sign", "design", "forms", "polls", "links", "short", "events", "mail", "ai"];
+// In Arbeit: nur lokal (wrangler dev) als Werkzeug sichtbar, live ausgeblendet. Fertige Werkzeuge wandern nach TOOLS.
 export const TOOLS_PREVIEW = [];
 for (const p of PRODUCTS) if (TOOLS.includes(p.key)) Object.assign(p, { status: "live", tool: true, url: appUrl(p.key), cta: `${p.name} öffnen` });
 
+// Pakete (bis 08.12.2026): werden nicht mehr gezeigt, es gibt nur noch Suiten (Allen, 08.12.2026). Die Paket-Adressen
+// leiten auf die passende Suite weiter (suite). Die Liste bleibt für erlaubte Rücksprung-Adressen und das Datenbank-Register.
 export const PACKAGES = [
-  { key: "education", name: "haviko. Education", host: "education.haviko.de", icon: "education",
+  { key: "education", suite: "education", name: "haviko. Education", host: "education.haviko.de", icon: "education",
     tagline: "Lernen, lehren und organisieren.",
     text: "Für Schülerinnen und Schüler, Studierende und Lehrkräfte: Dokumente, Präsentationen, Tabellen, Notizen, Karteikarten, Quiz und Aufgaben mit einer haviko. ID.",
     audience: ["Schülerinnen und Schüler", "Studierende", "Lehrkräfte"],
     apps: ["docs", "slides", "sheets", "notes", "learn", "quiz", "tasks", "drive", "rewards", "classroom", "forms", "ai"] },
-  { key: "office", name: "haviko. Office", host: "office.haviko.de", icon: "office",
+  { key: "office", suite: "workspace", name: "haviko. Office", host: "office.haviko.de", icon: "office",
     tagline: "Alles fürs Büro, in einem Konto.",
     text: "Dokumente, Tabellen, Präsentationen, E-Mail, Aufgaben und Unterschriften für Selbstständige, Vereine und kleine Firmen.",
     audience: ["Selbstständige", "Vereine", "Kleine Firmen"],
     apps: ["docs", "sheets", "slides", "drive", "mail", "tasks", "sign", "ai"] },
-  { key: "creative", name: "haviko. Creative", host: "creative.haviko.de", icon: "creative",
+  { key: "creative", suite: "studio", name: "haviko. Creative", host: "creative.haviko.de", icon: "creative",
     tagline: "Gestalten ohne Designprogramm.",
     text: "Grafiken, Bilder, Farben, Karten und ein Portfolio für alle, die zeigen wollen, was sie machen.",
     audience: ["Kreative", "Social Media", "Vereine und Läden"],
     apps: ["design", "images", "colors", "portfolio", "cards", "ai"] },
-  { key: "web", name: "haviko. Web", host: "web.haviko.de", icon: "web",
+  { key: "web", suite: "studio", name: "haviko. Web", host: "web.haviko.de", icon: "web",
     tagline: "Dein Auftritt im Netz.",
     text: "Website, eigene Domain, Linkseite, Shop, Formulare und Statistiken, alles aufeinander abgestimmt.",
     audience: ["Selbstständige", "Läden und Restaurants", "Vereine"],
     apps: ["websites", "domains", "links", "shop", "analytics", "forms"] },
-  { key: "essentials", name: "haviko. Essentials", host: "essentials.haviko.de", icon: "essentials",
+  { key: "essentials", suite: "studio", name: "haviko. Essentials", host: "essentials.haviko.de", icon: "essentials",
     tagline: "Kleine Werkzeuge für jeden Tag.",
     text: "QR-Codes, PDF-Werkzeuge, Umwandler, Kurzlinks, Rechner, Timer und mehr, schnell und ohne Umwege.",
     audience: ["Alle"],
     apps: ["qr", "pdf", "convert", "short", "calc", "timer", "wheel", "text", "password", "code"] }
 ];
 
-// Gastronomie: eigenständige Plattform, nicht Teil der Pakete.
+// Gastronomie: eigenständige Plattform, nicht Teil der Suiten (Allen, 08.12.2026):
+// Kiosk ist die Geräte-App für alle Geräte im Restaurant. Direkt ist kein eigenes Produkt mehr, sondern die
+// Direktbestellung in haviko. Business (die Adresse direkt.haviko.de bleibt technisch bestehen).
 export const GASTRO = [
-  { key: "business", name: "haviko. Business", icon: "fork", url: "https://login.haviko.de/", text: "Restaurant, Bestellungen, Team und Statistiken" },
+  { key: "business", name: "haviko. Business", icon: "fork", url: "https://login.haviko.de/", text: "Restaurant, Kasse, Bestellungen mit Direktbestellung, Team und Statistiken" },
   { key: "gastportal", name: "haviko. Gastportal", icon: "bag", url: "https://gastportal.haviko.de/", text: "Bestellen, reservieren, Punkte sammeln" },
   { key: "team", name: "haviko. Team", icon: "team", url: "https://team.haviko.de/", text: "Dienstplan, Zeiten und Aufgaben" },
   { key: "kurier", name: "haviko. Kurier", icon: "bike", url: "https://kurier.haviko.de/", text: "Lieferungen und Touren" },
-  { key: "direkt", name: "haviko. Direkt", icon: "monitor", url: "https://direkt.haviko.de/", text: "Bestellungen am Tresen" },
-  { key: "kiosk", name: "haviko. Kiosk", icon: "tablet", url: null, text: "Selbstbedienung am Tablet im Restaurant" }
+  { key: "kiosk", name: "haviko. Kiosk", icon: "tablet", url: null, text: "Die Geräte-App für Kasse, Theke, Küche, Bonier-Tablet und Selbstbedienung" }
 ];
 // Apps aus PRODUCTS, die Business-Nutzer zusätzlich in ihrer Navigation sehen (z. B. Mail für die Kontaktadresse
 // des Restaurants). Keine Gastro-Plattform, daher nicht in GASTRO.
 export const BUSINESS_APPS = ["mail"];
 
-export const STATUS_TEXT = { live: "Verfügbar", beta: "Beta", soon: "Demnächst" };
+// "beta" zeigt kein eigenes Kennzeichen mehr (Allen, 08.12.2026), "soon" wird nicht angezeigt.
+export const STATUS_TEXT = { live: "Verfügbar", beta: "Verfügbar", soon: "Demnächst" };
+export const VISIBLE_STATUS = ["live", "beta"];
+export const isVisible = (p) => !!p && VISIBLE_STATUS.includes(p.status);
 export const productByKey = (key) => PRODUCTS.find((p) => p.key === key);
 export const packagesFor = (key) => PACKAGES.filter((pk) => pk.apps.includes(key));
 
